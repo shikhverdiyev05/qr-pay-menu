@@ -13,6 +13,8 @@ export type Role = (typeof ROLES)[number];
 export const TWO_FACTOR_REQUIRED_ROLES: readonly Role[] = ['super_admin', 'owner'];
 
 export const ORDER_STATUSES = [
+  /** Online payment only: the staff do not see the order until it is paid. */
+  'awaiting_payment',
   'pending',
   'confirmed',
   'rejected',
@@ -34,7 +36,15 @@ export const PAYMENT_STATUSES = [
 ] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
-export const PAYMENT_METHODS = ['card', 'apple_pay', 'google_pay'] as const;
+/** What the customer chooses at checkout. Online is paid first, the others after the meal. */
+export const PAYMENT_TYPES = ['online', 'pos', 'cash'] as const;
+export type PaymentType = (typeof PAYMENT_TYPES)[number];
+
+/** Taken by the staff at the table. */
+export const OFFLINE_PAYMENT_TYPES = ['pos', 'cash'] as const;
+export type OfflinePaymentType = (typeof OFFLINE_PAYMENT_TYPES)[number];
+
+export const PAYMENT_METHODS = ['card', 'apple_pay', 'google_pay', 'pos', 'cash'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 export const ALLERGENS = [

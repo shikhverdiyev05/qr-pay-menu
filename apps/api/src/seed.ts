@@ -1,7 +1,7 @@
 import type { Allergen, Role } from '@qrpay/shared';
 import mongoose from 'mongoose';
 import { connectDb } from './config/db';
-import { isProduction } from './config/env';
+import { env, isProduction } from './config/env';
 import { redis } from './config/redis';
 import { randomToken } from './lib/crypto';
 import { hashPassword } from './lib/password';
@@ -111,7 +111,7 @@ async function seed(): Promise<void> {
     slug: SLUG,
     address: 'Bakı, Azərbaycan',
     serviceFeeBps: 1000,
-    workingHours: [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, open: '08:00', close: '23:00' })),
+    workingHours: [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, open: '00:00', close: '00:00' })),
   });
   const venueId = venue._id;
 
@@ -157,6 +157,11 @@ async function seed(): Promise<void> {
   console.log(process.env.SEED_PASSWORD ? 'Password: SEED_PASSWORD' : `Password: ${password}`);
 }
 
+// It creates accounts and --reset deletes data, so a shared database needs an explicit yes.
+const isLocal = /^mongodb:\/\/([^@/]*@)?(localhost|127\.0\.0\.1)(:\d+)?\//.test(env.MONGODB_URI);
+if (!isLocal && !process.argv.includes('--remote')) {
+  throw new Error('MONGODB_URI is not a local database. Add --remote if you really mean it');
+}
 if (isProduction) throw new Error('The seed creates demo accounts and must not run in production');
 await connectDb();
 try {

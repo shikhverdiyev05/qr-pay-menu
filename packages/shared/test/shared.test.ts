@@ -6,6 +6,7 @@ import {
   assertPaymentTransition,
   assignableRoles,
   calculateTotals,
+  canSettleOffline,
   canStartPayment,
   canTransitionOrder,
   createUserSchema,
@@ -16,6 +17,7 @@ import {
 
 describe('order state machine', () => {
   const allowed = new Set([
+    'awaiting_payment>cancelled',
     'pending>confirmed',
     'pending>rejected',
     'pending>cancelled',
@@ -25,7 +27,6 @@ describe('order state machine', () => {
     'preparing>cancelled',
     'ready>served',
     'ready>cancelled',
-    'served>completed',
     'served>cancelled',
   ]);
 
@@ -46,6 +47,18 @@ describe('order state machine', () => {
       expect(() => assertOrderTransition('confirmed', 'cancelled', payment)).toThrow(/refunded/);
     },
   );
+
+  it('closes an order or sends an online order to the staff only when it is paid', () => {
+    expect(() => assertOrderTransition('served', 'completed', 'unpaid')).toThrow(/not paid/);
+    expect(canTransitionOrder('served', 'completed', 'paid')).toBe(true);
+    expect(canTransitionOrder('awaiting_payment', 'pending', 'processing')).toBe(false);
+    expect(canTransitionOrder('awaiting_payment', 'pending', 'paid')).toBe(true);
+  });
+
+  it('does not reject a paid order before the refund', () => {
+    expect(canTransitionOrder('pending', 'rejected', 'paid')).toBe(false);
+    expect(canTransitionOrder('pending', 'rejected', 'refunded')).toBe(true);
+  });
 
   it('allows cancelling after a full refund', () => {
     expect(() => assertOrderTransition('preparing', 'cancelled', 'refunded')).not.toThrow();
@@ -73,12 +86,20 @@ describe('payment state machine', () => {
     }
   });
 
-  it('starts only for a confirmed order without a payment in flight', () => {
-    expect(canStartPayment('confirmed', 'unpaid')).toBe(true);
-    expect(canStartPayment('confirmed', 'failed')).toBe(true);
-    expect(canStartPayment('confirmed', 'processing')).toBe(false);
-    expect(canStartPayment('confirmed', 'paid')).toBe(false);
-    expect(canStartPayment('pending', 'unpaid')).toBe(false);
+  it('starts online payment only before the order is sent', () => {
+    expect(canStartPayment('awaiting_payment', 'unpaid')).toBe(true);
+    expect(canStartPayment('awaiting_payment', 'failed')).toBe(true);
+    expect(canStartPayment('awaiting_payment', 'processing')).toBe(false);
+    expect(canStartPayment('awaiting_payment', 'paid')).toBe(false);
+    expect(canStartPayment('confirmed', 'unpaid')).toBe(false);
+  });
+
+  it('settles at the table only accepted, unpaid, offline orders', () => {
+    expect(canSettleOffline('served', 'unpaid', 'cash')).toBe(true);
+    expect(canSettleOffline('confirmed', 'unpaid', 'pos')).toBe(true);
+    expect(canSettleOffline('pending', 'unpaid', 'cash')).toBe(false);
+    expect(canSettleOffline('served', 'paid', 'cash')).toBe(false);
+    expect(canSettleOffline('served', 'unpaid', 'online')).toBe(false);
   });
 });
 

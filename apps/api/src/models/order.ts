@@ -1,5 +1,5 @@
-import { CURRENCIES, ORDER_STATUSES, PAYMENT_STATUSES } from '@qrpay/shared';
-import { Schema, model } from 'mongoose';
+import { CURRENCIES, ORDER_STATUSES, PAYMENT_STATUSES, PAYMENT_TYPES } from '@qrpay/shared';
+import { Schema, model, type HydratedDocument, type InferSchemaType } from 'mongoose';
 import { localized, money, ref } from './fields';
 import { tenantGuard } from './tenant-guard';
 
@@ -30,8 +30,11 @@ const orderSchema = new Schema(
   {
     venueId: ref('Venue'),
     tableId: ref('Table'),
+    /** Copied, so renaming a table does not change old orders. */
+    tableName: { type: String, required: true },
     sessionId: ref('TableSession'),
     orderNumber: { type: String, required: true },
+    clientRequestId: { type: String, required: true },
     items: {
       type: [itemSnapshot],
       required: true,
@@ -45,6 +48,7 @@ const orderSchema = new Schema(
     /** Sum of successful payments. With several payments per order this allows splitting the bill. */
     paidAmount: { ...money, default: 0 },
     status: { type: String, enum: ORDER_STATUSES, required: true, default: 'pending' },
+    paymentType: { type: String, enum: PAYMENT_TYPES, required: true },
     paymentStatus: { type: String, enum: PAYMENT_STATUSES, required: true, default: 'unpaid' },
     statusHistory: {
       type: [
@@ -60,6 +64,7 @@ const orderSchema = new Schema(
       required: true,
     },
     customerNote: { type: String, trim: true, maxlength: 500 },
+    /** Set when the order is rejected or cancelled. */
     rejectionReason: { type: String, trim: true, maxlength: 300 },
   },
   // Two staff members changing the same order at once: the second save fails.
@@ -69,6 +74,18 @@ orderSchema.index({ venueId: 1, orderNumber: 1 }, { unique: true });
 orderSchema.index({ venueId: 1, status: 1, createdAt: -1 });
 orderSchema.index({ venueId: 1, createdAt: -1 });
 orderSchema.index({ sessionId: 1, createdAt: -1 });
+orderSchema.index({ sessionId: 1, clientRequestId: 1 }, { unique: true });
 orderSchema.plugin(tenantGuard);
 
+/** Daily order numbers, increased atomically. */
+const orderCounterSchema = new Schema({
+  venueId: ref('Venue'),
+  day: { type: String, required: true },
+  value: { type: Number, required: true, default: 0 },
+});
+orderCounterSchema.index({ venueId: 1, day: 1 }, { unique: true });
+orderCounterSchema.plugin(tenantGuard);
+
+export const OrderCounter = model('OrderCounter', orderCounterSchema);
+export type OrderDoc = HydratedDocument<InferSchemaType<typeof orderSchema>>;
 export const Order = model('Order', orderSchema);

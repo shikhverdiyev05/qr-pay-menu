@@ -2,4 +2,6 @@ pnpm-lock.yaml
 .next
 dist
 coverage
+qr-codes
 qr-menu-payment-master-prompt.md
+next-env.d.ts

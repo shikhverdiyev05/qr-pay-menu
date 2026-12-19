@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import mongoose from 'mongoose';
 import { pinoHttp } from 'pino-http';
 import { env } from './config/env';
+import { isAllowedOrigin } from './config/origins';
 import { redis } from './config/redis';
 import { logger } from './lib/logger';
 import { fail, ok } from './lib/respond';
@@ -13,6 +14,8 @@ import { errorHandler, notFoundHandler } from './middleware/error';
 import { rateLimit } from './middleware/rate-limit';
 import { checkOrigin, rejectOperatorKeys } from './middleware/security';
 import { authRouter } from './modules/auth/routes';
+import { ordersRouter } from './modules/orders/routes';
+import { publicRouter } from './modules/public/routes';
 import { usersRouter } from './modules/users/routes';
 import { venueRouter } from './modules/venues/routes';
 
@@ -30,7 +33,12 @@ export function createApp(): Express {
       referrerPolicy: { policy: 'no-referrer' },
     }),
   );
-  app.use(cors({ origin: env.WEB_ORIGINS, credentials: true }));
+  app.use(
+    cors({
+      origin: (origin, done) => done(null, !!origin && isAllowedOrigin(origin)),
+      credentials: true,
+    }),
+  );
 
   app.get('/healthz', (_req, res) => ok(res, { status: 'ok' }));
   app.get('/readyz', async (_req, res) => {
@@ -65,9 +73,12 @@ export function createApp(): Express {
 
   app.use('/api/v1/auth', authRouter);
 
+  app.use('/api/v1/public', publicRouter);
+
   const admin = express.Router();
   admin.use(requireAuth, requireTenant);
   admin.use('/venue', venueRouter);
+  admin.use('/orders', ordersRouter);
   admin.use('/users', usersRouter);
   app.use('/api/v1/admin', admin);
 
