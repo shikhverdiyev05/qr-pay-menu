@@ -1,0 +1,60 @@
+import { CURRENCIES } from '@qrpay/shared';
+import { Schema, model, type InferSchemaType } from 'mongoose';
+
+const time = { type: String, required: true, match: /^([01]\d|2[0-3]):[0-5]\d$/ } as const;
+
+const workingHours = new Schema(
+  { day: { type: Number, required: true, min: 0, max: 6 }, open: time, close: time },
+  { _id: false },
+);
+
+const venueSchema = new Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 120 },
+    slug: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      match: /^[a-z0-9]+(-[a-z0-9]+)*$/,
+    },
+    logoUrl: String,
+    primaryColor: { type: String, match: /^#[0-9a-f]{6}$/i },
+    address: { type: String, trim: true, maxlength: 300 },
+    timezone: { type: String, required: true, default: 'Asia/Baku' },
+    /** Day 0 is Sunday. A closing time before the opening time means after midnight. */
+    workingHours: { type: [workingHours], required: true },
+    currency: { type: String, enum: CURRENCIES, required: true, default: 'AZN' },
+    /** Basis points: 1000 = 10%. */
+    serviceFeeBps: {
+      type: Number,
+      required: true,
+      default: 0,
+      min: 0,
+      max: 10_000,
+      validate: Number.isInteger,
+    },
+    status: {
+      type: String,
+      enum: ['active', 'closed', 'suspended'],
+      required: true,
+      default: 'active',
+    },
+    /** Never returned unless selected explicitly. The private key is AES-256-GCM ciphertext. */
+    paymentSettings: {
+      type: new Schema(
+        {
+          provider: { type: String, enum: ['epoint'], required: true },
+          publicKey: { type: String, required: true },
+          privateKeyEncrypted: { type: String, required: true },
+        },
+        { _id: false },
+      ),
+      select: false,
+    },
+  },
+  { timestamps: true },
+);
+
+export type VenueDoc = InferSchemaType<typeof venueSchema>;
+export const Venue = model('Venue', venueSchema);

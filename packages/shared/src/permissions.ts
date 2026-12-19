@@ -1,0 +1,45 @@
+import type { Role } from './constants';
+
+export const PERMISSIONS = [
+  'venue:create',
+  'venue:read',
+  'venue:update',
+  'venue:payment_settings',
+  'user:manage',
+  'menu:manage',
+  'table:manage',
+  'order:read',
+  'order:update_status',
+  'payment:read',
+  'payment:refund',
+  'report:read',
+  'audit:read',
+] as const;
+export type Permission = (typeof PERMISSIONS)[number];
+
+const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
+  // Refunds are limited to the owner, so the platform admin does not hold payment:refund.
+  super_admin: new Set(PERMISSIONS.filter((p) => p !== 'payment:refund')),
+  owner: new Set(PERMISSIONS.filter((p) => p !== 'venue:create')),
+  manager: new Set<Permission>([
+    'venue:read',
+    'menu:manage',
+    'table:manage',
+    'order:read',
+    'order:update_status',
+    'payment:read',
+    'report:read',
+  ]),
+  staff: new Set<Permission>(['venue:read', 'order:read', 'order:update_status']),
+};
+
+export function hasPermission(role: Role, permission: Permission): boolean {
+  return ROLE_PERMISSIONS[role].has(permission);
+}
+
+/** Roles that `actor` may assign, so nobody can create an account above their own level. */
+export function assignableRoles(actor: Role): readonly Role[] {
+  if (actor === 'super_admin') return ['owner', 'manager', 'staff'];
+  if (actor === 'owner') return ['manager', 'staff'];
+  return [];
+}

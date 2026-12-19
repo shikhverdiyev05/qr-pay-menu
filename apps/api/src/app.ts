@@ -1,0 +1,77 @@
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import express, { type Express } from 'express';
+import helmet from 'helmet';
+import mongoose from 'mongoose';
+import { pinoHttp } from 'pino-http';
+import { env } from './config/env';
+import { redis } from './config/redis';
+import { logger } from './lib/logger';
+import { fail, ok } from './lib/respond';
+import { requireAuth, requireTenant } from './middleware/auth';
+import { errorHandler, notFoundHandler } from './middleware/error';
+import { rateLimit } from './middleware/rate-limit';
+import { checkOrigin, rejectOperatorKeys } from './middleware/security';
+import { authRouter } from './modules/auth/routes';
+import { usersRouter } from './modules/users/routes';
+import { venueRouter } from './modules/venues/routes';
+
+export function createApp(): Express {
+  const app = express();
+  app.set('trust proxy', env.TRUST_PROXY);
+
+  app.use(
+    helmet({
+      // The API returns JSON only, so nothing may load or frame its responses.
+      contentSecurityPolicy: {
+        useDefaults: false,
+        directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },
+      },
+      referrerPolicy: { policy: 'no-referrer' },
+    }),
+  );
+  app.use(cors({ origin: env.WEB_ORIGINS, credentials: true }));
+
+  app.get('/healthz', (_req, res) => ok(res, { status: 'ok' }));
+  app.get('/readyz', async (_req, res) => {
+    try {
+      await Promise.all([mongoose.connection.db?.admin().ping(), redis.ping()]);
+    } catch {
+      return fail(res, 503, 'NOT_READY', 'A dependency is unavailable');
+    }
+    ok(res, { status: 'ready' });
+  });
+
+  app.use(
+    pinoHttp({
+      logger,
+      // Headers carry cookies and the query may carry tokens, so neither is logged.
+      serializers: {
+        req: (req: { id: unknown; method: string; url: string }) => ({
+          id: req.id,
+          method: req.method,
+          path: req.url.split('?')[0],
+        }),
+        res: (res: { statusCode: number }) => ({ statusCode: res.statusCode }),
+      },
+    }),
+  );
+
+  app.use(rateLimit({ name: 'global', points: 300, duration: 60 }));
+  app.use(checkOrigin);
+  app.use(express.json({ limit: '100kb' }));
+  app.use(cookieParser());
+  app.use(rejectOperatorKeys);
+
+  app.use('/api/v1/auth', authRouter);
+
+  const admin = express.Router();
+  admin.use(requireAuth, requireTenant);
+  admin.use('/venue', venueRouter);
+  admin.use('/users', usersRouter);
+  app.use('/api/v1/admin', admin);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+  return app;
+}

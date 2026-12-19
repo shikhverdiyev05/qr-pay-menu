@@ -1,0 +1,59 @@
+import type { Currency } from './constants';
+
+/** All amounts are integers in minor units (qəpik). */
+export interface PricedLine {
+  unitPrice: number;
+  modifierPrices: readonly number[];
+  quantity: number;
+}
+
+export interface OrderTotals {
+  subtotal: number;
+  serviceFee: number;
+  total: number;
+}
+
+function assertMinorUnits(value: number, name: string): void {
+  if (!Number.isSafeInteger(value) || value < 0) {
+    throw new RangeError(`${name} must be a non-negative integer in minor units`);
+  }
+}
+
+export function lineTotal(line: PricedLine): number {
+  assertMinorUnits(line.unitPrice, 'unitPrice');
+  if (!Number.isSafeInteger(line.quantity) || line.quantity < 1) {
+    throw new RangeError('quantity must be a positive integer');
+  }
+  let unit = line.unitPrice;
+  for (const price of line.modifierPrices) {
+    assertMinorUnits(price, 'modifierPrice');
+    unit += price;
+  }
+  const total = unit * line.quantity;
+  assertMinorUnits(total, 'lineTotal');
+  return total;
+}
+
+/** `serviceFeeBps` is the service fee in basis points: 1000 = 10%. Rounds half up. */
+export function calculateTotals(lines: readonly PricedLine[], serviceFeeBps: number): OrderTotals {
+  if (!Number.isInteger(serviceFeeBps) || serviceFeeBps < 0 || serviceFeeBps > 10_000) {
+    throw new RangeError('serviceFeeBps must be an integer between 0 and 10000');
+  }
+  const subtotal = lines.reduce((sum, line) => sum + lineTotal(line), 0);
+  // BigInt keeps the intermediate product exact.
+  const serviceFee = Number((BigInt(subtotal) * BigInt(serviceFeeBps) + 5_000n) / 10_000n);
+  const total = subtotal + serviceFee;
+  assertMinorUnits(total, 'total');
+  return { subtotal, serviceFee, total };
+}
+
+const SYMBOLS: Record<Currency, string> = { AZN: '₼' };
+
+/** 1250 -> "12,50 ₼" */
+export function formatMoney(amount: number, currency: Currency = 'AZN'): string {
+  assertMinorUnits(amount, 'amount');
+  const whole = Math.floor(amount / 100)
+    .toString()
+    .replace(/\B(?=(\d{3})+$)/g, '\u00a0');
+  return `${whole},${(amount % 100).toString().padStart(2, '0')}\u00a0${SYMBOLS[currency]}`;
+}
