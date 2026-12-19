@@ -1,5 +1,5 @@
 import type { RequestHandler } from 'express';
-import { env } from '../config/env';
+import { isAllowedOrigin } from '../config/origins';
 import { AppError, forbidden } from '../lib/errors';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -8,7 +8,7 @@ export const isSafeMethod = (method: string): boolean => SAFE_METHODS.has(method
 /** Browsers send Origin on every unsafe request. Covers login, where no CSRF token exists yet. */
 export const checkOrigin: RequestHandler = (req, _res, next) => {
   const origin = req.get('origin');
-  if (!isSafeMethod(req.method) && origin !== undefined && !env.WEB_ORIGINS.includes(origin)) {
+  if (!isSafeMethod(req.method) && origin !== undefined && !isAllowedOrigin(origin)) {
     throw forbidden('ORIGIN_NOT_ALLOWED', 'Request origin is not allowed');
   }
   next();

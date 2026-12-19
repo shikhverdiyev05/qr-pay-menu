@@ -2,7 +2,8 @@
 
 Coffee shop, kafe və restoranlar üçün multi-tenant QR menyu və ödəniş platforması.
 
-**Vəziyyət:** Faza 0 (təməl). Müştəri menyusu, sifariş və ödəniş axını növbəti fazalardadır.
+**Vəziyyət:** Faza 1. QR menyu, səbət, sifariş və canlı sifariş paneli işləyir (müvəqqəti dizaynla).
+Ödəniş Faza 2-də, menyu və masa idarəsi Faza 3-dədir.
 
 ## Qurulum
 
@@ -14,10 +15,16 @@ cp .env.example .env    # JWT_SECRET, CSRF_SECRET və ENCRYPTION_KEY doldurulmal
 pnpm infra:up           # MongoDB (replica set) və Redis
 pnpm seed               # demo məkan və istifadəçilər, parol ekrana yazılır
 pnpm dev                # web: http://localhost:3000, API: http://localhost:4000
+pnpm qr                 # masaların QR kodları: qr-codes/demo-coffee/index.html
 ```
 
+- **Müştəri:** QR kodu eyni Wi-Fi-dakı telefonla skan edin. Kompüterin lokal IP-si dəyişsə, `pnpm qr`
+  əmrini təkrarlayın. Real sayt üçün: `pnpm qr --url=https://menu.example.com --venue=slug`.
+- **İşçi paneli:** http://localhost:3000/admin
+
 Demo istifadəçilər: `admin@demo.test`, `owner@demo.test`, `manager@demo.test`, `staff@demo.test`.
-`pnpm seed --reset` demo məkanı **bütün məlumatı ilə birgə** silib yenidən yaradır.
+`pnpm seed --reset` demo məkanı **bütün məlumatı ilə birgə** silib yenidən yaradır, QR kodlar da
+dəyişir. Baza lokal deyilsə, `seed` yalnız `--remote` ilə işləyir.
 
 ## Əmrlər
 

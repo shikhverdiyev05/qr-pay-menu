@@ -8,5 +8,6 @@ export default getRequestConfig(async ({ requestLocale }) => {
   const messages = (await import(`../messages/${locale}.json`)) as {
     default: Record<string, never>;
   };
-  return { locale, messages: messages.default };
+  // One fixed zone keeps server and browser output equal.
+  return { locale, timeZone: 'Asia/Baku', messages: messages.default };
 });

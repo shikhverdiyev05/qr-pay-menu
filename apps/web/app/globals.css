@@ -1,1 +1,63 @@
 @import 'tailwindcss';
+
+/* Temporary look. The final design replaces these values. */
+:root {
+  color-scheme: light dark;
+  --bg: #f4f6f5;
+  --surface: #ffffff;
+  --ink: #14201b;
+  --muted: #55635c;
+  --line: #d9e0dc;
+  --danger: #b3261e;
+  --accent: #14543f;
+  --on-accent: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1512;
+    --surface: #19211d;
+    --ink: #edf2ef;
+    --muted: #a3b1aa;
+    --line: #313c36;
+    --danger: #ff9a90;
+    --accent: #6fcfa9;
+    --on-accent: #06281b;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-danger: var(--danger);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+button:not(:disabled) {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] {
+    animation: rise 0.22s ease-out;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}

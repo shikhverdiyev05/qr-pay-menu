@@ -10,7 +10,10 @@ export const PERMISSIONS = [
   'table:manage',
   'order:read',
   'order:update_status',
+  'order:cancel',
   'payment:read',
+  /** Record cash and card-terminal payments. */
+  'payment:settle',
   'payment:refund',
   'report:read',
   'audit:read',
@@ -27,10 +30,12 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     'table:manage',
     'order:read',
     'order:update_status',
+    'order:cancel',
+    'payment:settle',
     'payment:read',
     'report:read',
   ]),
-  staff: new Set<Permission>(['venue:read', 'order:read', 'order:update_status']),
+  staff: new Set<Permission>(['venue:read', 'order:read', 'order:update_status', 'payment:settle']),
 };
 
 export function hasPermission(role: Role, permission: Permission): boolean {

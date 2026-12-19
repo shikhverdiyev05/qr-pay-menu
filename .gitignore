@@ -3,6 +3,7 @@ dist/
 .next/
 out/
 coverage/
+qr-codes/
 *.log
 *.tsbuildinfo
 .env

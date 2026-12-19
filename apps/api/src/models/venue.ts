@@ -1,5 +1,5 @@
-import { CURRENCIES } from '@qrpay/shared';
-import { Schema, model, type InferSchemaType } from 'mongoose';
+import { CURRENCIES, PAYMENT_TYPES } from '@qrpay/shared';
+import { Schema, model, type HydratedDocument, type InferSchemaType } from 'mongoose';
 
 const time = { type: String, required: true, match: /^([01]\d|2[0-3]):[0-5]\d$/ } as const;
 
@@ -22,7 +22,10 @@ const venueSchema = new Schema(
     primaryColor: { type: String, match: /^#[0-9a-f]{6}$/i },
     address: { type: String, trim: true, maxlength: 300 },
     timezone: { type: String, required: true, default: 'Asia/Baku' },
-    /** Day 0 is Sunday. A closing time before the opening time means after midnight. */
+    /**
+     * Day 0 is Sunday. A closing time before the opening time means
+     * after midnight, and equal times mean open around the clock.
+     */
     workingHours: { type: [workingHours], required: true },
     currency: { type: String, enum: CURRENCIES, required: true, default: 'AZN' },
     /** Basis points: 1000 = 10%. */
@@ -33,6 +36,11 @@ const venueSchema = new Schema(
       min: 0,
       max: 10_000,
       validate: Number.isInteger,
+    },
+    paymentTypes: {
+      type: [{ type: String, enum: PAYMENT_TYPES, required: true }],
+      required: true,
+      default: ['pos', 'cash'],
     },
     status: {
       type: String,
@@ -56,5 +64,5 @@ const venueSchema = new Schema(
   { timestamps: true },
 );
 
-export type VenueDoc = InferSchemaType<typeof venueSchema>;
+export type VenueDoc = HydratedDocument<InferSchemaType<typeof venueSchema>>;
 export const Venue = model('Venue', venueSchema);

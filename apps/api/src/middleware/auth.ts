@@ -29,17 +29,25 @@ export function assertCsrf(req: Request, sessionId: string): void {
  * The session and the user are read on every request, so logout, deactivation and role changes
  * apply at once instead of when the access token expires.
  */
-export const requireAuth: RequestHandler = async (req, _res, next) => {
-  const token = readCookie(req, COOKIES.access);
-  if (!token) throw unauthorized();
-  const claims = await verifyAccessToken(token);
-  if (!claims || !(await sessionExists(claims.sessionId))) throw unauthorized();
-
+export async function authenticate(accessToken: string | undefined) {
+  if (!accessToken) return null;
+  const claims = await verifyAccessToken(accessToken);
+  if (!claims || !(await sessionExists(claims.sessionId))) return null;
   const user = await User.findById(claims.userId);
-  if (!user?.isActive) throw unauthorized();
-  if (!isSafeMethod(req.method)) assertCsrf(req, claims.sessionId);
+  return user?.isActive ? { user, sessionId: claims.sessionId } : null;
+}
 
-  req.auth = { user, sessionId: claims.sessionId };
+/** For open sockets, which outlive the 15-minute access token but not the session. */
+export async function isAuthAlive(userId: string, sessionId: string): Promise<boolean> {
+  if (!(await sessionExists(sessionId))) return false;
+  return (await User.exists({ _id: userId, isActive: true })) !== null;
+}
+
+export const requireAuth: RequestHandler = async (req, _res, next) => {
+  const auth = await authenticate(readCookie(req, COOKIES.access));
+  if (!auth) throw unauthorized();
+  if (!isSafeMethod(req.method)) assertCsrf(req, auth.sessionId);
+  req.auth = auth;
   next();
 };
 
@@ -63,18 +71,20 @@ export function authorize(permission: Permission): RequestHandler {
  * Venue staff always work in their own venue and nothing in the request can change that.
  * super_admin has no venue and names one in the X-Venue-Id header.
  */
-export const requireTenant: RequestHandler = async (req, _res, next) => {
-  const user = currentUser(req);
+export async function resolveVenueId(user: UserDoc, requested: unknown): Promise<Types.ObjectId> {
   if (user.role !== 'super_admin') {
     if (!user.venueId) throw forbidden();
-    req.venueId = user.venueId;
-    return next();
+    return user.venueId;
   }
-  const header = objectIdSchema.safeParse(req.get('x-venue-id'));
-  if (!header.success) throw new AppError(400, 'VENUE_REQUIRED', 'Choose a venue first');
-  const venueId = new Types.ObjectId(header.data);
+  const parsed = objectIdSchema.safeParse(requested);
+  if (!parsed.success) throw new AppError(400, 'VENUE_REQUIRED', 'Choose a venue first');
+  const venueId = new Types.ObjectId(parsed.data);
   if (!(await Venue.exists({ _id: venueId }))) throw notFound('Venue not found');
-  req.venueId = venueId;
+  return venueId;
+}
+
+export const requireTenant: RequestHandler = async (req, _res, next) => {
+  req.venueId = await resolveVenueId(currentUser(req), req.get('x-venue-id'));
   next();
 };
 

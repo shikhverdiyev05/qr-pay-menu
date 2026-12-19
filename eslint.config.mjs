@@ -24,6 +24,6 @@ export default tseslint.config(
     files: ['**/test/**'],
     rules: { '@typescript-eslint/no-unsafe-member-access': 'off' },
   },
-  { files: ['**/seed.ts'], rules: { 'no-console': 'off' } },
+  { files: ['**/seed.ts', '**/qr.ts'], rules: { 'no-console': 'off' } },
   { files: ['**/*.mjs'], extends: [tseslint.configs.disableTypeChecked] },
 );

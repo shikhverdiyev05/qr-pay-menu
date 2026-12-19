@@ -1,6 +1,7 @@
-import type { OrderStatus, PaymentStatus } from './constants';
+import type { OrderStatus, PaymentStatus, PaymentType } from './constants';
 
 const ORDER_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
+  awaiting_payment: ['pending', 'cancelled'],
   pending: ['confirmed', 'rejected', 'cancelled'],
   confirmed: ['preparing', 'cancelled'],
   preparing: ['ready', 'cancelled'],
@@ -22,7 +23,8 @@ const PAYMENT_TRANSITIONS: Record<PaymentStatus, readonly PaymentStatus[]> = {
   refunded: [],
 };
 
-export type TransitionErrorCode = 'INVALID_TRANSITION' | 'PAYMENT_BLOCKS_CANCEL';
+export type TransitionErrorCode =
+  'INVALID_TRANSITION' | 'PAYMENT_BLOCKS_CANCEL' | 'PAYMENT_REQUIRED';
 
 export class TransitionError extends Error {
   constructor(
@@ -39,8 +41,12 @@ export function canTransitionOrder(
   to: OrderStatus,
   payment: PaymentStatus,
 ): boolean {
-  if (!ORDER_TRANSITIONS[from].includes(to)) return false;
-  return to !== 'cancelled' || !holdsMoney(payment);
+  try {
+    assertOrderTransition(from, to, payment);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Throws when the move is not allowed. The API maps the error to HTTP 409. */
@@ -52,10 +58,16 @@ export function assertOrderTransition(
   if (!ORDER_TRANSITIONS[from].includes(to)) {
     throw new TransitionError('INVALID_TRANSITION', `Order cannot move from ${from} to ${to}`);
   }
-  if (to === 'cancelled' && holdsMoney(payment)) {
+  // Online orders enter the panel paid; the others must be paid before they are closed.
+  if ((from === 'awaiting_payment' && to === 'pending') || to === 'completed') {
+    if (payment !== 'paid' && payment !== 'partially_refunded') {
+      throw new TransitionError('PAYMENT_REQUIRED', 'The order is not paid yet');
+    }
+  }
+  if ((to === 'cancelled' || to === 'rejected') && holdsMoney(payment)) {
     throw new TransitionError(
       'PAYMENT_BLOCKS_CANCEL',
-      `Order with payment status ${payment} must be fully refunded before it is cancelled`,
+      `Order with payment status ${payment} must be fully refunded before it is ${to}`,
     );
   }
 }
@@ -66,9 +78,20 @@ export function assertPaymentTransition(from: PaymentStatus, to: PaymentStatus):
   }
 }
 
-/** Payment may only be started for a confirmed order that has no payment in flight. */
+/** Online payment comes before the order is sent to the staff. */
 export function canStartPayment(order: OrderStatus, payment: PaymentStatus): boolean {
-  return order === 'confirmed' && (payment === 'unpaid' || payment === 'failed');
+  return order === 'awaiting_payment' && (payment === 'unpaid' || payment === 'failed');
+}
+
+const SERVING: readonly OrderStatus[] = ['confirmed', 'preparing', 'ready', 'served'];
+
+/** Cash and card-terminal payments, which the staff record once the order is accepted. */
+export function canSettleOffline(
+  order: OrderStatus,
+  payment: PaymentStatus,
+  type: PaymentType,
+): boolean {
+  return type !== 'online' && payment === 'unpaid' && SERVING.includes(order);
 }
 
 /** Money was taken, or may be taken at any moment by a payment in flight. */

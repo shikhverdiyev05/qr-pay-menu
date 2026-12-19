@@ -1,6 +1,7 @@
 import { SignJWT, jwtVerify } from 'jose';
 import { env } from '../../config/env';
 import { redis } from '../../config/redis';
+import { disconnectSession, disconnectUser } from '../../realtime/bus';
 import { hashToken, hmac, randomToken } from '../../lib/crypto';
 
 export const ACCESS_TTL_S = 15 * 60;
@@ -124,9 +125,11 @@ export async function revokeSession(sessionId: string): Promise<void> {
   const userId = await redis.hget(sessionKey(sessionId), 'userId');
   await redis.del(sessionKey(sessionId));
   if (userId) await redis.srem(userSessionsKey(userId), sessionId);
+  disconnectSession(sessionId);
 }
 
 export async function revokeAllSessions(userId: string): Promise<void> {
   const ids = await redis.smembers(userSessionsKey(userId));
   await redis.del(userSessionsKey(userId), ...ids.map(sessionKey));
+  disconnectUser(userId);
 }

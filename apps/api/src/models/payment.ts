@@ -8,7 +8,10 @@ const paymentSchema = new Schema(
   {
     venueId: ref('Venue'),
     orderId: ref('Order'),
-    provider: { type: String, enum: ['epoint'], required: true },
+    /** `manual`: cash or card terminal, recorded by the staff. */
+    provider: { type: String, enum: ['epoint', 'manual'], required: true },
+    /** Who took a manual payment. */
+    receivedBy: { type: Schema.Types.ObjectId, ref: 'User' },
     /** Sent to the provider as order_id. Random, so it cannot be guessed. */
     providerOrderId: { type: String, required: true, unique: true, default: () => randomToken(18) },
     providerTransactionId: String,
