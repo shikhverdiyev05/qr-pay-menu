@@ -24,7 +24,7 @@ export function Field({
       {label}
       <input
         required
-        className={`min-h-12 w-full rounded-xl border border-line bg-bg px-3 font-normal text-ink ${className}`}
+        className={`min-h-11 w-full rounded-xl border border-line bg-bg px-3 font-normal text-ink ${className}`}
         {...props}
       />
     </label>

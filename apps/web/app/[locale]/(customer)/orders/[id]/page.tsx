@@ -103,7 +103,9 @@ function OrderDetails({ order }: { order: OrderView }) {
           <p className="mt-2 flex justify-between gap-4">
             <span className="text-muted">{payment(order.paymentType)}</span>
             <span className="text-right font-medium">
-              {order.paymentStatus === 'paid' ? payment('paid') : payment('payAfter')}
+              {order.paymentStatus === 'unpaid'
+                ? payment('payAfter')
+                : payment(`state.${order.paymentStatus}`)}
             </span>
           </p>
         )}

@@ -14,6 +14,7 @@ import { useMenu } from '@/components/customer/hooks';
 import { ItemSheet } from '@/components/customer/item-sheet';
 import { CustomerShell } from '@/components/customer/shell';
 import { LanguageSwitch } from '@/components/language-switch';
+import { LegalLinks } from '@/components/legal-links';
 import { Button, Notice, Skeleton, useErrorText } from '@/components/ui';
 import { Link } from '@/i18n/navigation';
 import { useCart } from '@/stores/cart';
@@ -43,7 +44,10 @@ function Menu({ session }: { session: TableSessionView }) {
   return (
     <>
       <header className="flex items-start justify-between gap-3 px-4 pt-5 pb-3">
-        <div>
+        {session.venue.logoUrl && (
+          <img src={session.venue.logoUrl} alt="" className="size-14 rounded-xl object-contain" />
+        )}
+        <div className="mr-auto">
           <h1 className="text-2xl font-bold">{session.venue.name}</h1>
           <p className="text-muted">{session.table.name}</p>
         </div>
@@ -82,7 +86,7 @@ function Menu({ session }: { session: TableSessionView }) {
       {data && categories.length === 0 && (
         <Notice title={term ? t('nothingFound') : t('emptyMenu')} />
       )}
-      <main className="grid gap-8 px-4 pt-4 pb-32">
+      <main className="grid gap-8 px-4 pt-4 pb-8">
         {categories.map((category) => (
           <section key={category.id} id={`c-${category.id}`} className="scroll-mt-16">
             <h2 className="mb-3 text-lg font-semibold">{pickText(category.name, locale)}</h2>
@@ -95,7 +99,15 @@ function Menu({ session }: { session: TableSessionView }) {
                     disabled={!i.inStock}
                     className="flex min-h-16 w-full items-center justify-between gap-4 px-4 py-3 text-left hover:bg-bg disabled:opacity-50"
                   >
-                    <span>
+                    {i.imageUrl && (
+                      <img
+                        src={i.imageUrl}
+                        alt=""
+                        loading="lazy"
+                        className="size-16 shrink-0 rounded-xl object-cover"
+                      />
+                    )}
+                    <span className="mr-auto">
                       <span className="block font-medium">{pickText(i.name, locale)}</span>
                       {i.description && (
                         <span className="line-clamp-2 text-sm text-muted">
@@ -114,7 +126,7 @@ function Menu({ session }: { session: TableSessionView }) {
         ))}
       </main>
       {count > 0 && (
-        <div className="fixed inset-x-0 bottom-0 mx-auto max-w-2xl p-4">
+        <div className="sticky bottom-0 p-4">
           <Link
             href="/cart"
             className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-accent font-semibold text-on-accent shadow-lg"
@@ -123,6 +135,7 @@ function Menu({ session }: { session: TableSessionView }) {
           </Link>
         </div>
       )}
+      <LegalLinks />
       {item && <ItemSheet item={item} onClose={() => setItem(null)} />}
     </>
   );

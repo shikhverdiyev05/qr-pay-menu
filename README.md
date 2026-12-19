@@ -2,8 +2,8 @@
 
 Coffee shop, kafe və restoranlar üçün multi-tenant QR menyu və ödəniş platforması.
 
-**Vəziyyət:** Faza 1. QR menyu, səbət, sifariş və canlı sifariş paneli işləyir (müvəqqəti dizaynla).
-Ödəniş Faza 2-də, menyu və masa idarəsi Faza 3-dədir.
+**Vəziyyət:** QR menyu, səbət, sifariş, canlı panel, nağd/POS ödəniş və idarəetmə (menyu, masalar, işçilər,
+hesabatlar, ayarlar, audit) müvəqqəti dizaynla işləyir. Onlayn ödəniş (Faza 2) Epoint sənədlərini gözləyir.
 
 ## Qurulum
 
@@ -21,6 +21,8 @@ pnpm qr                 # masaların QR kodları: qr-codes/demo-coffee/index.htm
 - **Müştəri:** QR kodu eyni Wi-Fi-dakı telefonla skan edin. Kompüterin lokal IP-si dəyişsə, `pnpm qr`
   əmrini təkrarlayın. Real sayt üçün: `pnpm qr --url=https://menu.example.com --venue=slug`.
 - **İşçi paneli:** http://localhost:3000/admin
+- **Çap üçün QR:** paneldə "Masalar və QR" (PNG, loqo ilə, çap və ya PDF).
+- Wi-Fi dəyişsə, telefonun açılması üçün `pnpm dev`-i yenidən başladın.
 
 Demo istifadəçilər: `admin@demo.test`, `owner@demo.test`, `manager@demo.test`, `staff@demo.test`.
 `pnpm seed --reset` demo məkanı **bütün məlumatı ilə birgə** silib yenidən yaradır, QR kodlar da
@@ -63,3 +65,7 @@ Testlər ayrıca `qrpay_test` bazasından və Redis-in 15 nömrəli bazasından 
 - `ENCRYPTION_KEY` ehtiyat nüsxə ilə saxlanmalıdır. İtərsə, 2FA və ödəniş açarları bərpa olunmur.
 - Production-da indekslər avtomatik yaranmır, deploy addımında yaradılmalıdır.
 - E-poçt provayderi hələ qoşulmayıb, parol bərpası linki yalnız development loquna yazılır.
+- Yüklənən şəkillər `UPLOAD_DIR` qovluğundadır (compose-da `uploads` volume). Ehtiyat nüsxəsi lazımdır və
+  bir neçə API nüsxəsi işləyəcəksə, qovluq ortaq olmalıdır.
+- Hüquqi mətnlər (`apps/web/lib/legal`) şablondur: hüquqşünas yoxlamalı, `[MÖTƏRİZƏDƏKİ]` yerlər
+  doldurulmalı və səhifədəki şablon xəbərdarlığı (`legal.draft`) silinməlidir.

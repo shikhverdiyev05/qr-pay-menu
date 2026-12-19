@@ -1,4 +1,4 @@
-import { Schema, model } from 'mongoose';
+import { Schema, model, type HydratedDocument, type InferSchemaType } from 'mongoose';
 import { randomToken } from '../lib/crypto';
 import { ref } from './fields';
 import { tenantGuard } from './tenant-guard';
@@ -31,5 +31,6 @@ const tableSessionSchema = new Schema(
 tableSessionSchema.index({ venueId: 1, tableId: 1, status: 1 });
 tableSessionSchema.plugin(tenantGuard);
 
+export type TableDoc = HydratedDocument<InferSchemaType<typeof tableSchema>>;
 export const Table = model('Table', tableSchema);
 export const TableSession = model('TableSession', tableSessionSchema);

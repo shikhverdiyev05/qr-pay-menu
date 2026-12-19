@@ -188,6 +188,12 @@ function Cart({ session }: { session: TableSessionView }) {
         >
           {send.isPending ? t('sending') : paymentType ? t('sendOrder') : t('choosePayment')}
         </Button>
+        <p className="text-center text-sm text-muted">
+          {t('legalNote')}{' '}
+          <Link href="/legal/terms" className="underline">
+            {t('readTerms')}
+          </Link>
+        </p>
       </main>
     </>
   );

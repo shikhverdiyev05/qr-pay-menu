@@ -6,8 +6,8 @@ import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import { AuthCard, CodeField, Field } from '@/components/admin/auth-form';
 import { Button, ErrorText } from '@/components/ui';
-import { useRouter } from '@/i18n/navigation';
-import { ApiError, api } from '@/lib/api';
+import { Link, useRouter } from '@/i18n/navigation';
+import { ApiError, api, chosenVenue } from '@/lib/api';
 
 type LoginResult =
   | { twoFactorRequired: true; challengeToken: string }
@@ -22,6 +22,7 @@ export default function LoginPage() {
   function onSuccess(result: LoginResult) {
     if (result.twoFactorRequired) return setChallenge(result.challengeToken);
     client.clear();
+    chosenVenue.clear();
     client.setQueryData(['me'], result.user);
     router.replace(result.user.twoFactorSetupRequired ? '/admin/two-factor' : '/admin');
   }
@@ -71,6 +72,9 @@ export default function LoginPage() {
           {t('signIn')}
         </Button>
       </form>
+      <Link href="/admin/forgot-password" className="text-center underline">
+        {t('forgot')}
+      </Link>
     </AuthCard>
   );
 }

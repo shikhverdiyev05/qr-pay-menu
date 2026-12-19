@@ -57,3 +57,14 @@ export function formatMoney(amount: number, currency: Currency = 'AZN'): string 
     .replace(/\B(?=(\d{3})+$)/g, '\u00a0');
   return `${whole},${(amount % 100).toString().padStart(2, '0')}\u00a0${SYMBOLS[currency]}`;
 }
+
+/** "12,5" or "12.50" -> 1250. Null when the text is not an amount. */
+export function parseMoney(text: string): number | null {
+  const match = /^(\d{1,7})(?:[.,](\d{1,2}))?$/.exec(text.trim());
+  if (!match) return null;
+  return Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
+}
+
+/** 1250 -> "12,50", for form fields. */
+export const moneyInput = (amount: number): string =>
+  `${Math.floor(amount / 100)},${String(amount % 100).padStart(2, '0')}`;

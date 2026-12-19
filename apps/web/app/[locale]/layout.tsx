@@ -4,6 +4,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { Providers } from '@/components/providers';
+import { SiteNotices } from '@/components/site-notices';
 import { routing } from '@/i18n/routing';
 import '../globals.css';
 
@@ -24,7 +25,10 @@ export default async function LocaleLayout({
     <html lang={locale}>
       <body>
         <NextIntlClientProvider>
-          <Providers>{children}</Providers>
+          <Providers>
+            {children}
+            <SiteNotices />
+          </Providers>
         </NextIntlClientProvider>
       </body>
     </html>

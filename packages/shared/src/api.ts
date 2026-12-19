@@ -3,6 +3,7 @@ import type {
   Currency,
   Locale,
   OrderStatus,
+  PaymentMethod,
   PaymentStatus,
   PaymentType,
   Role,
@@ -100,3 +101,80 @@ export interface ServerEvents {
 /** "261219-014" -> "014", the part people read aloud. */
 export const shortOrderNumber = (orderNumber: string): string =>
   orderNumber.split('-')[1] ?? orderNumber;
+
+export interface AdminCategoryView {
+  id: string;
+  name: LocalizedText;
+  isActive: boolean;
+  items: MenuItemView[];
+}
+
+export interface TableView {
+  id: string;
+  name: string;
+  zone: string | null;
+  isActive: boolean;
+  qrToken: string;
+}
+
+export interface UserView {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  isActive: boolean;
+  twoFactorEnabled: boolean;
+  lastLoginAt: string | null;
+}
+
+export interface VenueView {
+  id: string;
+  name: string;
+  slug: string;
+  logoUrl: string | null;
+  primaryColor: string | null;
+  address: string | null;
+  currency: Currency;
+  serviceFeeBps: number;
+  paymentTypes: PaymentType[];
+  status: 'active' | 'closed' | 'suspended';
+  workingHours: { day: number; open: string; close: string }[];
+}
+
+export interface ReportView {
+  /** Paid money minus refunds. */
+  revenue: number;
+  paidOrders: number;
+  averageCheck: number;
+  stoppedOrders: number;
+  days: { day: string; revenue: number; orders: number }[];
+  topItems: { name: LocalizedText; quantity: number; revenue: number }[];
+  byPaymentType: { type: PaymentType; revenue: number; orders: number }[];
+}
+
+export interface Page<T> {
+  rows: T[];
+  hasMore: boolean;
+}
+
+export interface PaymentRow {
+  id: string;
+  orderNumber: string;
+  tableName: string;
+  amount: number;
+  refunded: number;
+  method: PaymentMethod | null;
+  status: PaymentStatus;
+  receivedBy: string | null;
+  refunds: { amount: number; reason: string; at: string }[];
+  createdAt: string;
+}
+
+export interface AuditRow {
+  id: string;
+  action: string;
+  actor: string | null;
+  changes: Record<string, unknown> | null;
+  ip: string;
+  createdAt: string;
+}

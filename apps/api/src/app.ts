@@ -7,6 +7,7 @@ import { pinoHttp } from 'pino-http';
 import { env } from './config/env';
 import { isAllowedOrigin } from './config/origins';
 import { redis } from './config/redis';
+import { sendImage } from './lib/images';
 import { logger } from './lib/logger';
 import { fail, ok } from './lib/respond';
 import { requireAuth, requireTenant } from './middleware/auth';
@@ -14,8 +15,14 @@ import { errorHandler, notFoundHandler } from './middleware/error';
 import { rateLimit } from './middleware/rate-limit';
 import { checkOrigin, rejectOperatorKeys } from './middleware/security';
 import { authRouter } from './modules/auth/routes';
+import { auditRouter } from './modules/audit/routes';
+import { menuRouter } from './modules/menu/routes';
 import { ordersRouter } from './modules/orders/routes';
+import { paymentsRouter } from './modules/payments/routes';
+import { platformRouter } from './modules/platform/routes';
 import { publicRouter } from './modules/public/routes';
+import { reportsRouter } from './modules/reports/routes';
+import { tablesRouter } from './modules/tables/routes';
 import { usersRouter } from './modules/users/routes';
 import { venueRouter } from './modules/venues/routes';
 
@@ -65,6 +72,8 @@ export function createApp(): Express {
     }),
   );
 
+  // Before the limiter: one menu holds many pictures, and guests share the venue's address.
+  app.get('/api/v1/public/images/:name', sendImage);
   app.use(rateLimit({ name: 'global', points: 300, duration: 60 }));
   app.use(checkOrigin);
   app.use(express.json({ limit: '100kb' }));
@@ -75,9 +84,16 @@ export function createApp(): Express {
 
   app.use('/api/v1/public', publicRouter);
 
+  app.use('/api/v1/platform', requireAuth, platformRouter);
+
   const admin = express.Router();
   admin.use(requireAuth, requireTenant);
   admin.use('/venue', venueRouter);
+  admin.use('/menu', menuRouter);
+  admin.use('/tables', tablesRouter);
+  admin.use('/payments', paymentsRouter);
+  admin.use('/reports', reportsRouter);
+  admin.use('/audit', auditRouter);
   admin.use('/orders', ordersRouter);
   admin.use('/users', usersRouter);
   app.use('/api/v1/admin', admin);

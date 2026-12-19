@@ -1,5 +1,5 @@
 import { CURRENCIES, PAYMENT_METHODS, PAYMENT_STATUSES } from '@qrpay/shared';
-import { Schema, model } from 'mongoose';
+import { Schema, model, type HydratedDocument, type InferSchemaType } from 'mongoose';
 import { randomToken } from '../lib/crypto';
 import { money, ref } from './fields';
 import { tenantGuard } from './tenant-guard';
@@ -77,5 +77,6 @@ const paymentEventSchema = new Schema(
   { timestamps: { createdAt: true, updatedAt: false } },
 );
 
+export type PaymentDoc = HydratedDocument<InferSchemaType<typeof paymentSchema>>;
 export const Payment = model('Payment', paymentSchema);
 export const PaymentEvent = model('PaymentEvent', paymentEventSchema);
