@@ -13,6 +13,8 @@ import {
   formatMoney,
   hasPermission,
   lineTotal,
+  moneyInput,
+  parseMoney,
 } from '../src';
 
 describe('order state machine', () => {
@@ -119,6 +121,15 @@ describe('money', () => {
     expect(() => lineTotal({ unitPrice: 4.5, modifierPrices: [], quantity: 1 })).toThrow();
     expect(() => lineTotal({ unitPrice: 450, modifierPrices: [-100], quantity: 1 })).toThrow();
     expect(() => lineTotal({ unitPrice: 450, modifierPrices: [], quantity: 0 })).toThrow();
+  });
+
+  it('reads typed amounts exactly', () => {
+    expect(['12', '12,5', '12.50', ' 0,05 ', '19,99'].map(parseMoney)).toEqual([
+      1200, 1250, 1250, 5, 1999,
+    ]);
+    for (const bad of ['', '-1', '1,234', '1 000', 'abc', '1e3'])
+      expect(parseMoney(bad)).toBeNull();
+    expect(parseMoney(moneyInput(1205))).toBe(1205);
   });
 
   it('formats manat', () => {

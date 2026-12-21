@@ -62,8 +62,10 @@ export function Sheet({
   title,
   onClose,
   children,
+  wide = false,
 }: {
   title: string;
+  wide?: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -84,7 +86,7 @@ export function Sheet({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="sheet m-auto mb-0 max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-surface text-ink sm:mb-auto sm:rounded-3xl"
+      className={`sheet m-auto mb-0 max-h-[90dvh] w-full overflow-y-auto rounded-t-3xl bg-surface text-ink sm:mb-auto sm:rounded-3xl ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
     >
       {children}
     </dialog>
@@ -106,4 +108,42 @@ export function ErrorText({ error }: { error: unknown }) {
       {text(error)}
     </p>
   ) : null;
+}
+
+/** Asks before something that cannot be undone. */
+export function ConfirmSheet({
+  title,
+  text,
+  confirmLabel,
+  pending,
+  error,
+  onConfirm,
+  onClose,
+}: {
+  title: string;
+  text: string;
+  confirmLabel: string;
+  pending: boolean;
+  error: unknown;
+  onConfirm: () => void;
+  onClose: () => void;
+}) {
+  const t = useTranslations('admin');
+  return (
+    <Sheet title={title} onClose={onClose}>
+      <div className="grid gap-4 p-5">
+        <h2 className="text-xl font-bold">{title}</h2>
+        <p>{text}</p>
+        <ErrorText error={error} />
+        <div className="flex gap-2">
+          <Button variant="secondary" className="flex-1" onClick={onClose}>
+            {t('back')}
+          </Button>
+          <Button variant="danger" className="flex-1" disabled={pending} onClick={onConfirm}>
+            {confirmLabel}
+          </Button>
+        </div>
+      </div>
+    </Sheet>
+  );
 }

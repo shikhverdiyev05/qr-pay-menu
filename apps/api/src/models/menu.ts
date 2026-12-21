@@ -1,5 +1,5 @@
 import { ALLERGENS } from '@qrpay/shared';
-import { Schema, model } from 'mongoose';
+import { Schema, model, type HydratedDocument, type InferSchemaType } from 'mongoose';
 import { localized, money, ref } from './fields';
 import { tenantGuard } from './tenant-guard';
 
@@ -50,5 +50,7 @@ const menuItemSchema = new Schema(
 menuItemSchema.index({ venueId: 1, categoryId: 1, sortOrder: 1 });
 menuItemSchema.plugin(tenantGuard);
 
+export type CategoryDoc = HydratedDocument<InferSchemaType<typeof categorySchema>>;
+export type MenuItemDoc = HydratedDocument<InferSchemaType<typeof menuItemSchema>>;
 export const Category = model('Category', categorySchema);
 export const MenuItem = model('MenuItem', menuItemSchema);

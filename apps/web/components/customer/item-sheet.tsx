@@ -53,6 +53,7 @@ export function ItemSheet({ item, onClose }: { item: MenuItemView; onClose: () =
 
   return (
     <Sheet title={pickText(item.name, locale)} onClose={onClose}>
+      {item.imageUrl && <img src={item.imageUrl} alt="" className="max-h-72 w-full object-cover" />}
       <div className="grid gap-5 p-5">
         <div className="flex items-start justify-between gap-4">
           <div>

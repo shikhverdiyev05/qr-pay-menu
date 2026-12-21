@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { OFFLINE_PAYMENT_TYPES, ORDER_STATUSES, PAYMENT_TYPES, ROLES } from './constants';
+import {
+  ALLERGENS,
+  OFFLINE_PAYMENT_TYPES,
+  ORDER_STATUSES,
+  PAYMENT_METHODS,
+  PAYMENT_TYPES,
+  ROLES,
+} from './constants';
 
 export const objectIdSchema = z.string().regex(/^[0-9a-f]{24}$/, 'Invalid id');
 export const emailSchema = z.string().trim().toLowerCase().max(254).pipe(z.email());
@@ -71,3 +78,110 @@ export const updateOrderStatusSchema = z
 export const settlePaymentSchema = z.strictObject({ method: z.enum(OFFLINE_PAYMENT_TYPES) });
 
 export type UpdateOrderStatusInput = z.infer<typeof updateOrderStatusSchema>;
+
+const text = (max: number) =>
+  z.strictObject({
+    az: z.string().trim().min(1).max(max),
+    en: z.string().trim().max(max).nullish(),
+    ru: z.string().trim().max(max).nullish(),
+  });
+/** 10 000 AZN. Catches a price typed without the decimal point. */
+const price = z.int().min(0).max(1_000_000);
+
+export const categorySchema = z.strictObject({ name: text(80), isActive: z.boolean() });
+export type CategoryInput = z.infer<typeof categorySchema>;
+
+const modifierGroupSchema = z
+  .strictObject({
+    /** Present for groups and options that already exist, so saved carts stay valid. */
+    id: objectIdSchema.optional(),
+    name: text(80),
+    minSelect: z.int().min(0).max(20),
+    maxSelect: z.int().min(1).max(20),
+    options: z
+      .array(
+        z.strictObject({
+          id: objectIdSchema.optional(),
+          name: text(80),
+          price,
+          isAvailable: z.boolean(),
+        }),
+      )
+      .min(1)
+      .max(30),
+  })
+  .refine((g) => g.minSelect <= g.maxSelect && g.maxSelect <= g.options.length, {
+    path: ['maxSelect'],
+    message: 'The choice limits do not match the options',
+  });
+
+export const menuItemSchema = z.strictObject({
+  categoryId: objectIdSchema,
+  name: text(120),
+  description: text(1000).nullable(),
+  price,
+  allergens: z.array(z.enum(ALLERGENS)),
+  modifierGroups: z.array(modifierGroupSchema).max(10),
+  inStock: z.boolean(),
+});
+export type MenuItemInput = z.infer<typeof menuItemSchema>;
+
+export const reorderSchema = z.strictObject({ ids: z.array(objectIdSchema).min(1).max(500) });
+
+export const tableSchema = z.strictObject({
+  name: z.string().trim().min(1).max(50),
+  zone: z.string().trim().max(50).nullable(),
+  isActive: z.boolean(),
+});
+
+const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+export const venueSettingsSchema = z.strictObject({
+  name: z.string().trim().min(1).max(120),
+  address: z.string().trim().max(300).nullable(),
+  primaryColor: z
+    .string()
+    .regex(/^#[0-9a-f]{6}$/i)
+    .nullable(),
+  serviceFeeBps: z.int().min(0).max(10_000),
+  paymentTypes: z.array(z.enum(PAYMENT_TYPES)).min(1),
+  /** The owner may close the venue, but only the platform can suspend it. */
+  status: z.enum(['active', 'closed']),
+  workingHours: z
+    .array(z.strictObject({ day: z.int().min(0).max(6), open: clock, close: clock }))
+    .max(21),
+});
+export type VenueSettingsInput = z.infer<typeof venueSettingsSchema>;
+
+export const createVenueSchema = z.strictObject({
+  name: z.string().trim().min(1).max(120),
+  slug: z
+    .string()
+    .max(60)
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+  owner: z.strictObject({
+    name: z.string().trim().min(1).max(100),
+    email: emailSchema,
+    password: passwordSchema,
+  }),
+});
+
+const day = z.iso.date();
+export const reportQuerySchema = z
+  .strictObject({ from: day, to: day })
+  .refine((q) => q.from <= q.to, { path: ['to'], message: 'The end is before the start' })
+  .refine((q) => Date.parse(q.to) - Date.parse(q.from) <= 366 * 86_400_000, {
+    path: ['to'],
+    message: 'Choose at most one year',
+  });
+
+const page = z.coerce.number().int().min(1).max(10_000).default(1);
+export const paymentQuerySchema = z.strictObject({
+  page,
+  method: z.enum(PAYMENT_METHODS).optional(),
+});
+export const pageQuerySchema = z.strictObject({ page });
+
+export const refundSchema = z.strictObject({
+  amount: z.int().min(1),
+  reason: z.string().trim().min(3).max(300),
+});

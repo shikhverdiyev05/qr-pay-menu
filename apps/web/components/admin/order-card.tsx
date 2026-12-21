@@ -65,7 +65,7 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
 
   const next = NEXT[order.status];
   const isNew = order.status === 'pending';
-  const paid = order.paymentStatus === 'paid';
+  const paid = ['paid', 'partially_refunded'].includes(order.paymentStatus);
   const canSettle = canSettleOffline(order.status, order.paymentStatus, order.paymentType);
   // A paid order needs a refund first, and an unpaid one cannot be closed.
   const canStop = !paid && (isNew || hasPermission(role, 'order:cancel'));
@@ -101,7 +101,7 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
       <p className="flex items-baseline justify-between gap-2">
         <span className="font-semibold tabular-nums">{formatMoney(order.total)}</span>
         <span className={paid ? 'font-semibold' : 'text-muted'}>
-          {payment(order.paymentType)} · {paid ? payment('paid') : payment('unpaid')}
+          {payment(order.paymentType)} · {payment(`state.${order.paymentStatus}`)}
         </span>
       </p>
       {!stopping && !settling && <ErrorText error={change.error} />}

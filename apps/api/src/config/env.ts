@@ -13,6 +13,8 @@ const envSchema = z
       .pipe(z.array(z.url()).min(1)),
     /** Trusted proxy hops. Above 0 only behind an edge proxy that sets X-Forwarded-For. */
     TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
+    /** Menu images and logos. Must be a persistent disk shared by all API instances. */
+    UPLOAD_DIR: z.string().min(1).default('uploads'),
     MONGODB_URI: z.string().min(1),
     REDIS_URL: z.string().min(1),
     JWT_SECRET: z.string().min(32),

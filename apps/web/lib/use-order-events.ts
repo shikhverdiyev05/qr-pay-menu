@@ -3,7 +3,7 @@
 import type { OrderView, ServerEvents } from '@qrpay/shared';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
-import { refreshAuth } from './api';
+import { chosenVenue, refreshAuth } from './api';
 
 interface Handlers {
   onOrder: (order: OrderView, isNew: boolean) => void;
@@ -25,6 +25,7 @@ export function useOrderEvents(
     const socket: Socket<ServerEvents> = io(namespace, {
       path: '/api/socket.io',
       addTrailingSlash: false,
+      auth: { venueId: chosenVenue.get() ?? undefined },
     });
     let retry: ReturnType<typeof setTimeout> | undefined;
     socket.on('connect', () => {

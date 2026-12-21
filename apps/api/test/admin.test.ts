@@ -1,0 +1,247 @@
+import { rm } from 'node:fs/promises';
+import type { AdminCategoryView, MenuItemView, ReportView } from '@qrpay/shared';
+import sharp from 'sharp';
+import request from 'supertest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { env } from '../src/config/env';
+import { localDate } from '../src/lib/opening-hours';
+import { MenuItem, Order, Payment, Table, User, Venue } from '../src/models';
+import { csvCell } from '../src/modules/reports/routes';
+import {
+  PASSWORD,
+  app,
+  createUser,
+  resetDb,
+  signIn,
+  startDb,
+  stopDb,
+  type Client,
+} from './helpers';
+import { createCafe, placeOrder, sitDown, teaOrder, type Cafe } from './menu-fixture';
+
+const ADMIN = '/api/v1/admin';
+let a: Cafe;
+let b: Cafe;
+let owner: Client;
+let manager: Client;
+let foreign: Client;
+
+type Method = 'post' | 'put' | 'patch' | 'delete';
+const call = (c: Client, method: Method, path: string, body?: object) =>
+  c.agent[method](`/api/v1${path}`).set('x-csrf-token', c.csrf).send(body);
+
+beforeAll(startDb);
+beforeEach(async () => {
+  await resetDb();
+  a = await createCafe('cafe-a');
+  b = await createCafe('cafe-b');
+  owner = await signIn((await createUser('owner', a.venueId)).email);
+  manager = await signIn((await createUser('manager', a.venueId)).email);
+  foreign = await signIn((await createUser('manager', b.venueId)).email);
+});
+afterAll(async () => {
+  await rm(env.UPLOAD_DIR, { recursive: true, force: true });
+  await stopDb();
+});
+
+describe('menu management', () => {
+  const item = (extra: object = {}) => ({
+    categoryId: a.category._id.toString(),
+    name: { az: 'Mokka' },
+    description: null,
+    price: 700,
+    allergens: ['milk'],
+    modifierGroups: [],
+    inStock: true,
+    ...extra,
+  });
+
+  it('keeps option ids on edit, so a saved cart still works', async () => {
+    const menu = (await manager.agent.get(`${ADMIN}/menu`)).body.data as AdminCategoryView[];
+    const latte = menu[0]?.items.find((i) => i.name.az === 'Latte');
+    const body = item({ modifierGroups: latte?.modifierGroups, price: 650 });
+    const saved = await call(manager, 'put', `/admin/menu/items/${latte?.id ?? ''}`, body);
+    expect(saved.status).toBe(200);
+    const view = saved.body.data as MenuItemView;
+    expect(view.price).toBe(650);
+    expect(view.modifierGroups[0]?.options.map((o) => o.id)).toEqual([a.small, a.large]);
+    const log = await owner.agent.get(`${ADMIN}/audit`);
+    expect(JSON.stringify(log.body)).toContain('item.price_changed');
+  });
+
+  it('validates input and stays inside the venue', async () => {
+    const add = (c: Client, body: object) => call(c, 'post', '/admin/menu/items', body);
+    expect((await add(manager, item())).status).toBe(201);
+    expect((await add(manager, item({ price: 7.5 }))).status).toBe(400);
+    expect((await add(manager, item({ name: { az: '' } }))).status).toBe(400);
+    expect((await add(foreign, item())).status).toBe(404);
+    const tea = `/admin/menu/items/${a.tea._id.toString()}`;
+    expect((await call(foreign, 'put', tea, item())).status).toBe(404);
+    expect((await call(foreign, 'delete', tea)).status).toBe(404);
+
+    const ids = [a.latte._id.toString(), a.tea._id.toString()];
+    await MenuItem.updateMany({ venueId: a.venueId }, { $set: { sortOrder: 9 } });
+    await call(foreign, 'put', '/admin/menu/items/order', { ids });
+    expect(await MenuItem.countDocuments({ venueId: a.venueId, sortOrder: 9 })).toBe(3);
+    await call(manager, 'put', '/admin/menu/items/order', { ids });
+    expect((await MenuItem.findOne({ venueId: a.venueId, _id: ids[1] }))?.sortOrder).toBe(1);
+  });
+
+  it('does not delete a category that has items', async () => {
+    const path = `/admin/menu/categories/${a.category._id.toString()}`;
+    expect((await call(manager, 'delete', path)).body.error.code).toBe('CATEGORY_NOT_EMPTY');
+    await MenuItem.deleteMany({ venueId: a.venueId });
+    expect((await call(manager, 'delete', path)).status).toBe(200);
+  });
+
+  it('re-encodes pictures, drops metadata and refuses anything else', async () => {
+    const upload = (body: Buffer, type = 'image/png') =>
+      manager.agent
+        .put(`${ADMIN}/menu/items/${a.tea._id.toString()}/image`)
+        .set('x-csrf-token', manager.csrf)
+        .set('content-type', type)
+        .send(body);
+    const create = { width: 2000, height: 1000, channels: 3 as const, background: '#884422' };
+    const picture = await sharp({ create })
+      .withExif({ IFD0: { Copyright: 'secret-location' } })
+      .jpeg()
+      .toBuffer();
+    const res = await upload(picture, 'image/jpeg');
+    expect(res.status).toBe(200);
+    const served = await request(app).get((res.body.data as MenuItemView).imageUrl ?? '');
+    expect(served.headers['content-type']).toBe('image/webp');
+    const meta = await sharp(served.body as Buffer).metadata();
+    expect([meta.format, meta.width, meta.exif]).toEqual(['webp', 1200, undefined]);
+
+    expect((await upload(Buffer.from('<svg onload="alert(1)"/>'))).status).toBe(400);
+    expect((await upload(Buffer.from('<html></html>'), 'text/html')).status).toBe(400);
+    expect((await request(app).get('/api/v1/public/images/..%2F..%2F.env')).status).toBe(404);
+  });
+});
+
+describe('tables', () => {
+  it('rotates a QR code and signs out phones that used the old one', async () => {
+    const phone = await sitDown(a.table.qrToken);
+    const path = `/admin/tables/${a.table._id.toString()}/rotate`;
+    expect((await call(foreign, 'post', path)).status).toBe(404);
+    const token = (await call(manager, 'post', path)).body.data.qrToken as string;
+    expect(token).not.toBe(a.table.qrToken);
+    expect((await phone.get('/api/v1/public/session')).status).toBe(401);
+    await sitDown(token);
+  });
+
+  it('refuses a second table with the same name', async () => {
+    const body = { name: 'Masa 1', zone: null, isActive: true };
+    expect((await call(manager, 'post', '/admin/tables', body)).status).toBe(409);
+    const vip = { ...body, name: 'VIP' };
+    expect((await call(foreign, 'post', '/admin/tables', vip)).status).toBe(201);
+    expect(await Table.countDocuments({ venueId: a.venueId })).toBe(1);
+  });
+});
+
+describe('payments and reports', () => {
+  async function paidOrder() {
+    const phone = await sitDown(a.table.qrToken);
+    const id = (await placeOrder(phone, teaOrder(a))).body.data.id as string;
+    await call(manager, 'patch', `/admin/orders/${id}/status`, { status: 'confirmed' });
+    await call(manager, 'post', `/admin/orders/${id}/settle`, { method: 'cash' });
+    const payment = await Payment.findOne({ venueId: a.venueId, orderId: id });
+    return { id, paymentId: payment?._id.toString() ?? '' };
+  }
+
+  it('lets only the owner refund, never more than was paid', async () => {
+    const { id, paymentId } = await paidOrder();
+    const refund = (c: Client, amount: number) =>
+      call(c, 'post', `/admin/payments/${paymentId}/refund`, { amount, reason: 'Səhv qeyd' });
+    expect((await refund(manager, 100)).status).toBe(403);
+    expect((await refund(owner, 331)).body.error.code).toBe('REFUND_TOO_LARGE');
+    expect((await refund(owner, 130)).status).toBe(200);
+    const parallel = await Promise.all([refund(owner, 200), refund(owner, 200)]);
+    expect(parallel.map((r) => r.status).sort()).toEqual([200, 409]);
+    const order = await Order.findOne({ _id: id, venueId: a.venueId });
+    expect(order).toMatchObject({ paymentStatus: 'refunded', paidAmount: 0 });
+    const list = await manager.agent.get(`${ADMIN}/payments?method=cash`);
+    expect(list.body.data.rows[0]).toMatchObject({ amount: 330, refunded: 330 });
+    expect((await foreign.agent.get(`${ADMIN}/payments`)).body.data.rows).toEqual([]);
+  });
+
+  it('reports paid money by the local day of the venue', async () => {
+    const first = await paidOrder();
+    const second = await paidOrder();
+    const phone = await sitDown(a.table.qrToken);
+    await placeOrder(phone, teaOrder(a));
+    // 23:30 and 00:30 in Baku are on the same UTC day. The driver can change createdAt.
+    const at = async (id: string, time: string) => {
+      const order = await Order.findOne({ _id: id, venueId: a.venueId });
+      const createdAt = new Date(time);
+      await Order.collection.updateOne({ _id: order?._id }, { $set: { createdAt } });
+    };
+    await at(first.id, '2026-03-10T19:30:00Z');
+    await at(second.id, '2026-03-10T20:30:00Z');
+    const get = (c: Client, from: string, to: string) =>
+      c.agent.get(`${ADMIN}/reports?from=${from}&to=${to}`);
+    const report = (await get(manager, '2026-03-10', '2026-03-12')).body.data as ReportView;
+    expect(report.days.map((d) => d.revenue)).toEqual([330, 330, 0]);
+    expect(report).toMatchObject({ revenue: 660, paidOrders: 2, averageCheck: 330 });
+    expect(report.topItems[0]).toMatchObject({ quantity: 2, revenue: 600 });
+    const other = (await get(foreign, '2026-03-10', '2026-03-12')).body.data as ReportView;
+    expect(other.revenue).toBe(0);
+    expect((await get(manager, '2026-03-12', '2026-03-10')).status).toBe(400);
+
+    const range = 'from=2026-03-10&to=2026-03-10';
+    const csv = await manager.agent.get(`${ADMIN}/reports/orders.csv?${range}`);
+    expect(csv.text.split('\r\n')).toHaveLength(2);
+    expect(csv.text).toContain(`"${localDate('Asia/Baku')}-001";"2026-03-10 23:30"`);
+    expect(csvCell('=HYPERLINK("x")')).toBe('"\'=HYPERLINK(""x"")"');
+  });
+});
+
+describe('venue, staff and platform', () => {
+  const settings = (extra: object = {}) => ({
+    name: 'Cafe A',
+    address: null,
+    primaryColor: '#aa3300',
+    serviceFeeBps: 500,
+    paymentTypes: ['cash'],
+    status: 'closed',
+    workingHours: [{ day: 1, open: '09:00', close: '18:00' }],
+    ...extra,
+  });
+
+  it('lets the owner change settings but not lift a suspension', async () => {
+    const save = async (c: Client, extra?: object) =>
+      (await call(c, 'put', '/admin/venue', settings(extra))).status;
+    expect(await save(manager)).toBe(403);
+    expect(await save(owner)).toBe(200);
+    expect(await save(owner, { paymentTypes: ['online'] })).toBe(400);
+    expect(await save(owner, { status: 'suspended' })).toBe(400);
+    await Venue.updateOne({ _id: a.venueId }, { $set: { status: 'suspended' } });
+    expect(await save(owner)).toBe(403);
+  });
+
+  it('resets 2FA and reactivates staff, but never an equal role', async () => {
+    const staff = await createUser('staff', a.venueId);
+    const path = `/admin/users/${staff._id.toString()}`;
+    await call(owner, 'delete', path);
+    expect((await call(owner, 'post', `${path}/activate`)).body.data.isActive).toBe(true);
+    await User.updateOne({ _id: staff._id }, { $set: { twoFactorEnabled: true } });
+    const reset = await call(owner, 'post', `${path}/reset-2fa`);
+    expect(reset.body.data.twoFactorEnabled).toBe(false);
+    const self = await User.findOne({ venueId: a.venueId, role: 'owner' });
+    const own = `/admin/users/${self?._id.toString() ?? ''}/reset-2fa`;
+    expect((await call(owner, 'post', own)).status).toBe(404);
+  });
+
+  it('keeps the platform to super_admin and creates a venue with its owner', async () => {
+    const boss = { name: 'Boss', email: 'boss@test.dev', password: PASSWORD };
+    const body = { name: 'New', slug: 'new-cafe', owner: boss };
+    expect((await call(owner, 'post', '/platform/venues', body)).status).toBe(403);
+    expect((await owner.agent.get('/api/v1/platform/venues')).status).toBe(403);
+    const admin = await signIn((await createUser('super_admin', null)).email);
+    expect((await call(admin, 'post', '/platform/venues', body)).status).toBe(201);
+    const taken = { ...body, slug: 'other-cafe' };
+    expect((await call(admin, 'post', '/platform/venues', taken)).status).toBe(409);
+    expect(await Venue.countDocuments({ slug: 'other-cafe' })).toBe(0);
+    await signIn('boss@test.dev');
+  });
+});

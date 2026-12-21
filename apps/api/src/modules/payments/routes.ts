@@ -1,0 +1,100 @@
+import {
+  assertPaymentTransition,
+  objectIdSchema,
+  paymentQuerySchema,
+  refundSchema,
+  type Page,
+  type PaymentRow,
+} from '@qrpay/shared';
+import { Router } from 'express';
+import mongoose from 'mongoose';
+import { audit } from '../../lib/audit';
+import { conflict, notFound } from '../../lib/errors';
+import { ok } from '../../lib/respond';
+import { authorize, currentUser, tenantId } from '../../middleware/auth';
+import { Order, Payment, User, type PaymentDoc } from '../../models';
+import { forVenue } from '../../models/tenant-repository';
+import { announceOrder } from '../orders/service';
+
+const PAGE_SIZE = 30;
+export const paymentsRouter = Router();
+
+const refundedOf = (payment: PaymentDoc) =>
+  payment.refunds.filter((r) => r.status === 'succeeded').reduce((sum, r) => sum + r.amount, 0);
+
+paymentsRouter.get('/', authorize('payment:read'), async (req, res) => {
+  const { page, method } = paymentQuerySchema.parse(req.query);
+  const venueId = tenantId(req);
+  const found = await forVenue(Payment, venueId)
+    .find(method ? { method } : {})
+    .sort({ createdAt: -1, _id: -1 })
+    .skip((page - 1) * PAGE_SIZE)
+    .limit(PAGE_SIZE + 1);
+  const payments = found.slice(0, PAGE_SIZE);
+  const [orders, users] = await Promise.all([
+    forVenue(Order, venueId).find({ _id: { $in: payments.map((p) => p.orderId) } }),
+    User.find({ _id: { $in: payments.map((p) => p.receivedBy) } }),
+  ]);
+  const orderOf = new Map(orders.map((o) => [o._id.toString(), o]));
+  const nameOf = new Map(users.map((u) => [u._id.toString(), u.name]));
+  ok<Page<PaymentRow>>(res, {
+    hasMore: found.length > PAGE_SIZE,
+    rows: payments.map((p) => {
+      const order = orderOf.get(p.orderId.toString());
+      return {
+        id: p._id.toString(),
+        orderNumber: order?.orderNumber ?? '',
+        tableName: order?.tableName ?? '',
+        amount: p.amount,
+        refunded: refundedOf(p),
+        method: p.method ?? null,
+        status: p.status,
+        receivedBy: nameOf.get(p.receivedBy?.toString() ?? '') ?? null,
+        refunds: p.refunds.map((r) => ({
+          amount: r.amount,
+          reason: r.reason,
+          at: r.createdAt.toISOString(),
+        })),
+        createdAt: p.createdAt.toISOString(),
+      };
+    }),
+  });
+});
+
+/** Records money the staff gave back by hand, in cash or on the card terminal. */
+paymentsRouter.post('/:id/refund', authorize('payment:refund'), async (req, res) => {
+  const id = objectIdSchema.parse(req.params.id);
+  const { amount, reason } = refundSchema.parse(req.body);
+  const venueId = tenantId(req);
+  const byUserId = currentUser(req)._id;
+
+  const order = await mongoose.connection.transaction(async (session) => {
+    const payment = await forVenue(Payment, venueId).findOne({ _id: id }).session(session);
+    if (!payment) throw notFound('Payment not found');
+    if (payment.provider !== 'manual') {
+      throw conflict('REFUND_UNAVAILABLE', 'Online refunds are not connected yet');
+    }
+    const left = payment.amount - refundedOf(payment);
+    if (amount > left) throw conflict('REFUND_TOO_LARGE', 'The refund is larger than what is left');
+    const status = amount === left ? 'refunded' : 'partially_refunded';
+    assertPaymentTransition(payment.status, status);
+
+    const doc = await forVenue(Order, venueId).findOne({ _id: payment.orderId }).session(session);
+    if (!doc) throw notFound('Order not found');
+    payment.refunds.push({ amount, reason, byUserId, status: 'succeeded' });
+    payment.status = status;
+    doc.paymentStatus = status;
+    doc.paidAmount -= amount;
+    await payment.save({ session });
+    await doc.save({ session });
+    return doc;
+  });
+  announceOrder(order);
+  await audit(req, {
+    action: 'payment.refunded',
+    targetType: 'Payment',
+    targetId: id,
+    changes: { amount, reason },
+  });
+  ok(res, null);
+});

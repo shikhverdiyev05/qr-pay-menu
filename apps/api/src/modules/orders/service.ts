@@ -58,6 +58,10 @@ const targetOf = (order: OrderDoc) => ({
   tableSessionId: order.sessionId.toString(),
 });
 
+/** Sends the current state of an order to the panel and to the customer's phone. */
+export const announceOrder = (order: OrderDoc): void =>
+  emitOrder('order:status_changed', targetOf(order), toOrderView(order));
+
 /** Turns the customer's choice into priced lines, using only prices from the database. */
 async function priceItems(venueId: Types.ObjectId, input: CreateOrderInput['items']) {
   const [menuItems, categories] = await Promise.all([
@@ -181,7 +185,7 @@ export async function changeOrderStatus(
   if (reason && (status === 'rejected' || status === 'cancelled')) order.rejectionReason = reason;
   // Fails with 409 if someone changed the order in the meantime.
   await order.save();
-  emitOrder('order:status_changed', targetOf(order), toOrderView(order));
+  announceOrder(order);
   return { order, from };
 }
 
@@ -221,6 +225,6 @@ export async function settleOffline(
     await doc.save({ session });
     return doc;
   });
-  emitOrder('order:status_changed', targetOf(order), toOrderView(order));
+  announceOrder(order);
   return order;
 }
