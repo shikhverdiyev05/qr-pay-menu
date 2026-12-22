@@ -13,13 +13,17 @@ const lanAddresses = Object.values(networkInterfaces())
 
 const config: NextConfig = {
   allowedDevOrigins: lanAddresses,
+  // The end-to-end tests build into their own folder, beside the normal build.
+  distDir: process.env.NEXT_DIST_DIR ?? '.next',
   output: 'standalone',
   outputFileTracingRoot: join(import.meta.dirname, '../..'),
   transpilePackages: ['@qrpay/shared'],
   poweredByHeader: false,
   // The browser reaches the API on the web origin, which SameSite=Strict cookies need.
   rewrites: () => Promise.resolve([{ source: '/api/:path*', destination: `${apiUrl}/api/:path*` }]),
-  // The Content-Security-Policy arrives with the payment widget, whose sources it must allow.
+  // The Content-Security-Policy comes from proxy.ts, because it carries a new nonce per page.
+  // No Cross-Origin-Opener-Policy yet: it can break the windows of the payment provider, so the
+  // payment integration decides it.
   headers: () =>
     Promise.resolve([
       {
@@ -29,6 +33,11 @@ const config: NextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+          {
+            key: 'Permissions-Policy',
+            value:
+              'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+          },
         ],
       },
     ]),

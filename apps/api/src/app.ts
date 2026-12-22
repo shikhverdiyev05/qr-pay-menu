@@ -1,10 +1,10 @@
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
-import express, { type Express } from 'express';
+import express, { type Express, type RequestHandler, type Router } from 'express';
 import helmet from 'helmet';
 import mongoose from 'mongoose';
 import { pinoHttp } from 'pino-http';
-import { env } from './config/env';
+import { env, isProduction } from './config/env';
 import { isAllowedOrigin } from './config/origins';
 import { redis } from './config/redis';
 import { sendImage } from './lib/images';
@@ -24,7 +24,28 @@ import { publicRouter } from './modules/public/routes';
 import { reportsRouter } from './modules/reports/routes';
 import { tablesRouter } from './modules/tables/routes';
 import { usersRouter } from './modules/users/routes';
+import { docsPage } from './openapi/docs';
+import { openApiDocument } from './openapi/document';
 import { venueRouter } from './modules/venues/routes';
+
+const staff = [requireAuth];
+const tenant = [requireAuth, requireTenant];
+const ADMIN = '/api/v1/admin';
+
+/** Every router with its path and guards. The OpenAPI test checks the document against it. */
+export const MOUNTS: { path: string; guards: RequestHandler[]; router: Router }[] = [
+  { path: '/api/v1/auth', guards: [], router: authRouter },
+  { path: '/api/v1/public', guards: [], router: publicRouter },
+  { path: '/api/v1/platform', guards: staff, router: platformRouter },
+  { path: `${ADMIN}/venue`, guards: tenant, router: venueRouter },
+  { path: `${ADMIN}/menu`, guards: tenant, router: menuRouter },
+  { path: `${ADMIN}/tables`, guards: tenant, router: tablesRouter },
+  { path: `${ADMIN}/payments`, guards: tenant, router: paymentsRouter },
+  { path: `${ADMIN}/reports`, guards: tenant, router: reportsRouter },
+  { path: `${ADMIN}/audit`, guards: tenant, router: auditRouter },
+  { path: `${ADMIN}/orders`, guards: tenant, router: ordersRouter },
+  { path: `${ADMIN}/users`, guards: tenant, router: usersRouter },
+];
 
 export function createApp(): Express {
   const app = express();
@@ -80,23 +101,10 @@ export function createApp(): Express {
   app.use(cookieParser());
   app.use(rejectOperatorKeys);
 
-  app.use('/api/v1/auth', authRouter);
-
-  app.use('/api/v1/public', publicRouter);
-
-  app.use('/api/v1/platform', requireAuth, platformRouter);
-
-  const admin = express.Router();
-  admin.use(requireAuth, requireTenant);
-  admin.use('/venue', venueRouter);
-  admin.use('/menu', menuRouter);
-  admin.use('/tables', tablesRouter);
-  admin.use('/payments', paymentsRouter);
-  admin.use('/reports', reportsRouter);
-  admin.use('/audit', auditRouter);
-  admin.use('/orders', ordersRouter);
-  admin.use('/users', usersRouter);
-  app.use('/api/v1/admin', admin);
+  for (const { path, guards, router } of MOUNTS) app.use(path, ...guards, router);
+  app.get('/api/v1/openapi.json', (_req, res) => res.json(openApiDocument()));
+  // The interactive page and its files are development tools only.
+  if (!isProduction) app.use('/api/v1/docs', docsPage());
 
   app.use(notFoundHandler);
   app.use(errorHandler);

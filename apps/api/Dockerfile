@@ -20,4 +20,5 @@ COPY --from=build /repo/apps/api/dist dist
 RUN mkdir -p /data/uploads && chown node /data/uploads
 USER node
 EXPOSE 4000
-CMD ["node", "dist/server.js"]
+# Stack traces in logs and error reports point at the TypeScript sources.
+CMD ["node", "--enable-source-maps", "dist/server.js"]

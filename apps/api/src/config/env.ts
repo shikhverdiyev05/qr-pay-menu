@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+/** An empty value in .env counts as not set. */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+
 const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -15,6 +19,9 @@ const envSchema = z
     TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
     /** Menu images and logos. Must be a persistent disk shared by all API instances. */
     UPLOAD_DIR: z.string().min(1).default('uploads'),
+    /** Error reporting. Empty means off. */
+    SENTRY_DSN: optional(z.url()),
+    SENTRY_ENVIRONMENT: optional(z.string().max(64)),
     MONGODB_URI: z.string().min(1),
     REDIS_URL: z.string().min(1),
     JWT_SECRET: z.string().min(32),

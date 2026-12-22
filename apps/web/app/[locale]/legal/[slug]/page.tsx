@@ -5,8 +5,6 @@ import { LegalLinks } from '@/components/legal-links';
 import { LEGAL } from '@/lib/legal';
 import { LEGAL_SLUGS, type LegalSlug } from '@/lib/legal/slugs';
 
-export const generateStaticParams = () => LEGAL_SLUGS.map((slug) => ({ slug }));
-
 export default async function LegalPage({
   params,
 }: {

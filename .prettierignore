@@ -6,3 +6,8 @@ qr-codes
 uploads
 qr-menu-payment-master-prompt.md
 next-env.d.ts
+.next-e2e
+test-results/
+playwright-report/
+.e2e/
+lighthouse/

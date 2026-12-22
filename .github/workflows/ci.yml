@@ -23,3 +23,32 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm audit --prod --audit-level high
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm infra:up
+      - run: pnpm --filter @qrpay/e2e exec playwright install --with-deps chromium
+      - run: pnpm e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            apps/e2e/playwright-report
+            apps/e2e/test-results
+          retention-days: 7
+      # Information only for now: a threshold follows once scores on this runner are known.
+      - name: Lighthouse
+        run: |
+          echo '## Lighthouse (mobile, production build)' >> "$GITHUB_STEP_SUMMARY"
+          pnpm --silent --filter @qrpay/e2e lighthouse >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: lighthouse, path: apps/e2e/lighthouse, retention-days: 7 }

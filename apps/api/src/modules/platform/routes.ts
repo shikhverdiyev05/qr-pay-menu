@@ -1,7 +1,6 @@
-import { createVenueSchema, objectIdSchema } from '@qrpay/shared';
+import { createVenueSchema, objectIdSchema, venueStatusSchema } from '@qrpay/shared';
 import { Router } from 'express';
 import mongoose from 'mongoose';
-import { z } from 'zod';
 import { audit } from '../../lib/audit';
 import { notFound } from '../../lib/errors';
 import { hashPassword } from '../../lib/password';
@@ -57,9 +56,8 @@ platformRouter.post('/venues', async (req, res) => {
   ok(res, { id, name: venue.name, slug: venue.slug, status: venue.status }, 201);
 });
 
-const statusSchema = z.strictObject({ status: z.enum(['active', 'suspended']) });
 platformRouter.patch('/venues/:id', async (req, res) => {
-  const { status } = statusSchema.parse(req.body);
+  const { status } = venueStatusSchema.parse(req.body);
   const venue = await Venue.findByIdAndUpdate(
     objectIdSchema.parse(req.params.id),
     { $set: { status } },

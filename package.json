@@ -23,7 +23,9 @@
     "infra:down": "docker compose down",
     "qr": "pnpm --filter @qrpay/api qr",
     "seed": "pnpm --filter @qrpay/api seed",
-    "prepare": "husky"
+    "prepare": "husky",
+    "db:indexes": "pnpm --filter @qrpay/api db:indexes",
+    "e2e": "pnpm --filter @qrpay/e2e e2e:build && pnpm --filter @qrpay/e2e e2e"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.0.0",
