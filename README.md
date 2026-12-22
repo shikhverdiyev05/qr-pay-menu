@@ -52,21 +52,33 @@ istənilən sayda məkana xidmət edir və hər məkanın məlumatı digərləri
 İş master prompt-dakı ([qr-menu-payment-master-prompt.md](qr-menu-payment-master-prompt.md)) fazalarla
 gedir.
 
-| Faza | Məzmun                                                                               | Vəziyyət                                     |
-| ---- | ------------------------------------------------------------------------------------ | -------------------------------------------- |
-| 0    | Monorepo, alətlər, CI, baza modelləri, autentifikasiya, rollar, tenant izolyasiyası  | ✅ Hazır (PR #6)                             |
-| 1    | QR menyu, səbət, sifariş, canlı işçi paneli, nağd/POS ödəniş                         | ✅ Hazır (PR #6)                             |
-| 2    | **Epoint onlayn ödəniş**: ödəniş səhifəsi, callback, imza yoxlaması, geri qaytarma   | ⏳ Epoint sənədi və test açarları gözlənilir |
-| 3    | Məkan idarəsi, menyu redaktoru, işçilər, hesabatlar, audit, hüquqi səhifələr         | ✅ Hazır (PR #7)                             |
-| 4    | Təhlükəsizlik auditi (OWASP), E2E testlər, performans, deploy hazırlığı, xəta izləmə | ✅ Hazır (PR #8)                             |
+| Faza | Məzmun                                                                               | Vəziyyət                               |
+| ---- | ------------------------------------------------------------------------------------ | -------------------------------------- |
+| 0    | Monorepo, alətlər, CI, baza modelləri, autentifikasiya, rollar, tenant izolyasiyası  | ✅ Hazır (PR #6)                       |
+| 1    | QR menyu, səbət, sifariş, canlı işçi paneli, nağd/POS ödəniş                         | ✅ Hazır (PR #6)                       |
+| 2    | **Onlayn ödəniş**: ödəniş səhifəsi, callback, imza yoxlaması, geri qaytarma          | 🟡 Hazır, yalnız Epoint adapteri qalıb |
+| 3    | Məkan idarəsi, menyu redaktoru, işçilər, hesabatlar, audit, hüquqi səhifələr         | ✅ Hazır (PR #7)                       |
+| 4    | Təhlükəsizlik auditi (OWASP), E2E testlər, performans, deploy hazırlığı, xəta izləmə | ✅ Hazır (PR #8)                       |
 
 **Qalan işlər**
 
-- **Onlayn ödəniş (Faza 2).** Ödəniş modeli, statuslar və "onlayn ödənişdə əvvəl ödə, sonra sifariş
-  getsin" qaydası artıq koddadır, amma Epoint-ə qoşulma yoxdur. Ona görə onlayn üsul ayarlarda
-  seçilsə belə müştəriyə göstərilmir ([payment-types.ts](apps/api/src/modules/orders/payment-types.ts)).
+- **Epoint adapteri (Faza 2-nin son hissəsi).** Onlayn ödənişin bütün axını hazırdır və test
+  bankı (`PAYMENT_PROVIDER=mock`) ilə yoxlanılır:
+  - ödənişin başlanması və bank səhifəsinə yönləndirmə;
+  - imzalı callback, onun idempotent emalı və məbləğin yoxlanması;
+  - callback gəlməyəndə bankdan statusun soruşulması (reconciliation);
+  - ödənilməmiş sifarişlərin ləğvi;
+  - bank vasitəsilə tam və ya qismən geri qaytarma;
+  - uğurlu, uğursuz və gözləmə ekranları, qəbz.
+
+  Qalan iş [`PaymentProvider`](apps/api/src/modules/payments/provider.ts) interfeysini Epoint
+  sənədinə görə yazmaq və onu [providers.ts](apps/api/src/modules/payments/providers.ts)-ə əlavə
+  etməkdir. Bundan sonra məkanın Epoint açarlarını daxil etmək üçün ayar formu, Apple Pay və
+  Google Pay qalır. Bunlar üçün Epoint sənədi və test açarları lazımdır.
+
 - **Son dizayn.** İndiki görünüş müvəqqətidir.
-- **E-poçt göndərmə.** Provayder seçilməyib, parol bərpası linki yalnız development loquna yazılır.
+- **E-poçt göndərmə** hazırdır və istənilən SMTP xidməti ilə işləyir (`SMTP_URL`, `MAIL_FROM`). Xidmət
+  seçilib açarı yazılana qədər parol bərpası linki yalnız development loquna düşür.
 - **Şəkillər üçün CDN (istəyə bağlı).** Şəkillər MongoDB-də saxlanılır. Trafik artsa, S3 və ya
   Cloudinary daha sərfəli olar.
 - **Hüquqi mətnlər** şablondur, hüquqşünas yoxlamalıdır.
@@ -140,7 +152,21 @@ Təhlükəsizlik yoxlamasının (OWASP A01–A10) nəticəsi: [docs/security.md]
 
 POS və nağd ödənişi işçi paneldə "ödənildi" kimi qeyd edir. Sifariş ödənilmədən `completed` ola
 bilməz. Kart məlumatları (nömrə, CVV, müddət) heç vaxt bu sistemdən keçmir: onlayn ödəniş tam
-Epoint-in səhifəsində olacaq.
+provayderin (Epoint) səhifəsində olur.
+
+Onlayn ödəniş belə gedir:
+
+1. Sifariş `awaiting_payment` statusunda yaranır. İşçi onu hələ görmür.
+2. Müştəri qaydalarla razılaşır, "Ödə" düyməsini basır və bankın səhifəsinə keçir.
+3. Bankın serverə göndərdiyi imzalı callback yoxlanılır: imza, məbləğ və valyuta. Ödənişi yalnız
+   callback təsdiqləyir. Müştərinin brauzerinin geri qayıtması heç nəyi sübut etmir.
+4. Ödəniş təsdiqlənəndə sifariş `pending` statusuna keçir və panelə yeni sifariş kimi düşür.
+5. Callback gecikərsə, server 2 dəqiqədən sonra ödənişin statusunu bankdan özü soruşur.
+   30 dəqiqə ərzində ödənilməyən sifariş ləğv olunur.
+
+Lokal sınaq üçün `.env`-də `PAYMENT_PROVIDER=mock` yazın. Onda bank səhifəsinin yerinə "Test
+bankı" açılır, orada uğurlu və ya uğursuz ödənişi seçmək olur. Production-da `mock` qəbul
+edilmir.
 
 ### Təhlükəsizlik
 
@@ -179,7 +205,7 @@ qr-pay-menu/
 │   │   │   │   ├── auth/          giriş, refresh, 2FA, parol bərpası
 │   │   │   │   ├── public/        müştəri: masa sessiyası, menyu, sifariş
 │   │   │   │   ├── orders/        panel sifarişləri, statuslar, ödəniş üsulları
-│   │   │   │   ├── payments/      nağd/POS qeydi, geri qaytarma
+│   │   │   │   ├── payments/      provayder interfeysi, callback, reconciliation, geri qaytarma
 │   │   │   │   ├── menu/          kateqoriya, məhsul, seçimlər, şəkillər
 │   │   │   │   ├── tables/        masalar və QR tokenləri
 │   │   │   │   ├── users/         işçilər

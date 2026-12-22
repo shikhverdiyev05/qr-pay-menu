@@ -186,7 +186,13 @@ function Cart({ session }: { session: TableSessionView }) {
           disabled={!allAvailable || !paymentType || send.isPending || !session.venue.isOpen}
           onClick={() => send.mutate()}
         >
-          {send.isPending ? t('sending') : paymentType ? t('sendOrder') : t('choosePayment')}
+          {send.isPending
+            ? t('sending')
+            : paymentType === 'online'
+              ? t('toPayment')
+              : paymentType
+                ? t('sendOrder')
+                : t('choosePayment')}
         </Button>
         <p className="text-center text-sm text-muted">
           {t('legalNote')}{' '}

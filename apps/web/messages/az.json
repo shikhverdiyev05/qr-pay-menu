@@ -35,12 +35,15 @@
     "ALREADY_EXISTS": "Bu ad və ya e-poçt artıq istifadə olunur.",
     "NOT_FOUND": "Tapılmadı. Səhifəni yeniləyin.",
     "REFUND_TOO_LARGE": "Məbləğ qalan ödənişdən çoxdur.",
-    "REFUND_UNAVAILABLE": "Onlayn ödənişin qaytarılması hələ qoşulmayıb.",
+    "REFUND_UNAVAILABLE": "Bu ödəniş provayderi qoşulu deyil, pul buradan qaytarıla bilməz.",
     "PAYMENT_TYPE_REQUIRED": "Ən azı bir ödəniş üsulu seçin.",
     "VENUE_SUSPENDED": "Bu məkanı platforma dayandırıb.",
     "VENUE_REQUIRED": "Əvvəlcə məkan seçin.",
     "INVALID_RESET_TOKEN": "Link etibarsızdır və ya vaxtı bitib. Yenisini istəyin.",
-    "UNAUTHORIZED": "Yenidən daxil olun."
+    "UNAUTHORIZED": "Yenidən daxil olun.",
+    "PAYMENT_IN_PROGRESS": "Ödəniş artıq emal olunur. Bir az gözləyin.",
+    "PAYMENT_PROVIDER_ERROR": "Ödəniş səhifəsi açılmadı. Bir az sonra yenidən cəhd edin.",
+    "REFUND_FAILED": "Bank geri qaytarmanı qəbul etmədi. Bir az sonra yenidən cəhd edin."
   },
   "customer": {
     "scanTitle": "QR kodu skan edin",
@@ -87,7 +90,8 @@
     "orderNotFound": "Sifariş tapılmadı",
     "reason": "Səbəb",
     "legalNote": "Sifariş göndərməklə istifadə şərtləri ilə razılaşırsınız.",
-    "readTerms": "Şərtləri oxu"
+    "readTerms": "Şərtləri oxu",
+    "toPayment": "Ödənişə keç"
   },
   "payment": {
     "online": "Onlayn ödəniş",
@@ -293,7 +297,8 @@
       "refund": "Geri qaytar",
       "refunded": "{amount} qaytarılıb",
       "refundHint": "Pulu müştəriyə nağd və ya POS terminalda özünüz qaytarın. Burada yalnız qeyd olunur.",
-      "amount": "Məbləğ, ₼ (ən çoxu {max})"
+      "amount": "Məbləğ, ₼ (ən çoxu {max})",
+      "refundHintOnline": "Pul müştərinin kartına bank vasitəsilə qaytarılacaq."
     },
     "reports": {
       "title": "Hesabatlar",
@@ -357,7 +362,7 @@
       "color": "Əsas rəng",
       "defaultColor": "Standart rəng",
       "payments": "Ödəniş üsulları",
-      "onlineLater": "Onlayn ödəniş Epoint qoşulandan sonra burada görünəcək.",
+      "onlineLater": "Onlayn ödəniş ödəniş provayderi qoşulandan sonra burada görünəcək.",
       "hours": "İş saatları",
       "hoursHint": "Eyni açılış və bağlanış vaxtı 24 saat deməkdir.",
       "opens": "{day}: açılış",
@@ -429,5 +434,29 @@
       "cookies": "Cookie siyasəti",
       "about": "Haqqımızda və əlaqə"
     }
+  },
+  "pay": {
+    "agree": "<terms>İstifadə şərtləri</terms>, <refund>geri qaytarma siyasəti</refund> və <security>ödəniş təhlükəsizliyi</security> ilə razıyam",
+    "button": "Ödə · {amount}",
+    "retry": "Yenidən ödə · {amount}",
+    "starting": "Ödəniş səhifəsi açılır…",
+    "secure": "Kart məlumatlarını yalnız bankın səhifəsində daxil edirsiniz. Biz onları görmürük və saxlamırıq.",
+    "waitingTitle": "Ödəniş yoxlanılır",
+    "waitingText": "Bankdan təsdiq gözlənilir. Bu, bir neçə saniyə çəkə bilər.",
+    "reopen": "Ödəniş səhifəsini yenidən aç",
+    "successTitle": "Ödəniş uğurlu oldu",
+    "successText": "Sifarişiniz məkana göndərildi.",
+    "failedTitle": "Ödəniş alınmadı",
+    "failedText": "Kartdan pul çıxılmadı. Yenidən cəhd edin və ya başqa kartla ödəyin.",
+    "amount": "Məbləğ",
+    "method": "Üsul",
+    "card": "Kart",
+    "receipt": "Qəbzi yüklə (№ {number})",
+    "testTitle": "Test bankı",
+    "testText": "Bu, real ödəniş deyil. Yalnız sistemi sınamaq üçündür.",
+    "testPaid": "Uğurlu ödəniş",
+    "testFailed": "Uğursuz ödəniş",
+    "testDone": "Bu ödəniş artıq tamamlanıb.",
+    "testUnknown": "Test ödənişi tapılmadı"
   }
 }

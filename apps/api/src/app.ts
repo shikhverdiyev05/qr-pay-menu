@@ -19,6 +19,7 @@ import { auditRouter } from './modules/audit/routes';
 import { menuRouter } from './modules/menu/routes';
 import { ordersRouter } from './modules/orders/routes';
 import { paymentsRouter } from './modules/payments/routes';
+import { testCheckoutRouter, webhooksRouter } from './modules/payments/webhooks';
 import { platformRouter } from './modules/platform/routes';
 import { publicRouter } from './modules/public/routes';
 import { reportsRouter } from './modules/reports/routes';
@@ -36,6 +37,10 @@ const ADMIN = '/api/v1/admin';
 export const MOUNTS: { path: string; guards: RequestHandler[]; router: Router }[] = [
   { path: '/api/v1/auth', guards: [], router: authRouter },
   { path: '/api/v1/public', guards: [], router: publicRouter },
+  { path: '/api/v1/webhooks', guards: [], router: webhooksRouter },
+  ...(env.PAYMENT_PROVIDER === 'mock'
+    ? [{ path: '/api/v1/public/test-checkout', guards: [], router: testCheckoutRouter }]
+    : []),
   { path: '/api/v1/platform', guards: staff, router: platformRouter },
   { path: `${ADMIN}/venue`, guards: tenant, router: venueRouter },
   { path: `${ADMIN}/menu`, guards: tenant, router: menuRouter },

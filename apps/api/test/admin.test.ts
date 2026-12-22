@@ -210,7 +210,9 @@ describe('venue, staff and platform', () => {
       (await call(c, 'put', '/admin/venue', settings(extra))).status;
     expect(await save(manager)).toBe(403);
     expect(await save(owner)).toBe(200);
-    expect(await save(owner, { paymentTypes: ['online'] })).toBe(400);
+    // Online alone is fine while a provider is connected, as in the tests.
+    expect(await save(owner, { paymentTypes: ['online'] })).toBe(200);
+    expect(await save(owner, { paymentTypes: [] })).toBe(400);
     expect(await save(owner, { status: 'suspended' })).toBe(400);
     await Venue.updateOne({ _id: a.venueId }, { $set: { status: 'suspended' } });
     expect(await save(owner)).toBe(403);

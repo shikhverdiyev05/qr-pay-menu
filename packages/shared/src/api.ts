@@ -92,10 +92,42 @@ export interface OrderView {
 }
 
 /** Both events carry the full order, so a screen can update without another request. */
+/** One payment, as the customer and the panel see it. Never holds keys or raw provider data. */
+export interface PaymentStatusView {
+  id: string;
+  orderId: string;
+  status: PaymentStatus;
+  /** Qəpik. */
+  amount: number;
+  currency: Currency;
+  method: PaymentMethod | null;
+  /** Masked by the provider, e.g. "4169 **** **** 1234". */
+  maskedCard: string | null;
+  failureCode: string | null;
+  updatedAt: string;
+}
+
+/** Where the customer goes to pay. */
+export interface PaymentStart {
+  paymentId: string;
+  redirectUrl: string;
+}
+
+/** The fake bank's page in development. */
+export interface TestCheckoutView {
+  amount: number;
+  currency: Currency;
+  status: 'paid' | 'failed' | 'processing';
+  /** Our own order page, where the bank would send the customer back. */
+  returnUrl: string;
+}
+
 export interface ServerEvents {
   'order:created': (order: OrderView) => void;
   /** The order status or its payment changed. */
   'order:status_changed': (order: OrderView) => void;
+  /** An online payment reached paid or failed. */
+  'payment:status_changed': (payment: PaymentStatusView) => void;
 }
 
 /** "261219-014" -> "014", the part people read aloud. */
@@ -137,6 +169,8 @@ export interface VenueView {
   currency: Currency;
   serviceFeeBps: number;
   paymentTypes: PaymentType[];
+  /** Whether a payment provider is connected, so online can be offered. */
+  onlineAvailable: boolean;
   status: 'active' | 'closed' | 'suspended';
   workingHours: { day: number; open: string; close: string }[];
 }
@@ -165,6 +199,9 @@ export interface PaymentRow {
   refunded: number;
   method: PaymentMethod | null;
   status: PaymentStatus;
+  /** True for card, Apple Pay and Google Pay payments taken by the provider. */
+  online: boolean;
+  maskedCard: string | null;
   receivedBy: string | null;
   refunds: { amount: number; reason: string; at: string }[];
   createdAt: string;

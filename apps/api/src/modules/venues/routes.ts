@@ -6,7 +6,7 @@ import { deleteImage, imageBody, saveImage } from '../../lib/images';
 import { ok } from '../../lib/respond';
 import { authorize, tenantId } from '../../middleware/auth';
 import { Venue, type VenueDoc } from '../../models';
-import { acceptedPaymentTypes } from '../orders/payment-types';
+import { acceptedPaymentTypes, isOnlineAvailable } from '../orders/payment-types';
 
 export const venueRouter = Router();
 
@@ -26,6 +26,7 @@ const toView = (venue: VenueDoc): VenueView => ({
   currency: venue.currency,
   serviceFeeBps: venue.serviceFeeBps,
   paymentTypes: [...venue.paymentTypes],
+  onlineAvailable: isOnlineAvailable(),
   status: venue.status,
   workingHours: venue.workingHours.map(({ day, open, close }) => ({ day, open, close })),
 });

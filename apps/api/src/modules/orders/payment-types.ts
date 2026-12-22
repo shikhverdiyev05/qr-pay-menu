@@ -1,8 +1,9 @@
 import type { PaymentType } from '@qrpay/shared';
 import type { VenueDoc } from '../../models';
+import { onlineProvider } from '../payments/providers';
 
-/** Online stays off, whatever the venue settings say, until a payment provider is connected. */
-const ONLINE_READY = false;
+/** Online is offered only while a payment provider is configured, whatever the venue chose. */
+export const isOnlineAvailable = (): boolean => onlineProvider() !== undefined;
 
 export const acceptedPaymentTypes = (venue: VenueDoc): PaymentType[] =>
-  venue.paymentTypes.filter((type) => type !== 'online' || ONLINE_READY);
+  venue.paymentTypes.filter((type) => type !== 'online' || isOnlineAvailable());

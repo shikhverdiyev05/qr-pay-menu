@@ -4,17 +4,23 @@ import { randomToken } from '../lib/crypto';
 import { money, ref } from './fields';
 import { tenantGuard } from './tenant-guard';
 
+/** Online providers. `mock` is the fake bank of development and tests. */
+export const ONLINE_PROVIDERS = ['epoint', 'mock'] as const;
+export type OnlineProviderName = (typeof ONLINE_PROVIDERS)[number];
+
 const paymentSchema = new Schema(
   {
     venueId: ref('Venue'),
     orderId: ref('Order'),
     /** `manual`: cash or card terminal, recorded by the staff. */
-    provider: { type: String, enum: ['epoint', 'manual'], required: true },
+    provider: { type: String, enum: [...ONLINE_PROVIDERS, 'manual'], required: true },
     /** Who took a manual payment. */
     receivedBy: { type: Schema.Types.ObjectId, ref: 'User' },
     /** Sent to the provider as order_id. Random, so it cannot be guessed. */
     providerOrderId: { type: String, required: true, unique: true, default: () => randomToken(18) },
     providerTransactionId: String,
+    /** The provider's payment page, so a customer who comes back can continue. */
+    checkoutUrl: String,
     amount: money,
     currency: { type: String, enum: CURRENCIES, required: true },
     status: {
@@ -63,14 +69,17 @@ paymentSchema.plugin(tenantGuard);
 /** Provider callbacks, stored after the signature check with sensitive fields masked. */
 const paymentEventSchema = new Schema(
   {
-    provider: { type: String, enum: ['epoint'], required: true },
+    provider: { type: String, enum: ONLINE_PROVIDERS, required: true },
     providerOrderId: { type: String, required: true, index: true },
     paymentId: { type: Schema.Types.ObjectId, ref: 'Payment' },
     venueId: { type: Schema.Types.ObjectId, ref: 'Venue' },
+    /** callback: sent by the provider. status: our own status check (reconciliation). */
+    source: { type: String, enum: ['callback', 'status'], required: true },
     payload: { type: Schema.Types.Mixed, required: true },
     outcome: {
       type: String,
-      enum: ['applied', 'duplicate', 'mismatch', 'unknown'],
+      /** pending: the provider has no final answer yet. */
+      enum: ['applied', 'duplicate', 'mismatch', 'pending'],
       required: true,
     },
   },

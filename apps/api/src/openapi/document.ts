@@ -13,7 +13,9 @@ import {
   reportQuerySchema,
   resetPasswordSchema,
   settlePaymentSchema,
+  startPaymentSchema,
   startTableSessionSchema,
+  testCheckoutSchema,
   tableSchema,
   twoFactorEnableSchema,
   twoFactorLoginSchema,
@@ -23,6 +25,7 @@ import {
   type Permission,
 } from '@qrpay/shared';
 import { z } from 'zod';
+import { env } from '../config/env';
 
 type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
 /** public: anyone. table: the qp_table cookie of a scanned QR code. staff: a signed-in user. */
@@ -92,6 +95,19 @@ export const OPERATIONS: Operation[] = [
   }),
   op('get', `${PUB}/orders`, 'Customer', 'table', 'Orders of this phone'),
   op('get', `${PUB}/orders/:id`, 'Customer', 'table', 'One order of this phone'),
+  op('post', `${PUB}/orders/:id/pay`, 'Customer', 'table', 'Start paying an online order', {
+    body: startPaymentSchema,
+  }),
+  op('get', `${PUB}/payments/:id`, 'Customer', 'table', 'Status of one payment of this phone'),
+  op('post', '/api/v1/webhooks/:provider', 'Webhooks', 'public', 'Signed provider callback'),
+  ...(env.PAYMENT_PROVIDER === 'mock'
+    ? [
+        op('get', `${PUB}/test-checkout/:ref`, 'Development', 'public', 'Fake bank page'),
+        op('post', `${PUB}/test-checkout/:ref`, 'Development', 'public', 'Fake bank answer', {
+          body: testCheckoutSchema,
+        }),
+      ]
+    : []),
 
   op('get', '/api/v1/platform/venues', 'Platform', 'staff', 'All venues', {
     permission: 'venue:create',
@@ -150,7 +166,7 @@ export const OPERATIONS: Operation[] = [
     permission: 'payment:read',
     query: paymentQuerySchema,
   }),
-  op('post', `${ADMIN}/payments/:id/refund`, 'Payments', 'staff', 'Record a full or part refund', {
+  op('post', `${ADMIN}/payments/:id/refund`, 'Payments', 'staff', 'Refund in full or in part', {
     permission: 'payment:refund',
     body: refundSchema,
   }),
