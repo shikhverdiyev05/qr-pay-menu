@@ -35,11 +35,9 @@ services:
     env_file: .env
     environment:
       NODE_ENV: production
-      UPLOAD_DIR: /data/uploads
       MONGODB_URI: mongodb://mongo:27017/qrpay?directConnection=true
       REDIS_URL: redis://redis:6379
       TRUST_PROXY: 0
-    volumes: ['uploads:/data/uploads']
     depends_on:
       mongo: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -66,6 +64,5 @@ services:
       api: { condition: service_healthy }
 
 volumes:
-  uploads:
   mongo-data:
   redis-data:

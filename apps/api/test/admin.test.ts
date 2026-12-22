@@ -1,9 +1,7 @@
-import { rm } from 'node:fs/promises';
 import type { AdminCategoryView, MenuItemView, ReportView } from '@qrpay/shared';
 import sharp from 'sharp';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { env } from '../src/config/env';
 import { localDate } from '../src/lib/opening-hours';
 import { MenuItem, Order, Payment, Table, User, Venue } from '../src/models';
 import { csvCell } from '../src/modules/reports/routes';
@@ -40,7 +38,6 @@ beforeEach(async () => {
   foreign = await signIn((await createUser('manager', b.venueId)).email);
 });
 afterAll(async () => {
-  await rm(env.UPLOAD_DIR, { recursive: true, force: true });
   await stopDb();
 });
 

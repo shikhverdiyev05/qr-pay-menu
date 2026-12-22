@@ -40,7 +40,7 @@ export default tseslint.config(
   },
   // Command line tools: printing is their output.
   {
-    files: ['**/seed.ts', '**/qr.ts', 'apps/e2e/scripts/lighthouse.mjs'],
+    files: ['**/seed.ts', '**/qr.ts', '**/import-menu.ts', 'apps/e2e/scripts/lighthouse.mjs'],
     rules: { 'no-console': 'off' },
   },
   { files: ['**/*.mjs'], extends: [tseslint.configs.disableTypeChecked] },

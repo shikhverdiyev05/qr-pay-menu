@@ -9,10 +9,16 @@ const categorySchema = new Schema(
     name: { type: localized, required: true },
     sortOrder: { type: Number, required: true, default: 0 },
     isActive: { type: Boolean, required: true, default: true },
+    /** Set by `pnpm menu:import`: the record in the source menu this one copies. */
+    importKey: String,
   },
   { timestamps: true },
 );
 categorySchema.index({ venueId: 1, sortOrder: 1 });
+categorySchema.index(
+  { venueId: 1, importKey: 1 },
+  { unique: true, partialFilterExpression: { importKey: { $type: 'string' } } },
+);
 categorySchema.plugin(tenantGuard);
 
 const modifierGroup = new Schema({
@@ -44,10 +50,17 @@ const menuItemSchema = new Schema(
     modifierGroups: { type: [modifierGroup], required: true },
     inStock: { type: Boolean, required: true, default: true },
     sortOrder: { type: Number, required: true, default: 0 },
+    /** Set by `pnpm menu:import`: the source record, and the source picture already copied. */
+    importKey: String,
+    importedImage: String,
   },
   { timestamps: true },
 );
 menuItemSchema.index({ venueId: 1, categoryId: 1, sortOrder: 1 });
+menuItemSchema.index(
+  { venueId: 1, importKey: 1 },
+  { unique: true, partialFilterExpression: { importKey: { $type: 'string' } } },
+);
 menuItemSchema.plugin(tenantGuard);
 
 export type CategoryDoc = HydratedDocument<InferSchemaType<typeof categorySchema>>;

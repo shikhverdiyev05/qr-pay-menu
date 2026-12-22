@@ -22,8 +22,8 @@ Faza 4-də kodun özü ilə yoxlanılıb. Hər bəndin yanında onu qoruyan kod 
 
 1. **Epoint (Faza 2):** callback imzası, idempotentlik, ayrıca rate limit, CSP-yə ödəniş domenlərinin
    əlavəsi, `Cross-Origin-Opener-Policy` qərarı (ödəniş pəncərələrini sındıra bilər, ona görə hələ yoxdur).
-2. **Şəkil saxlanması:** master prompt S3/Cloudinary deyir, indi API-nin diskidir (`UPLOAD_DIR`).
-   Bir neçə API nüsxəsi və ya ehtiyat nüsxə üçün obyekt saxlanmasına keçmək lazımdır.
+2. **Şəkil saxlanması:** master prompt S3/Cloudinary deyir, indi MongoDB-dədir (`images`). Bütün
+   API nüsxələri eyni şəkilləri verir və bazanın ehtiyat nüsxəsinə daxildir. Trafik artsa, CDN-ə keçmək olar.
 3. **E-poçt provayderi** yoxdur: parol bərpası linki yalnız development loquna yazılır.
 4. **İnfrastruktur:** MongoDB və Redis parol və TLS ilə, API internetə bağlı deyil, edge proxy və
    `TRUST_PROXY`, `ENCRYPTION_KEY`-in ehtiyat nüsxəsi (README, "Deploy").
