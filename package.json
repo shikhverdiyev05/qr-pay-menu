@@ -25,6 +25,7 @@
     "seed": "pnpm --filter @qrpay/api seed",
     "prepare": "husky",
     "db:indexes": "pnpm --filter @qrpay/api db:indexes",
+    "menu:import": "pnpm --filter @qrpay/api menu:import",
     "e2e": "pnpm --filter @qrpay/e2e e2e:build && pnpm --filter @qrpay/e2e e2e"
   },
   "devDependencies": {

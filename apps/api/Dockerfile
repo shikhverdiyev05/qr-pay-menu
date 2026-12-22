@@ -17,7 +17,6 @@ WORKDIR /app
 COPY --from=build /out/node_modules node_modules
 COPY --from=build /out/package.json ./
 COPY --from=build /repo/apps/api/dist dist
-RUN mkdir -p /data/uploads && chown node /data/uploads
 USER node
 EXPOSE 4000
 # Stack traces in logs and error reports point at the TypeScript sources.

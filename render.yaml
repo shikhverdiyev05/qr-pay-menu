@@ -1,0 +1,50 @@
+# Render Blueprint for the API and its Redis. The web app runs on Vercel, see README "Deploy".
+# Values marked sync: false are asked for once, when the Blueprint is created.
+services:
+  - type: web
+    name: qrpay-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    # Indexes are created before the server starts: the free plan has no pre-deploy step.
+    dockerCommand: sh -c "node dist/db-indexes.js && exec node --enable-source-maps dist/server.js"
+    healthCheckPath: /readyz
+    autoDeployTrigger: commit
+    buildFilter:
+      paths: [apps/api/**, packages/shared/**, pnpm-lock.yaml, render.yaml]
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # mongodb+srv://<user>:<password>@<cluster>/qrpay?retryWrites=true&w=majority
+      - key: MONGODB_URI
+        sync: false
+      # https://<project>.vercel.app, comma-separated if there are several.
+      - key: WEB_ORIGINS
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: qrpay-redis
+          property: connectionString
+      # Vercel writes the client address into X-Forwarded-For and Render's proxy adds Vercel's.
+      - key: TRUST_PROXY
+        value: '2'
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CSRF_SECRET
+        generateValue: true
+      # 32 random bytes in base64. Keep a copy: without it 2FA secrets cannot be read.
+      - key: ENCRYPTION_KEY
+        generateValue: true
+      - key: SENTRY_DSN
+        sync: false
+
+  - type: keyvalue
+    name: qrpay-redis
+    plan: free
+    region: frankfurt
+    # Reachable only from Render services in the same region.
+    ipAllowList: []
+    maxmemoryPolicy: noeviction

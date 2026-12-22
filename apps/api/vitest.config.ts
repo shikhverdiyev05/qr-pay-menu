@@ -1,5 +1,3 @@
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
@@ -11,7 +9,6 @@ export default defineConfig({
     env: {
       NODE_ENV: 'test',
       LOG_LEVEL: 'silent',
-      UPLOAD_DIR: join(tmpdir(), 'qrpay-test-uploads'),
       WEB_ORIGINS: 'http://localhost:3000',
       MONGODB_URI:
         process.env.TEST_MONGODB_URI ??

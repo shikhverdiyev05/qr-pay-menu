@@ -15,7 +15,8 @@ const config: NextConfig = {
   allowedDevOrigins: lanAddresses,
   // The end-to-end tests build into their own folder, beside the normal build.
   distDir: process.env.NEXT_DIST_DIR ?? '.next',
-  output: 'standalone',
+  // Vercel builds its own output; the Docker image needs the standalone server.
+  output: process.env.VERCEL ? undefined : 'standalone',
   outputFileTracingRoot: join(import.meta.dirname, '../..'),
   transpilePackages: ['@qrpay/shared'],
   poweredByHeader: false,
