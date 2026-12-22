@@ -25,7 +25,7 @@ test('a guest orders from the table and the staff serve and settle it live', asy
     await phone.getByRole('button', { name: 'Sayı artır' }).click();
     // 2 x (5,50 + 2,00 for the large size)
     await phone.getByRole('button', { name: /Səbətə at · 15,00/ }).click();
-    await phone.getByRole('button', { name: /^Paxlava/ }).click();
+    await phone.getByRole('button', { name: /^Darçınlı bulka/ }).click();
     await phone.getByRole('button', { name: /Səbətə at/ }).click();
   });
 

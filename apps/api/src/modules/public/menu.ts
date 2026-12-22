@@ -1,6 +1,6 @@
 import type { LocalizedText, MenuItemView, MenuView } from '@qrpay/shared';
 import type { Types } from 'mongoose';
-import { Category, MenuItem, type MenuItemDoc } from '../../models';
+import { Category, MenuItem, type CategoryDoc, type MenuItemDoc } from '../../models';
 import { forVenue } from '../../models/tenant-repository';
 
 /** Copies the languages only, without Mongoose internals. */
@@ -32,18 +32,27 @@ export const toMenuItemView = (item: MenuItemDoc): MenuItemView => ({
   })),
 });
 
+/** A hidden category hides its subcategories too. Empty ones are left out. */
 export async function loadMenu(venueId: Types.ObjectId): Promise<MenuView> {
   const [categories, items] = await Promise.all([
     forVenue(Category, venueId).find({ isActive: true }).sort({ sortOrder: 1 }),
     forVenue(MenuItem, venueId).find().sort({ sortOrder: 1 }),
   ]);
+  const section = (category: CategoryDoc) => ({
+    id: category._id.toString(),
+    name: toText(category.name),
+    items: items.filter((item) => item.categoryId.equals(category._id)).map(toMenuItemView),
+  });
   return {
     categories: categories
+      .filter((category) => !category.parentId)
       .map((category) => ({
-        id: category._id.toString(),
-        name: toText(category.name),
-        items: items.filter((item) => item.categoryId.equals(category._id)).map(toMenuItemView),
+        ...section(category),
+        subcategories: categories
+          .filter((sub) => sub.parentId?.equals(category._id))
+          .map(section)
+          .filter((sub) => sub.items.length > 0),
       }))
-      .filter((category) => category.items.length > 0),
+      .filter((category) => category.items.length > 0 || category.subcategories.length > 0),
   };
 }

@@ -28,7 +28,7 @@ export default function MenuAdminPage() {
 
 type Editing =
   | { type: 'item'; itemId: string | null; categoryId: string }
-  | { type: 'category'; category: AdminCategoryView | null }
+  | { type: 'category'; category: AdminCategoryView | null; parentId: string | null }
   | { type: 'delete'; path: string; name: string };
 
 const iconButton =
@@ -75,7 +75,9 @@ function MenuAdmin() {
   }
 
   const categories = menu.data ?? [];
-  const categoryIds = categories.map((c) => c.id);
+  const parents = categories.filter((c) => !c.parentId);
+  const siblingsOf = (category: AdminCategoryView) =>
+    categories.filter((c) => c.parentId === category.parentId).map((c) => c.id);
   // Read from the fresh list, so a new picture shows while the form is open.
   const editedItem =
     editing?.type === 'item'
@@ -86,7 +88,7 @@ function MenuAdmin() {
     <PageBody
       title={t('title')}
       actions={
-        <Button onClick={() => setEditing({ type: 'category', category: null })}>
+        <Button onClick={() => setEditing({ type: 'category', category: null, parentId: null })}>
           <Plus size={18} /> {t('addCategory')}
         </Button>
       }
@@ -94,30 +96,44 @@ function MenuAdmin() {
       <ErrorText error={menu.error ?? (editing?.type === 'delete' ? null : change.error)} />
       {!menu.data && !menu.error && <Skeleton />}
       {menu.data?.length === 0 && <Notice title={t('empty')} />}
-      {categories.map((category, index) => {
+      {categories.map((category) => {
         const name = pickText(category.name, locale);
         const itemIds = category.items.map((i) => i.id);
+        const siblings = siblingsOf(category);
+        const index = siblings.indexOf(category.id);
+        const parent = parents.find((p) => p.id === category.parentId);
         return (
-          <section key={category.id} aria-label={name} className={cardClass}>
+          <section
+            key={category.id}
+            aria-label={name}
+            className={`${cardClass} ${parent ? 'ml-6 sm:ml-10' : ''}`}
+          >
             <div className="flex flex-wrap items-center gap-1 p-3">
-              <h2 className="mr-auto px-1 text-lg font-semibold">
+              <h2 className={`mr-auto px-1 font-semibold ${parent ? '' : 'text-lg'}`}>
                 {name}
                 {!category.isActive && (
                   <span className="ml-2 text-sm font-normal text-muted">{t('hidden')}</span>
+                )}
+                {parent && (
+                  <span className="block text-sm font-normal text-muted">
+                    {t('subcategoryOf', { name: pickText(parent.name, locale) })}
+                  </span>
                 )}
               </h2>
               <MoveButtons
                 name={name}
                 first={index === 0}
-                last={index === categories.length - 1}
+                last={index === siblings.length - 1}
                 disabled={change.isPending}
-                onMove={(step) => reorder('categories', moved(categoryIds, index, step))}
+                onMove={(step) => reorder('categories', moved(siblings, index, step))}
               />
               <button
                 type="button"
                 className={iconButton}
                 aria-label={t('editNamed', { name })}
-                onClick={() => setEditing({ type: 'category', category })}
+                onClick={() =>
+                  setEditing({ type: 'category', category, parentId: category.parentId })
+                }
               >
                 <Pencil size={18} />
               </button>
@@ -131,6 +147,16 @@ function MenuAdmin() {
               >
                 <Trash2 size={18} />
               </button>
+              {!parent && (
+                <Button
+                  variant="secondary"
+                  onClick={() =>
+                    setEditing({ type: 'category', category: null, parentId: category.id })
+                  }
+                >
+                  <Plus size={18} /> {t('addSubcategory')}
+                </Button>
+              )}
               <Button
                 variant="secondary"
                 onClick={() => setEditing({ type: 'item', itemId: null, categoryId: category.id })}
@@ -208,6 +234,9 @@ function MenuAdmin() {
       {editing?.type === 'category' && (
         <CategoryForm
           category={editing.category}
+          parentId={editing.parentId}
+          parents={parents.filter((p) => p.id !== editing.category?.id)}
+          hasChildren={categories.some((c) => c.parentId === editing.category?.id)}
           onClose={close}
           onSaved={() => {
             close();
@@ -275,25 +304,38 @@ function MoveButtons({
 
 function CategoryForm({
   category,
+  parentId: initialParent,
+  parents,
+  hasChildren,
   onClose,
   onSaved,
 }: {
   category: AdminCategoryView | null;
+  parentId: string | null;
+  parents: AdminCategoryView[];
+  hasChildren: boolean;
   onClose: () => void;
   onSaved: () => void;
 }) {
   const t = useTranslations('admin.menu');
   const common = useTranslations('admin');
+  const locale = useLocale();
   const [name, setName] = useState<LocalizedText>(category?.name ?? { az: '' });
   const [isActive, setIsActive] = useState(category?.isActive ?? true);
+  const [parentId, setParentId] = useState(initialParent ?? '');
   const save = useMutation({
-    mutationFn: () =>
-      category
-        ? authed('PUT', `/admin/menu/categories/${category.id}`, { name, isActive })
-        : authed('POST', '/admin/menu/categories', { name, isActive }),
+    mutationFn: () => {
+      const body = { name, isActive, parentId: parentId || null };
+      return category
+        ? authed('PUT', `/admin/menu/categories/${category.id}`, body)
+        : authed('POST', '/admin/menu/categories', body);
+    },
     onSuccess: onSaved,
   });
-  const title = category ? t('editCategory') : t('addCategory');
+  const sub = Boolean(initialParent);
+  const title = category
+    ? t(sub ? 'editSubcategory' : 'editCategory')
+    : t(sub ? 'addSubcategoryTitle' : 'addCategory');
   return (
     <Sheet title={title} onClose={onClose} wide>
       <form
@@ -305,6 +347,25 @@ function CategoryForm({
       >
         <h2 className="text-xl font-bold">{title}</h2>
         <LocalizedFields label={t('name')} value={name} onChange={setName} maxLength={80} />
+        <label className="grid gap-2 font-semibold">
+          {t('parent')}
+          <select
+            value={parentId}
+            disabled={hasChildren}
+            onChange={(e) => setParentId(e.target.value)}
+            className="min-h-11 rounded-xl border border-line bg-bg px-3 font-normal"
+          >
+            <option value="">{t('noParent')}</option>
+            {parents.map((p) => (
+              <option key={p.id} value={p.id}>
+                {pickText(p.name, locale)}
+              </option>
+            ))}
+          </select>
+          {hasChildren && (
+            <span className="text-sm font-normal text-muted">{t('parentLocked')}</span>
+          )}
+        </label>
         <label className="flex min-h-11 items-center gap-2">
           <input
             type="checkbox"

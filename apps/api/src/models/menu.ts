@@ -9,6 +9,8 @@ const categorySchema = new Schema(
     name: { type: localized, required: true },
     sortOrder: { type: Number, required: true, default: 0 },
     isActive: { type: Boolean, required: true, default: true },
+    /** Set on a subcategory. One level only: the parent itself has no parent. */
+    parentId: { type: Schema.Types.ObjectId, ref: 'Category', default: null },
     /** Set by `pnpm menu:import`: the record in the source menu this one copies. */
     importKey: String,
   },

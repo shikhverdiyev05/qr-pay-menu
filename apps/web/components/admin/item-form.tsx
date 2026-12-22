@@ -120,11 +120,15 @@ export function ItemForm({
               onChange={(e) => setCategory(e.target.value)}
               className="min-h-11 rounded-xl border border-line bg-bg px-3 font-normal"
             >
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {pickText(c.name, locale)}
-                </option>
-              ))}
+              {categories.map((c) => {
+                const parent = categories.find((p) => p.id === c.parentId);
+                return (
+                  <option key={c.id} value={c.id}>
+                    {parent ? `${pickText(parent.name, locale)} › ` : ''}
+                    {pickText(c.name, locale)}
+                  </option>
+                );
+              })}
             </select>
           </label>
         </div>
