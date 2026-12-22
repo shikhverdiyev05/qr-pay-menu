@@ -69,6 +69,7 @@ gedir.
   - callback gəlməyəndə bankdan statusun soruşulması (reconciliation);
   - ödənilməmiş sifarişlərin ləğvi;
   - bank vasitəsilə tam və ya qismən geri qaytarma;
+  - ödənilmiş onlayn sifariş rədd və ya ləğv ediləndə pulun avtomatik qaytarılması;
   - uğurlu, uğursuz və gözləmə ekranları, qəbz.
 
   Qalan iş [`PaymentProvider`](apps/api/src/modules/payments/provider.ts) interfeysini Epoint
@@ -82,7 +83,6 @@ gedir.
 - **Şəkillər üçün CDN (istəyə bağlı).** Şəkillər MongoDB-də saxlanılır. Trafik artsa, S3 və ya
   Cloudinary daha sərfəli olar.
 - **Hüquqi mətnlər** şablondur, hüquqşünas yoxlamalıdır.
-- **Qərar gözləyən məsələ:** onlayn ödənilmiş sifariş rədd edilərsə, pul avtomatik qaytarılsınmı.
 
 Təhlükəsizlik yoxlamasının (OWASP A01–A10) nəticəsi: [docs/security.md](docs/security.md).
 
@@ -139,6 +139,10 @@ Təhlükəsizlik yoxlamasının (OWASP A01–A10) nəticəsi: [docs/security.md]
 
 - Keçidlər [state-machine.ts](packages/shared/src/state-machine.ts)-də yazılıb. Qadağan olunmuş keçid
   API-də `409` qaytarır.
+- Ödənilmiş **onlayn** sifariş rədd və ya ləğv ediləndə qalan məbləğ əvvəlcə bank vasitəsilə
+  müştərinin kartına qaytarılır, sonra status dəyişir. Bank qaytarmanı qəbul etməsə (`502
+REFUND_FAILED`), sifariş olduğu kimi qalır. Nağd və ya POS ilə alınmış pul isə əvvəlcə əl ilə
+  qaytarılmalıdır.
 - Qiymətləri **server** hesablayır. Brauzerdən gələn məbləğə etibar edilmir.
 - Hər status dəyişikliyi Socket.IO ilə həm müştəriyə (`/customer`), həm panelə (`/admin`) çatdırılır.
 

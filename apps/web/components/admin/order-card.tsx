@@ -175,6 +175,10 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
               placeholder={t('reasonPlaceholder')}
             />
             <p className="text-sm text-muted">{t('reasonHint')}</p>
+            {order.paymentType === 'online' &&
+              (order.paymentStatus === 'paid' || order.paymentStatus === 'partially_refunded') && (
+                <p className="rounded-xl border border-line p-3 text-sm">{t('refundOnStop')}</p>
+              )}
             <ErrorText error={change.error} />
             <div className="flex gap-2">
               <Button variant="secondary" className="flex-1" onClick={() => setStopping(false)}>

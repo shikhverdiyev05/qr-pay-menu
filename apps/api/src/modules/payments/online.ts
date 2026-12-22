@@ -410,3 +410,36 @@ export async function refundOnline(
   announceOrder(order);
   return order;
 }
+
+/**
+ * Before the staff reject or cancel a paid online order, whatever is left of its payment goes
+ * back to the customer's card. If the bank refuses, the order keeps its status.
+ */
+export async function refundBeforeStop(
+  venueId: Types.ObjectId,
+  orderId: string,
+  to: 'rejected' | 'cancelled',
+  reason: string,
+  byUserId: Types.ObjectId,
+): Promise<{ paymentId: string; provider: string; amount: number } | null> {
+  const order = await forVenue(Order, venueId).findOne({ _id: orderId });
+  if (!order) throw notFound('Order not found');
+  if (order.paymentType !== 'online') return null;
+  if (order.paymentStatus !== 'paid' && order.paymentStatus !== 'partially_refunded') return null;
+  // Refunds only when the move itself is allowed once the money is back.
+  assertOrderTransition(order.status, to, 'refunded');
+
+  const payment = await forVenue(Payment, venueId).findOne({
+    orderId: order._id,
+    provider: { $ne: 'manual' },
+    status: { $in: ['paid', 'partially_refunded'] },
+  });
+  if (!payment) return null;
+  const amount =
+    payment.amount -
+    payment.refunds.filter((r) => r.status !== 'failed').reduce((sum, r) => sum + r.amount, 0);
+  if (amount <= 0) return null;
+  const paymentId = payment._id.toString();
+  await refundOnline(venueId, paymentId, { amount, reason }, byUserId);
+  return { paymentId, provider: payment.provider, amount };
+}
