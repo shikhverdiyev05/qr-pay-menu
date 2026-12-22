@@ -123,8 +123,9 @@ describe('placing an order', () => {
     await Venue.updateOne({ _id: a.venueId }, { $set: { paymentTypes: ['online', 'cash'] } });
     expect(await send(undefined)).toBe('VALIDATION_ERROR');
     expect(await send('pos')).toBe('PAYMENT_TYPE_UNAVAILABLE');
-    expect(await send('online')).toBe('PAYMENT_TYPE_UNAVAILABLE');
     expect(await send('cash')).toBeUndefined();
+    // Tests run with the mock provider; without a provider online is refused like pos here.
+    expect(await send('online')).toBeUndefined();
   });
 
   it('creates one order when the same request is sent several times at once', async () => {

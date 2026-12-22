@@ -2,6 +2,7 @@
 
 import {
   OFFLINE_PAYMENT_TYPES,
+  PAYMENT_TYPES,
   moneyInput,
   parseMoney,
   type VenueSettingsInput,
@@ -132,7 +133,7 @@ function SettingsForm({ venue, onSaved }: { venue: VenueView; onSaved: () => voi
       <fieldset className={`grid gap-1 p-4 ${cardClass}`}>
         <legend className="sr-only">{t('payments')}</legend>
         <p className="text-lg font-semibold">{t('payments')}</p>
-        {OFFLINE_PAYMENT_TYPES.map((type) => (
+        {(venue.onlineAvailable ? PAYMENT_TYPES : OFFLINE_PAYMENT_TYPES).map((type) => (
           <label key={type} className="flex min-h-11 items-center gap-3">
             <input
               type="checkbox"
@@ -145,7 +146,7 @@ function SettingsForm({ venue, onSaved }: { venue: VenueView; onSaved: () => voi
             {payment(type)}
           </label>
         ))}
-        <p className="text-sm text-muted">{t('onlineLater')}</p>
+        {!venue.onlineAvailable && <p className="text-sm text-muted">{t('onlineLater')}</p>}
       </fieldset>
       <fieldset className={`grid gap-1 p-4 ${cardClass}`}>
         <legend className="sr-only">{t('hours')}</legend>

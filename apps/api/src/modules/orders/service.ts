@@ -133,7 +133,10 @@ export async function createOrder(
   if (!acceptedPaymentTypes(venue).includes(input.paymentType)) {
     throw conflict('PAYMENT_TYPE_UNAVAILABLE', 'This payment method is not available');
   }
-  const pending = await orders.count({ sessionId: session._id, status: 'pending' });
+  const pending = await orders.count({
+    sessionId: session._id,
+    status: { $in: ['pending', 'awaiting_payment'] },
+  });
   if (pending >= MAX_PENDING_PER_SESSION) {
     throw new AppError(429, 'TOO_MANY_PENDING', 'Wait until the staff confirm your earlier orders');
   }
@@ -143,6 +146,8 @@ export async function createOrder(
     lines.map((l) => l.priced),
     venue.serviceFeeBps,
   );
+  // Online orders wait for the money before the staff see them.
+  const status = input.paymentType === 'online' ? 'awaiting_payment' : 'pending';
   let order: OrderDoc;
   try {
     order = await Order.create({
@@ -156,7 +161,8 @@ export async function createOrder(
       paymentType: input.paymentType,
       serviceFeeBps: venue.serviceFeeBps,
       ...totals,
-      statusHistory: [{ status: 'pending', at: new Date() }],
+      status,
+      statusHistory: [{ status, at: new Date() }],
       ...(input.note ? { customerNote: input.note } : {}),
     });
   } catch (err) {
@@ -166,7 +172,7 @@ export async function createOrder(
     if (!winner) throw err;
     return { order: winner, created: false };
   }
-  emitOrder('order:created', targetOf(order), toOrderView(order));
+  if (status === 'pending') emitOrder('order:created', targetOf(order), toOrderView(order));
   return { order, created: true };
 }
 

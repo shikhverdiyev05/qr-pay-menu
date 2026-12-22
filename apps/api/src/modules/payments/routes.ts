@@ -15,6 +15,7 @@ import { authorize, currentUser, tenantId } from '../../middleware/auth';
 import { Order, Payment, User, type PaymentDoc } from '../../models';
 import { forVenue } from '../../models/tenant-repository';
 import { announceOrder } from '../orders/service';
+import { refundOnline } from './online';
 
 const PAGE_SIZE = 30;
 export const paymentsRouter = Router();
@@ -49,31 +50,48 @@ paymentsRouter.get('/', authorize('payment:read'), async (req, res) => {
         refunded: refundedOf(p),
         method: p.method ?? null,
         status: p.status,
+        online: p.provider !== 'manual',
+        maskedCard: p.maskedCard ?? null,
         receivedBy: nameOf.get(p.receivedBy?.toString() ?? '') ?? null,
-        refunds: p.refunds.map((r) => ({
-          amount: r.amount,
-          reason: r.reason,
-          at: r.createdAt.toISOString(),
-        })),
+        refunds: p.refunds
+          .filter((r) => r.status === 'succeeded')
+          .map((r) => ({
+            amount: r.amount,
+            reason: r.reason,
+            at: r.createdAt.toISOString(),
+          })),
         createdAt: p.createdAt.toISOString(),
       };
     }),
   });
 });
 
-/** Records money the staff gave back by hand, in cash or on the card terminal. */
+/**
+ * Online payments are refunded through the provider. For cash and the card terminal this
+ * records money the staff gave back by hand.
+ */
 paymentsRouter.post('/:id/refund', authorize('payment:refund'), async (req, res) => {
   const id = objectIdSchema.parse(req.params.id);
   const { amount, reason } = refundSchema.parse(req.body);
   const venueId = tenantId(req);
   const byUserId = currentUser(req)._id;
 
+  const found = await forVenue(Payment, venueId).findOne({ _id: id });
+  if (!found) throw notFound('Payment not found');
+  if (found.provider !== 'manual') {
+    await refundOnline(venueId, id, { amount, reason }, byUserId);
+    await audit(req, {
+      action: 'payment.refunded',
+      targetType: 'Payment',
+      targetId: id,
+      changes: { amount, reason, provider: found.provider },
+    });
+    return ok(res, null);
+  }
+
   const order = await mongoose.connection.transaction(async (session) => {
     const payment = await forVenue(Payment, venueId).findOne({ _id: id }).session(session);
     if (!payment) throw notFound('Payment not found');
-    if (payment.provider !== 'manual') {
-      throw conflict('REFUND_UNAVAILABLE', 'Online refunds are not connected yet');
-    }
     const left = payment.amount - refundedOf(payment);
     if (amount > left) throw conflict('REFUND_TOO_LARGE', 'The refund is larger than what is left');
     const status = amount === left ? 'refunded' : 'partially_refunded';

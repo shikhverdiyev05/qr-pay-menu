@@ -35,12 +35,15 @@
     "ALREADY_EXISTS": "This name or e-mail is already in use.",
     "NOT_FOUND": "Not found. Reload the page.",
     "REFUND_TOO_LARGE": "The amount is larger than what is left.",
-    "REFUND_UNAVAILABLE": "Online refunds are not connected yet.",
+    "REFUND_UNAVAILABLE": "This payment provider is not connected, so it cannot be refunded here.",
     "PAYMENT_TYPE_REQUIRED": "Choose at least one payment method.",
     "VENUE_SUSPENDED": "This venue is suspended by the platform.",
     "VENUE_REQUIRED": "Choose a venue first.",
     "INVALID_RESET_TOKEN": "The link is invalid or has expired. Request a new one.",
-    "UNAUTHORIZED": "Please sign in again."
+    "UNAUTHORIZED": "Please sign in again.",
+    "PAYMENT_IN_PROGRESS": "The payment is already being processed. Please wait a moment.",
+    "PAYMENT_PROVIDER_ERROR": "The payment page did not open. Try again in a moment.",
+    "REFUND_FAILED": "The bank did not accept the refund. Try again later."
   },
   "customer": {
     "scanTitle": "Scan the QR code",
@@ -87,7 +90,8 @@
     "orderNotFound": "Order not found",
     "reason": "Reason",
     "legalNote": "By sending the order you accept the terms of service.",
-    "readTerms": "Read the terms"
+    "readTerms": "Read the terms",
+    "toPayment": "Continue to payment"
   },
   "payment": {
     "online": "Online payment",
@@ -293,7 +297,8 @@
       "refund": "Refund",
       "refunded": "{amount} refunded",
       "refundHint": "Return the money yourself, in cash or on the terminal. This only records it.",
-      "amount": "Amount, ₼ (up to {max})"
+      "amount": "Amount, ₼ (up to {max})",
+      "refundHintOnline": "The money goes back to the customer’s card through the bank."
     },
     "reports": {
       "title": "Reports",
@@ -357,7 +362,7 @@
       "color": "Main colour",
       "defaultColor": "Default colour",
       "payments": "Payment methods",
-      "onlineLater": "Online payment will appear here once Epoint is connected.",
+      "onlineLater": "Online payment appears here once a payment provider is connected.",
       "hours": "Opening hours",
       "hoursHint": "The same opening and closing time means open 24 hours.",
       "opens": "{day}: opens",
@@ -429,5 +434,29 @@
       "cookies": "Cookie policy",
       "about": "About and contact"
     }
+  },
+  "pay": {
+    "agree": "I agree to the <terms>terms of use</terms>, the <refund>refund policy</refund> and the <security>payment security</security> rules",
+    "button": "Pay · {amount}",
+    "retry": "Pay again · {amount}",
+    "starting": "Opening the payment page…",
+    "secure": "You enter your card details only on the bank’s page. We never see or store them.",
+    "waitingTitle": "Checking the payment",
+    "waitingText": "Waiting for the bank to confirm. This can take a few seconds.",
+    "reopen": "Open the payment page again",
+    "successTitle": "Payment successful",
+    "successText": "Your order has been sent to the venue.",
+    "failedTitle": "Payment did not go through",
+    "failedText": "No money was taken. Try again or use another card.",
+    "amount": "Amount",
+    "method": "Method",
+    "card": "Card",
+    "receipt": "Download receipt (No. {number})",
+    "testTitle": "Test bank",
+    "testText": "This is not a real payment. It is only for trying the system.",
+    "testPaid": "Successful payment",
+    "testFailed": "Failed payment",
+    "testDone": "This payment is already finished.",
+    "testUnknown": "Test payment not found"
   }
 }

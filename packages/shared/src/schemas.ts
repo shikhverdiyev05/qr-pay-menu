@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   ALLERGENS,
+  LOCALES,
   OFFLINE_PAYMENT_TYPES,
   ORDER_STATUSES,
   PAYMENT_METHODS,
@@ -75,6 +76,16 @@ export const updateOrderStatusSchema = z
     message: 'A reason is required',
   });
 /** The customer may change their mind at the table, so the staff name the real method. */
+/** The customer must accept the terms before paying online. */
+export const startPaymentSchema = z.strictObject({
+  locale: z.enum(LOCALES),
+  acceptTerms: z.literal(true),
+});
+export type StartPaymentInput = z.infer<typeof startPaymentSchema>;
+
+/** The buttons of the fake bank's page in development. */
+export const testCheckoutSchema = z.strictObject({ outcome: z.enum(['paid', 'failed']) });
+
 export const settlePaymentSchema = z.strictObject({ method: z.enum(OFFLINE_PAYMENT_TYPES) });
 
 export type UpdateOrderStatusInput = z.infer<typeof updateOrderStatusSchema>;

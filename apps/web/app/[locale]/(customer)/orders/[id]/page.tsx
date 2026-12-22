@@ -11,11 +11,14 @@ import { Check, X } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import { useOrders } from '@/components/customer/hooks';
+import { OnlinePayment } from '@/components/customer/online-payment';
 import { CustomerShell } from '@/components/customer/shell';
 import { Notice, Skeleton, useErrorText } from '@/components/ui';
 import { Link } from '@/i18n/navigation';
 
 const STEPS: OrderStatus[] = ['pending', 'confirmed', 'preparing', 'ready', 'served'];
+/** Online orders are paid before they are sent. */
+const ONLINE_STEPS: OrderStatus[] = ['awaiting_payment', ...STEPS];
 
 export default function OrderPage() {
   return <CustomerShell>{() => <Order />}</CustomerShell>;
@@ -69,6 +72,7 @@ function OrderDetails({ order }: { order: OrderView }) {
           </p>
         )}
       </header>
+      {order.paymentType === 'online' && <OnlinePayment order={order} />}
       <Timeline order={order} stopped={stopped} />
       <section className="rounded-2xl border border-line bg-surface p-4">
         <ul className="grid gap-3">
@@ -118,7 +122,11 @@ function OrderDetails({ order }: { order: OrderView }) {
 function Timeline({ order, stopped }: { order: OrderView; stopped: boolean }) {
   const status = useTranslations('status');
   const format = useFormatter();
-  const steps = stopped ? order.history.map((h) => h.status) : STEPS;
+  const steps = stopped
+    ? order.history.map((h) => h.status)
+    : order.paymentType === 'online'
+      ? ONLINE_STEPS
+      : STEPS;
   return (
     <ol className="grid gap-4">
       {steps.map((step) => {

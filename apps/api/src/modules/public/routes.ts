@@ -1,4 +1,10 @@
-import { createOrderSchema, objectIdSchema, startTableSessionSchema } from '@qrpay/shared';
+import {
+  createOrderSchema,
+  objectIdSchema,
+  startPaymentSchema,
+  startTableSessionSchema,
+  type PaymentStart,
+} from '@qrpay/shared';
 import { Router } from 'express';
 import { notFound } from '../../lib/errors';
 import { ok } from '../../lib/respond';
@@ -6,6 +12,7 @@ import { rateLimit } from '../../middleware/rate-limit';
 import { Order, Venue } from '../../models';
 import { forVenue } from '../../models/tenant-repository';
 import { createOrder, toOrderView } from '../orders/service';
+import { paymentOfSession, startOnlinePayment, toPaymentStatusView } from '../payments/online';
 import { loadMenu } from './menu';
 import {
   requireTableSession,
@@ -20,6 +27,12 @@ const sessionLimit = rateLimit({ name: 'table-session', points: 100, duration: T
 const orderIpLimit = rateLimit({ name: 'order-ip', points: 100, duration: TEN_MINUTES });
 const orderSessionLimit = rateLimit({
   name: 'order-session',
+  points: 10,
+  duration: TEN_MINUTES,
+  key: (req) => tableSession(req).session._id.toString(),
+});
+const payLimit = rateLimit({
+  name: 'pay-session',
   points: 10,
   duration: TEN_MINUTES,
   key: (req) => tableSession(req).session._id.toString(),
@@ -71,4 +84,22 @@ publicRouter.get('/orders/:id', requireTableSession, async (req, res) => {
   });
   if (!order) throw notFound('Order not found');
   ok(res, toOrderView(order));
+});
+
+publicRouter.post(
+  '/orders/:id/pay',
+  orderIpLimit,
+  requireTableSession,
+  payLimit,
+  async (req, res) => {
+    const id = objectIdSchema.parse(req.params.id);
+    const { locale } = startPaymentSchema.parse(req.body);
+    ok<PaymentStart>(res, await startOnlinePayment(tableSession(req), id, locale));
+  },
+);
+
+/** The customer's screen asks while it waits; the answer comes from our record, not the bank. */
+publicRouter.get('/payments/:id', requireTableSession, async (req, res) => {
+  const id = objectIdSchema.parse(req.params.id);
+  ok(res, toPaymentStatusView(await paymentOfSession(tableSession(req), id)));
 });

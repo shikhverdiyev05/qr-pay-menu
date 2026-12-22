@@ -94,6 +94,7 @@ function Payments() {
               <p className="font-semibold tabular-nums">{formatMoney(p.amount)}</p>
               <p className="text-sm text-muted">
                 {p.method && `${payment(`method.${p.method}`)} · `}
+                {p.maskedCard && `${p.maskedCard} · `}
                 {payment(`state.${p.status}`)}
               </p>
             </div>
@@ -151,7 +152,7 @@ function RefundForm({
         }}
       >
         <h2 className="text-xl font-bold">{t('refund')}</h2>
-        <p>{t('refundHint')}</p>
+        <p>{t(payment.online ? 'refundHintOnline' : 'refundHint')}</p>
         <Field
           label={t('amount', { max: formatMoney(left) })}
           inputMode="decimal"

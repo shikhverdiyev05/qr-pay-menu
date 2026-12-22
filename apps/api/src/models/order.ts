@@ -75,6 +75,11 @@ orderSchema.index({ venueId: 1, status: 1, createdAt: -1 });
 orderSchema.index({ venueId: 1, createdAt: -1 });
 orderSchema.index({ sessionId: 1, createdAt: -1 });
 orderSchema.index({ sessionId: 1, clientRequestId: 1 }, { unique: true });
+// The reconciliation job looks for online orders that were never paid, across venues.
+orderSchema.index(
+  { createdAt: 1 },
+  { partialFilterExpression: { status: 'awaiting_payment' }, name: 'awaiting_payment_createdAt' },
+);
 orderSchema.plugin(tenantGuard);
 
 /** Daily order numbers, increased atomically. */

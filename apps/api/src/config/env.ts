@@ -24,6 +24,14 @@ const envSchema = z
     REDIS_URL: z.string().min(1),
     JWT_SECRET: z.string().min(32),
     CSRF_SECRET: z.string().min(32),
+    /**
+     * Online payments. `none` hides the online method. `mock` is a fake bank for development
+     * and tests: it is refused in production, because anyone could "pay" with it.
+     */
+    PAYMENT_PROVIDER: z.enum(['none', 'mock']).default('none'),
+    /** Outgoing e-mail, e.g. smtps://user:pass@smtp.example.com:465. Empty: links go to the log. */
+    SMTP_URL: optional(z.url()),
+    MAIL_FROM: optional(z.string().min(3).max(200)),
     ENCRYPTION_KEY: z
       .string()
       .transform((value) => Buffer.from(value, 'base64'))
@@ -32,6 +40,14 @@ const envSchema = z
   .refine((env) => env.JWT_SECRET !== env.CSRF_SECRET, {
     path: ['CSRF_SECRET'],
     message: 'must differ from JWT_SECRET',
+  })
+  .refine((env) => !(env.NODE_ENV === 'production' && env.PAYMENT_PROVIDER === 'mock'), {
+    path: ['PAYMENT_PROVIDER'],
+    message: 'the mock provider is not allowed in production',
+  })
+  .refine((env) => !env.SMTP_URL || env.MAIL_FROM, {
+    path: ['MAIL_FROM'],
+    message: 'is required when SMTP_URL is set',
   });
 
 const parsed = envSchema.safeParse(process.env);

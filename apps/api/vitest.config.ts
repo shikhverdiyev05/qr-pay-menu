@@ -17,6 +17,8 @@ export default defineConfig({
       JWT_SECRET: 'test-only-jwt-secret-000000000000000000',
       CSRF_SECRET: 'test-only-csrf-secret-00000000000000000',
       ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),
+      // The fake bank, so the online payment path runs end to end.
+      PAYMENT_PROVIDER: 'mock',
     },
   },
 });

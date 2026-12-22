@@ -1,4 +1,4 @@
-import type { OrderView, ServerEvents } from '@qrpay/shared';
+import type { OrderView, PaymentStatusView, ServerEvents } from '@qrpay/shared';
 import type { Server } from 'socket.io';
 
 export type RealtimeServer = Server<Record<string, never>, ServerEvents>;
@@ -23,12 +23,20 @@ interface OrderTarget {
 }
 
 export function emitOrder(
-  event: keyof ServerEvents,
+  event: 'order:created' | 'order:status_changed',
   { venueId, tableSessionId }: OrderTarget,
   order: OrderView,
 ): void {
   io?.of(ADMIN).to(rooms.venue(venueId)).emit(event, order);
   io?.of(CUSTOMER).to(rooms.tableSession(tableSessionId)).emit(event, order);
+}
+
+export function emitPayment(
+  { venueId, tableSessionId }: OrderTarget,
+  payment: PaymentStatusView,
+): void {
+  io?.of(ADMIN).to(rooms.venue(venueId)).emit('payment:status_changed', payment);
+  io?.of(CUSTOMER).to(rooms.tableSession(tableSessionId)).emit('payment:status_changed', payment);
 }
 
 export const disconnectSession = (sessionId: string): void =>
