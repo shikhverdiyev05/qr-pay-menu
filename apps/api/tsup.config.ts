@@ -1,7 +1,8 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ['src/server.ts'],
+  // db-indexes runs as a deploy step, from the same image.
+  entry: ['src/server.ts', 'src/db-indexes.ts'],
   format: 'esm',
   target: 'node24',
   clean: true,

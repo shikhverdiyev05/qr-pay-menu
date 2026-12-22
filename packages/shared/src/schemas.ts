@@ -166,6 +166,9 @@ export const createVenueSchema = z.strictObject({
 });
 
 const day = z.iso.date();
+/** Only the platform suspends and reactivates a venue. */
+export const venueStatusSchema = z.strictObject({ status: z.enum(['active', 'suspended']) });
+
 export const reportQuerySchema = z
   .strictObject({ from: day, to: day })
   .refine((q) => q.from <= q.to, { path: ['to'], message: 'The end is before the start' })

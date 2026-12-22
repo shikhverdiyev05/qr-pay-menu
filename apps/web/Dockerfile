@@ -4,6 +4,10 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Rewrites are fixed at build time, so the API address is a build argument.
 ARG API_URL
 ENV API_URL=$API_URL
+# Public values are written into the browser code at build time. Empty turns reporting off.
+ARG NEXT_PUBLIC_SENTRY_DSN=
+ARG NEXT_PUBLIC_SENTRY_ENVIRONMENT=production
+ENV NEXT_PUBLIC_SENTRY_DSN=$NEXT_PUBLIC_SENTRY_DSN NEXT_PUBLIC_SENTRY_ENVIRONMENT=$NEXT_PUBLIC_SENTRY_ENVIRONMENT
 RUN npm i -g pnpm@12.30.1
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY apps/web/package.json apps/web/

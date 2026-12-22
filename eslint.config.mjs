@@ -2,13 +2,27 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['**/dist', '**/.next', '**/node_modules', '**/next-env.d.ts', '**/coverage'] },
+  {
+    ignores: [
+      '**/dist',
+      '**/.next',
+      '**/.next-e2e',
+      '**/playwright-report',
+      '**/test-results',
+      '**/lighthouse',
+      '**/node_modules',
+      '**/next-env.d.ts',
+      '**/coverage',
+    ],
+  },
   js.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
   {
     languageOptions: {
       parserOptions: {
-        projectService: { allowDefaultProject: ['*.mjs', 'apps/web/*.mjs'] },
+        projectService: {
+          allowDefaultProject: ['*.mjs', 'apps/web/*.mjs', 'apps/e2e/scripts/*.mjs'],
+        },
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -24,6 +38,16 @@ export default tseslint.config(
     files: ['**/test/**'],
     rules: { '@typescript-eslint/no-unsafe-member-access': 'off' },
   },
-  { files: ['**/seed.ts', '**/qr.ts'], rules: { 'no-console': 'off' } },
+  // Command line tools: printing is their output.
+  {
+    files: ['**/seed.ts', '**/qr.ts', 'apps/e2e/scripts/lighthouse.mjs'],
+    rules: { 'no-console': 'off' },
+  },
   { files: ['**/*.mjs'], extends: [tseslint.configs.disableTypeChecked] },
+  {
+    files: ['apps/e2e/scripts/*.mjs'],
+    languageOptions: {
+      globals: { process: 'readonly', URL: 'readonly', fetch: 'readonly', console: 'readonly' },
+    },
+  },
 );

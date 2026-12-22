@@ -3,6 +3,7 @@ import type { ErrorRequestHandler, RequestHandler } from 'express';
 import { ZodError } from 'zod';
 import { AppError } from '../lib/errors';
 import { logger } from '../lib/logger';
+import { reportError } from '../lib/monitoring';
 import { fail } from '../lib/respond';
 
 export const notFoundHandler: RequestHandler = (_req, res) =>
@@ -33,5 +34,6 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, next) 
   }
 
   logger.error({ err, method: req.method, path: req.path }, 'unhandled error');
+  reportError(err, { method: req.method, path: req.path });
   return fail(res, 500, 'INTERNAL_ERROR', 'Something went wrong. Please try again');
 };

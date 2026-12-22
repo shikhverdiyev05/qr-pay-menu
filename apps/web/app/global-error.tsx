@@ -1,9 +1,12 @@
 'use client';
 
+import { useEffect } from 'react';
+import { reportError } from '@/lib/monitoring';
 import './globals.css';
 
 /** Replaces the whole page, so translations are not available here. */
-export default function GlobalError({ reset }: { reset: () => void }) {
+export default function GlobalError({ error, reset }: { error: Error; reset: () => void }) {
+  useEffect(() => reportError(error), [error]);
   return (
     <html lang="az">
       <body>

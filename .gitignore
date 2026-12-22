@@ -12,3 +12,8 @@ uploads/
 !.env.example
 .DS_Store
 .vscode/
+.next-e2e
+test-results/
+playwright-report/
+.e2e/
+lighthouse/

@@ -5,8 +5,10 @@ import { connectDb } from './config/db';
 import { env } from './config/env';
 import { redis } from './config/redis';
 import { logger } from './lib/logger';
+import { flushMonitoring, startMonitoring } from './lib/monitoring';
 import { attachRealtime } from './realtime/server';
 
+startMonitoring();
 await connectDb();
 
 const server = createServer(createApp());
@@ -23,7 +25,9 @@ function shutdown(signal: string): void {
   setTimeout(() => process.exit(1), 10_000).unref();
   // Closes the sockets and then the HTTP server.
   void io.close().then(() => {
-    void Promise.allSettled([mongoose.disconnect(), redis.quit()]).then(() => process.exit(0));
+    void Promise.allSettled([mongoose.disconnect(), redis.quit(), flushMonitoring()]).then(() =>
+      process.exit(0),
+    );
   });
 }
 process.on('SIGTERM', () => shutdown('SIGTERM'));

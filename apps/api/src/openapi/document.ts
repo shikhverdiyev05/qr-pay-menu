@@ -1,0 +1,362 @@
+import {
+  categorySchema,
+  createOrderSchema,
+  createUserSchema,
+  createVenueSchema,
+  forgotPasswordSchema,
+  loginSchema,
+  menuItemSchema,
+  pageQuerySchema,
+  paymentQuerySchema,
+  refundSchema,
+  reorderSchema,
+  reportQuerySchema,
+  resetPasswordSchema,
+  settlePaymentSchema,
+  startTableSessionSchema,
+  tableSchema,
+  twoFactorEnableSchema,
+  twoFactorLoginSchema,
+  updateOrderStatusSchema,
+  venueSettingsSchema,
+  venueStatusSchema,
+  type Permission,
+} from '@qrpay/shared';
+import { z } from 'zod';
+
+type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
+/** public: anyone. table: the qp_table cookie of a scanned QR code. staff: a signed-in user. */
+type Access = 'public' | 'table' | 'staff';
+
+export interface Operation {
+  method: Method;
+  /** Express style, with :params. */
+  path: string;
+  tag: string;
+  summary: string;
+  access: Access;
+  permission?: Permission;
+  body?: z.ZodType | 'image';
+  query?: z.ZodType;
+  status?: 200 | 201 | 202;
+  csv?: boolean;
+}
+
+const op = (
+  method: Method,
+  path: string,
+  tag: string,
+  access: Access,
+  summary: string,
+  extra: Partial<Operation> = {},
+): Operation => ({ method, path, tag, access, summary, ...extra });
+
+const AUTH = '/api/v1/auth';
+const PUB = '/api/v1/public';
+const ADMIN = '/api/v1/admin';
+
+export const OPERATIONS: Operation[] = [
+  op('get', '/healthz', 'System', 'public', 'The process is running'),
+  op('get', '/readyz', 'System', 'public', 'MongoDB and Redis answer'),
+
+  op('post', `${AUTH}/login`, 'Auth', 'public', 'Sign in. With 2FA on, returns a challenge', {
+    body: loginSchema,
+  }),
+  op('post', `${AUTH}/login/2fa`, 'Auth', 'public', 'Finish sign-in with a TOTP code', {
+    body: twoFactorLoginSchema,
+  }),
+  op('post', `${AUTH}/refresh`, 'Auth', 'public', 'New access token from the qp_refresh cookie'),
+  op('post', `${AUTH}/logout`, 'Auth', 'staff', 'End this session'),
+  op('get', `${AUTH}/me`, 'Auth', 'staff', 'The signed-in user'),
+  op('post', `${AUTH}/password/forgot`, 'Auth', 'public', 'E-mail a reset link', {
+    body: forgotPasswordSchema,
+    status: 202,
+  }),
+  op('post', `${AUTH}/password/reset`, 'Auth', 'public', 'Set a new password with the link', {
+    body: resetPasswordSchema,
+  }),
+  op('post', `${AUTH}/2fa/setup`, 'Auth', 'staff', 'Create a TOTP secret'),
+  op('post', `${AUTH}/2fa/enable`, 'Auth', 'staff', 'Turn 2FA on with a first code', {
+    body: twoFactorEnableSchema,
+  }),
+
+  op('post', `${PUB}/sessions`, 'Customer', 'public', 'Open a table session from a QR token', {
+    body: startTableSessionSchema,
+  }),
+  op('get', `${PUB}/session`, 'Customer', 'table', 'The current table and venue'),
+  op('get', `${PUB}/venues/:slug/menu`, 'Customer', 'public', 'Active menu of a venue'),
+  op('get', `${PUB}/images/:name`, 'Customer', 'public', 'A menu picture or logo (WebP)'),
+  op('post', `${PUB}/orders`, 'Customer', 'table', 'Place an order. Prices come from the server', {
+    body: createOrderSchema,
+    status: 201,
+  }),
+  op('get', `${PUB}/orders`, 'Customer', 'table', 'Orders of this phone'),
+  op('get', `${PUB}/orders/:id`, 'Customer', 'table', 'One order of this phone'),
+
+  op('get', '/api/v1/platform/venues', 'Platform', 'staff', 'All venues', {
+    permission: 'venue:create',
+  }),
+  op('post', '/api/v1/platform/venues', 'Platform', 'staff', 'Create a venue with its owner', {
+    permission: 'venue:create',
+    body: createVenueSchema,
+    status: 201,
+  }),
+  op('patch', '/api/v1/platform/venues/:id', 'Platform', 'staff', 'Suspend or reactivate', {
+    permission: 'venue:create',
+    body: venueStatusSchema,
+  }),
+
+  op('get', `${ADMIN}/venue`, 'Venue', 'staff', 'Settings of the venue', {
+    permission: 'venue:read',
+  }),
+  op('put', `${ADMIN}/venue`, 'Venue', 'staff', 'Change settings', {
+    permission: 'venue:update',
+    body: venueSettingsSchema,
+  }),
+  op('put', `${ADMIN}/venue/logo`, 'Venue', 'staff', 'Upload the logo', {
+    permission: 'venue:update',
+    body: 'image',
+  }),
+
+  ...menuOperations(),
+
+  op('get', `${ADMIN}/tables`, 'Tables', 'staff', 'All tables', { permission: 'table:manage' }),
+  op('post', `${ADMIN}/tables`, 'Tables', 'staff', 'Add a table', {
+    permission: 'table:manage',
+    body: tableSchema,
+    status: 201,
+  }),
+  op('put', `${ADMIN}/tables/:id`, 'Tables', 'staff', 'Change a table', {
+    permission: 'table:manage',
+    body: tableSchema,
+  }),
+  op('post', `${ADMIN}/tables/:id/rotate`, 'Tables', 'staff', 'New QR token, old one stops', {
+    permission: 'table:manage',
+  }),
+
+  op('get', `${ADMIN}/orders`, 'Orders', 'staff', 'Open orders of the panel', {
+    permission: 'order:read',
+  }),
+  op('patch', `${ADMIN}/orders/:id/status`, 'Orders', 'staff', 'Move an order to a new status', {
+    permission: 'order:update_status',
+    body: updateOrderStatusSchema,
+  }),
+  op('post', `${ADMIN}/orders/:id/settle`, 'Orders', 'staff', 'Record cash or terminal payment', {
+    permission: 'payment:settle',
+    body: settlePaymentSchema,
+  }),
+
+  op('get', `${ADMIN}/payments`, 'Payments', 'staff', 'Payments, newest first', {
+    permission: 'payment:read',
+    query: paymentQuerySchema,
+  }),
+  op('post', `${ADMIN}/payments/:id/refund`, 'Payments', 'staff', 'Record a full or part refund', {
+    permission: 'payment:refund',
+    body: refundSchema,
+  }),
+
+  op('get', `${ADMIN}/reports`, 'Reports', 'staff', 'Sales of a period, by Baku days', {
+    permission: 'report:read',
+    query: reportQuerySchema,
+  }),
+  op('get', `${ADMIN}/reports/orders.csv`, 'Reports', 'staff', 'Orders of a period as CSV', {
+    permission: 'report:read',
+    query: reportQuerySchema,
+    csv: true,
+  }),
+  op('get', `${ADMIN}/audit`, 'Audit', 'staff', 'Audit log, newest first', {
+    permission: 'audit:read',
+    query: pageQuerySchema,
+  }),
+
+  op('get', `${ADMIN}/users`, 'Staff', 'staff', 'People of the venue', {
+    permission: 'user:manage',
+  }),
+  op('post', `${ADMIN}/users`, 'Staff', 'staff', 'Add a person with a lower role', {
+    permission: 'user:manage',
+    body: createUserSchema,
+    status: 201,
+  }),
+  op('delete', `${ADMIN}/users/:id`, 'Staff', 'staff', 'Deactivate and sign out', {
+    permission: 'user:manage',
+  }),
+  op('post', `${ADMIN}/users/:id/activate`, 'Staff', 'staff', 'Allow sign-in again', {
+    permission: 'user:manage',
+  }),
+  op('post', `${ADMIN}/users/:id/reset-2fa`, 'Staff', 'staff', 'Remove 2FA after a lost phone', {
+    permission: 'user:manage',
+  }),
+];
+
+function menuOperations(): Operation[] {
+  const menu = `${ADMIN}/menu`;
+  const manage = { permission: 'menu:manage' } as const;
+  return [
+    op('get', menu, 'Menu', 'staff', 'Whole menu with hidden parts', manage),
+    op('post', `${menu}/categories`, 'Menu', 'staff', 'Add a category', {
+      ...manage,
+      body: categorySchema,
+      status: 201,
+    }),
+    op('put', `${menu}/categories/order`, 'Menu', 'staff', 'Reorder categories', {
+      ...manage,
+      body: reorderSchema,
+    }),
+    op('put', `${menu}/items/order`, 'Menu', 'staff', 'Reorder items of a category', {
+      ...manage,
+      body: reorderSchema,
+    }),
+    op('put', `${menu}/categories/:id`, 'Menu', 'staff', 'Change a category', {
+      ...manage,
+      body: categorySchema,
+    }),
+    op('delete', `${menu}/categories/:id`, 'Menu', 'staff', 'Delete an empty category', manage),
+    op('post', `${menu}/items`, 'Menu', 'staff', 'Add an item', {
+      ...manage,
+      body: menuItemSchema,
+      status: 201,
+    }),
+    op('put', `${menu}/items/:id`, 'Menu', 'staff', 'Change an item', {
+      ...manage,
+      body: menuItemSchema,
+    }),
+    op('put', `${menu}/items/:id/image`, 'Menu', 'staff', 'Upload the picture', {
+      ...manage,
+      body: 'image',
+    }),
+    op('delete', `${menu}/items/:id`, 'Menu', 'staff', 'Delete an item', manage),
+  ];
+}
+
+const jsonSchema = (schema: z.ZodType) =>
+  z.toJSONSchema(schema, { target: 'openapi-3.0', io: 'input', unrepresentable: 'any' });
+
+const ENVELOPE = {
+  type: 'object',
+  required: ['success', 'data', 'error'],
+  properties: {
+    success: { type: 'boolean' },
+    data: { nullable: true },
+    error: {
+      type: 'object',
+      nullable: true,
+      required: ['code', 'message'],
+      properties: { code: { type: 'string' }, message: { type: 'string' } },
+    },
+  },
+};
+
+function queryParameters(schema: z.ZodType) {
+  const { properties = {}, required = [] } = jsonSchema(schema) as {
+    properties?: Record<string, object>;
+    required?: string[];
+  };
+  return Object.entries(properties).map(([name, value]) => ({
+    name,
+    in: 'query',
+    required: required.includes(name),
+    schema: value,
+  }));
+}
+
+function toOperation(o: Operation) {
+  const params: Record<string, unknown>[] = [...o.path.matchAll(/:(\w+)/g)].map(([, name]) => ({
+    name,
+    in: 'path',
+    required: true,
+    schema: name === 'id' ? { type: 'string', pattern: '^[0-9a-f]{24}$' } : { type: 'string' },
+  }));
+  if (o.path.startsWith(ADMIN)) {
+    params.push({
+      name: 'X-Venue-Id',
+      in: 'header',
+      required: false,
+      schema: { type: 'string', pattern: '^[0-9a-f]{24}$' },
+      description: 'super_admin only: the venue to work in. Ignored for other roles',
+    });
+  }
+  const unsafe = o.method !== 'get';
+  const security =
+    o.access === 'staff'
+      ? [unsafe ? { accessCookie: [], csrfHeader: [] } : { accessCookie: [] }]
+      : o.access === 'table'
+        ? [{ tableCookie: [] }]
+        : [];
+  const success = o.csv
+    ? { content: { 'text/csv': { schema: { type: 'string' } } } }
+    : { content: { 'application/json': { schema: { $ref: '#/components/schemas/Envelope' } } } };
+  return {
+    tags: [o.tag],
+    summary: o.summary,
+    ...(o.permission ? { description: `Permission: \`${o.permission}\`` } : {}),
+    security,
+    parameters: [...params, ...(o.query ? queryParameters(o.query) : [])],
+    ...(o.body === 'image'
+      ? {
+          requestBody: {
+            required: true,
+            content: Object.fromEntries(
+              ['image/jpeg', 'image/png', 'image/webp'].map((type) => [
+                type,
+                { schema: { type: 'string', format: 'binary' } },
+              ]),
+            ),
+          },
+        }
+      : o.body
+        ? {
+            requestBody: {
+              required: true,
+              content: { 'application/json': { schema: jsonSchema(o.body) } },
+            },
+          }
+        : {}),
+    responses: {
+      [String(o.status ?? 200)]: { description: 'Success', ...success },
+      '4XX': { $ref: '#/components/responses/Error' },
+      '5XX': { $ref: '#/components/responses/Error' },
+    },
+  };
+}
+
+export const toOpenApiPath = (path: string): string => path.replace(/:(\w+)/g, '{$1}');
+
+let cached: object | undefined;
+
+export function openApiDocument(): object {
+  if (cached) return cached;
+  const paths: Record<string, Record<string, unknown>> = {};
+  for (const o of OPERATIONS) {
+    (paths[toOpenApiPath(o.path)] ??= {})[o.method] = toOperation(o);
+  }
+  cached = {
+    openapi: '3.0.3',
+    info: {
+      title: 'QR Pay Menu API',
+      version: '1.0.0',
+      description: [
+        'Every answer is `{ success, data, error: { code, message } }`. Money is an integer in',
+        'qəpik. Requests that change data need the `X-CSRF-Token` header, whose value is in the',
+        '`qp_csrf` cookie. Live updates use Socket.IO at `/api/socket.io`, namespaces `/admin`',
+        'and `/customer`.',
+      ].join(' '),
+    },
+    servers: [{ url: '/' }],
+    paths,
+    components: {
+      schemas: { Envelope: ENVELOPE },
+      responses: {
+        Error: {
+          description: 'Failure, with a machine readable code',
+          content: { 'application/json': { schema: { $ref: '#/components/schemas/Envelope' } } },
+        },
+      },
+      securitySchemes: {
+        accessCookie: { type: 'apiKey', in: 'cookie', name: 'qp_access' },
+        csrfHeader: { type: 'apiKey', in: 'header', name: 'X-CSRF-Token' },
+        tableCookie: { type: 'apiKey', in: 'cookie', name: 'qp_table' },
+      },
+    },
+  };
+  return cached;
+}
