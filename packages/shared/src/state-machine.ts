@@ -64,6 +64,7 @@ export function assertOrderTransition(
       throw new TransitionError('PAYMENT_REQUIRED', 'The order is not paid yet');
     }
   }
+  // The API refunds a paid online order itself before it gets here.
   if ((to === 'cancelled' || to === 'rejected') && holdsMoney(payment)) {
     throw new TransitionError(
       'PAYMENT_BLOCKS_CANCEL',

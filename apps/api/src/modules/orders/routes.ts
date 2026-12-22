@@ -11,6 +11,7 @@ import { ok } from '../../lib/respond';
 import { authorize, currentUser, tenantId } from '../../middleware/auth';
 import { Order } from '../../models';
 import { forVenue } from '../../models/tenant-repository';
+import { refundBeforeStop } from '../payments/online';
 import { changeOrderStatus, settleOffline, toOrderView } from './service';
 
 export const ordersRouter = Router();
@@ -29,6 +30,24 @@ ordersRouter.patch('/:id/status', authorize('order:update_status'), async (req, 
   const input = updateOrderStatusSchema.parse(req.body);
   const user = currentUser(req);
   if (input.status === 'cancelled' && !hasPermission(user.role, 'order:cancel')) throw forbidden();
+
+  // A paid online order is refunded in full before it is rejected or cancelled.
+  if ((input.status === 'rejected' || input.status === 'cancelled') && input.reason) {
+    const refund = await refundBeforeStop(tenantId(req), id, input.status, input.reason, user._id);
+    if (refund) {
+      await audit(req, {
+        action: 'payment.refunded',
+        targetType: 'Payment',
+        targetId: refund.paymentId,
+        changes: {
+          amount: refund.amount,
+          reason: input.reason,
+          provider: refund.provider,
+          automatic: true,
+        },
+      });
+    }
+  }
 
   const { order, from } = await changeOrderStatus(tenantId(req), id, input, user._id);
   await audit(req, {

@@ -71,6 +71,9 @@ function OrderDetails({ order }: { order: OrderView }) {
             {t('reason')}: {order.reason}
           </p>
         )}
+        {stopped && order.paymentType === 'online' && order.paymentStatus === 'refunded' && (
+          <p className="mt-3 rounded-xl border border-line p-3">{t('refundedOnStop')}</p>
+        )}
       </header>
       {order.paymentType === 'online' && <OnlinePayment order={order} />}
       <Timeline order={order} stopped={stopped} />

@@ -153,10 +153,17 @@ export const OPERATIONS: Operation[] = [
   op('get', `${ADMIN}/orders`, 'Orders', 'staff', 'Open orders of the panel', {
     permission: 'order:read',
   }),
-  op('patch', `${ADMIN}/orders/:id/status`, 'Orders', 'staff', 'Move an order to a new status', {
-    permission: 'order:update_status',
-    body: updateOrderStatusSchema,
-  }),
+  op(
+    'patch',
+    `${ADMIN}/orders/:id/status`,
+    'Orders',
+    'staff',
+    'Move an order to a new status; rejecting or cancelling a paid online order refunds it first',
+    {
+      permission: 'order:update_status',
+      body: updateOrderStatusSchema,
+    },
+  ),
   op('post', `${ADMIN}/orders/:id/settle`, 'Orders', 'staff', 'Record cash or terminal payment', {
     permission: 'payment:settle',
     body: settlePaymentSchema,

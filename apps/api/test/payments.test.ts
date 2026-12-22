@@ -1,7 +1,7 @@
 import type { OrderView } from '@qrpay/shared';
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { Order, Payment, PaymentEvent, Venue } from '../src/models';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AuditLog, Order, Payment, PaymentEvent, Venue } from '../src/models';
 import { mockProvider, signMockCallback } from '../src/modules/payments/mock-provider';
 import { reconcile } from '../src/modules/payments/online';
 import {
@@ -238,5 +238,81 @@ describe('online refund', () => {
       ['succeeded', true],
     ]);
     expect((await orderOf(order.id)).paidAmount).toBe(0);
+  });
+});
+
+describe('rejecting a paid online order', () => {
+  const stop = (c: Client, orderId: string, status: 'rejected' | 'cancelled') =>
+    c.agent
+      .patch(`/api/v1/admin/orders/${orderId}/status`)
+      .set('x-csrf-token', c.csrf)
+      .send({ status, reason: 'Məhsul bitib' });
+
+  async function paidOrder() {
+    const phone = await sitDown(a.table.qrToken);
+    const order = await onlineOrder(phone);
+    const { paymentId, ref } = await startPaying(phone, order.id);
+    await finish(ref, 'paid');
+    return { order, paymentId };
+  }
+
+  it('gives the money back first, even when the staff reject it', async () => {
+    const staff = await signIn((await createUser('staff', a.venueId)).email);
+    const { order, paymentId } = await paidOrder();
+
+    const res = await stop(staff, order.id, 'rejected');
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ status: 'rejected', paymentStatus: 'refunded' });
+    expect((await orderOf(order.id)).paidAmount).toBe(0);
+    const payment = await paymentOf(paymentId);
+    expect(payment.status).toBe('refunded');
+    expect(payment.refunds.map((r) => [r.amount, r.status, r.reason])).toEqual([
+      [TOTAL, 'succeeded', 'Məhsul bitib'],
+    ]);
+    const log = await AuditLog.findOne({ action: 'payment.refunded', targetId: paymentId });
+    expect(log?.changes).toMatchObject({ amount: TOTAL, automatic: true });
+  });
+
+  it('refunds only what is left when part was already given back', async () => {
+    const owner = await signIn((await createUser('owner', a.venueId)).email);
+    const { order, paymentId } = await paidOrder();
+    await owner.agent
+      .post(`/api/v1/admin/payments/${paymentId}/refund`)
+      .set('x-csrf-token', owner.csrf)
+      .send({ amount: 100, reason: 'Soyuq gəldi' })
+      .expect(200);
+    await owner.agent
+      .patch(`/api/v1/admin/orders/${order.id}/status`)
+      .set('x-csrf-token', owner.csrf)
+      .send({ status: 'confirmed' })
+      .expect(200);
+
+    expect((await stop(owner, order.id, 'cancelled')).status).toBe(200);
+    const payment = await paymentOf(paymentId);
+    expect(payment.status).toBe('refunded');
+    expect(payment.refunds.map((r) => r.amount)).toEqual([100, TOTAL - 100]);
+  });
+
+  it('keeps the order when the bank refuses the refund', async () => {
+    const staff = await signIn((await createUser('staff', a.venueId)).email);
+    const { order, paymentId } = await paidOrder();
+    const spy = vi.spyOn(mockProvider, 'refund').mockRejectedValueOnce(new Error('bank down'));
+
+    const res = await stop(staff, order.id, 'rejected');
+    spy.mockRestore();
+    expect(res.status).toBe(502);
+    expect(res.body.error.code).toBe('REFUND_FAILED');
+    expect(await orderOf(order.id)).toMatchObject({ status: 'pending', paymentStatus: 'paid' });
+    expect((await paymentOf(paymentId)).refunds.map((r) => r.status)).toEqual(['failed']);
+    // Once the bank is back the same button works.
+    expect((await stop(staff, order.id, 'rejected')).status).toBe(200);
+  });
+
+  it('does not refund when the move is not allowed', async () => {
+    const staff = await signIn((await createUser('staff', a.venueId)).email);
+    const { order, paymentId } = await paidOrder();
+    // Staff may reject a new order but not cancel one.
+    expect((await stop(staff, order.id, 'cancelled')).status).toBe(403);
+    expect((await paymentOf(paymentId)).status).toBe('paid');
   });
 });
