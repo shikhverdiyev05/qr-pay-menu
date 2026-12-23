@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
+import { Manrope } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
@@ -10,6 +11,13 @@ import { routing } from '@/i18n/routing';
 import '../globals.css';
 
 export const metadata: Metadata = { title: 'QR Pay Menu' };
+
+// Served from this site at build time, so the font CSP stays 'self'.
+const manrope = Manrope({
+  subsets: ['latin', 'latin-ext', 'cyrillic'],
+  display: 'swap',
+  variable: '--font-manrope',
+});
 
 export default async function LocaleLayout({
   children,
@@ -28,7 +36,7 @@ export default async function LocaleLayout({
     Object.entries(await getMessages()).filter(([namespace]) => namespace !== 'admin'),
   );
   return (
-    <html lang={locale}>
+    <html lang={locale} className={manrope.variable}>
       <body>
         <NextIntlClientProvider messages={messages}>
           <Providers>
