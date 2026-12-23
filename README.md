@@ -398,7 +398,7 @@ yollarındakı şəkilləri də gətirir. Mənbə başqa klasterdədirsə, `MENU
    `ENCRYPTION_KEY` üçün `openssl rand -base64 32`.
 2. Web image-i API ünvanı ilə yığın:
    `docker build -f apps/web/Dockerfile --build-arg API_URL=http://api:4000 .`
-3. İndeksləri yaradın: `docker run --rm --env-file .env <api-image> node dist/db-indexes.js`.
+3. İndeksləri ayrıca yaratmaq lazım deyil: API image-i hər başlanğıcda əvvəlcə `dist/db-indexes.js`-i işlədir.
    Skript heç nə silmir, koddan çıxmış indeksləri yalnız loqa yazır.
 4. API-ni işə salın, `/readyz` cavab verəndən sonra trafiki yönəldin. `SIGTERM`-də bağlantılar
    səliqə ilə bağlanır (10 saniyə).

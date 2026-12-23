@@ -19,5 +19,6 @@ COPY --from=build /out/package.json ./
 COPY --from=build /repo/apps/api/dist dist
 USER node
 EXPOSE 4000
-# Stack traces in logs and error reports point at the TypeScript sources.
-CMD ["node", "--enable-source-maps", "dist/server.js"]
+# Indexes are built first, on every start: hosts without a pre-deploy step (Render free) need it,
+# and it only creates what is missing. Stack traces point at the TypeScript sources.
+CMD ["sh", "-c", "node dist/db-indexes.js && exec node --enable-source-maps dist/server.js"]

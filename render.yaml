@@ -8,8 +8,8 @@ services:
     region: frankfurt
     dockerfilePath: ./apps/api/Dockerfile
     dockerContext: .
-    # Indexes are created before the server starts: the free plan has no pre-deploy step.
-    dockerCommand: sh -c "node dist/db-indexes.js && exec node --enable-source-maps dist/server.js"
+    # The start command, with the index step before the server, is the image's CMD. Render runs a
+    # dockerCommand without a shell, so `sh -c "..."` there fails with "not found".
     healthCheckPath: /readyz
     branch: main
     # Deploys only after every GitHub check of the commit (CI, e2e, Docker image) has passed.
