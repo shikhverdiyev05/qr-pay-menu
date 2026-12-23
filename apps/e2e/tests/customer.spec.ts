@@ -23,7 +23,7 @@ test('a guest orders from the table and the staff serve and settle it live', asy
     expect(tableUrl('Masa 3')).toMatch(/^\/masa\/3\/[a-z2-9]{6}$/);
     await expect(phone.getByRole('heading', { name: 'Demo Coffee' })).toBeVisible();
     await phone.getByRole('button', { name: /^Kapuçino/ }).click();
-    await phone.getByText('Böyük').click();
+    await phone.getByText('Böyük', { exact: true }).click();
     await phone.locator('dialog input:not([type])').fill('şəkərsiz');
     await phone.getByRole('button', { name: 'Sayı artır' }).click();
     // 2 x (5,50 + 2,00 for the large size)
@@ -99,10 +99,10 @@ test('the home page is the café site, with its menu, prices and contact details
   await expect(page.getByRole('heading', { level: 1 })).toContainText('təzə qovrulmuş qəhvə');
   const menu = page.locator('#menu');
   await expect(menu.getByRole('tab', { name: 'Qəhvə' })).toHaveAttribute('aria-selected', 'true');
-  await expect(menu.getByText('Kapuçino')).toBeVisible();
+  await expect(menu.getByText('Kapuçino', { exact: true })).toBeVisible();
   await expect(menu.getByText('5,50 ₼').first()).toBeVisible();
   await menu.getByRole('tab', { name: 'Desertlər' }).click();
-  await expect(menu.getByText('Tiramisu')).toBeVisible();
+  await expect(menu.getByText('Tiramisu', { exact: true })).toBeVisible();
   await expect(
     page.locator('#visit').getByRole('link', { name: '+994 50 000 00 00' }),
   ).toBeVisible();

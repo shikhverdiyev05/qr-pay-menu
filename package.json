@@ -22,6 +22,7 @@
     "infra:up": "docker compose up -d --wait mongo redis",
     "infra:down": "docker compose down",
     "qr": "pnpm --filter @qrpay/api qr",
+    "menu:descriptions": "pnpm --filter @qrpay/api menu:descriptions",
     "seed": "pnpm --filter @qrpay/api seed",
     "prepare": "husky",
     "db:indexes": "pnpm --filter @qrpay/api db:indexes",
