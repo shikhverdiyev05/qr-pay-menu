@@ -109,3 +109,31 @@ test('the home page is the café site, with its menu, prices and contact details
   // Guests cannot order here: ordering starts from a table's QR code.
   await expect(menu.getByRole('button', { name: /Səbətə at/ })).toHaveCount(0);
 });
+
+test('a guest books a table on the site and the staff confirm it', async ({
+  page: staff,
+  openPhone,
+}) => {
+  const page = await openPhone();
+  await page.goto('/#reserve');
+  const form = page.getByRole('form', { name: 'Masa rezervasiyası' });
+  await form.getByLabel('Ad, soyad').fill('Nigar Əliyeva');
+  await form.getByLabel('Telefon').fill('+994 55 222 33 44');
+  await form.getByLabel('Qonaq sayı').selectOption('4');
+  await form.getByLabel('Qeyd (istəyə görə)').fill('Pəncərə kənarı');
+  await form.getByRole('button', { name: 'Rezervasiya et' }).click();
+  await expect(page.getByRole('heading', { name: 'Təşəkkürlər, Nigar Əliyeva!' })).toBeVisible();
+  const code = (await page.locator('dd.font-mono').textContent()) ?? '';
+  expect(code).toMatch(/^[A-Z2-9]{6}$/);
+
+  await signIn(staff, 'staff@demo.test');
+  await expect(staff.getByText('Canlı', { exact: true })).toBeVisible();
+  await staff.getByRole('link', { name: /^Rezervasiyalar/ }).click();
+  const card = staff.getByRole('listitem').filter({ hasText: code });
+  await expect(card).toContainText('Nigar Əliyeva');
+  await expect(card).toContainText('4 nəfər');
+  await expect(card).toContainText('Gözləyir');
+  await card.getByRole('button', { name: 'Təsdiqlə' }).click();
+  await expect(card).toContainText('Təsdiqlənib');
+  await expect(card.getByRole('button', { name: 'Gəldi' })).toBeVisible();
+});

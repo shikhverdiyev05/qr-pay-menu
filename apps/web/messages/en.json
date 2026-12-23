@@ -40,7 +40,12 @@
     "UNAUTHORIZED": "Please sign in again.",
     "PAYMENT_IN_PROGRESS": "The payment is already being processed. Please wait a moment.",
     "PAYMENT_PROVIDER_ERROR": "The payment page did not open. Try again in a moment.",
-    "REFUND_FAILED": "The bank did not accept the refund. Try again later."
+    "REFUND_FAILED": "The bank did not accept the refund. Try again later.",
+    "RESERVATION_TOO_SOON": "That time is too soon. Choose at least 30 minutes from now.",
+    "RESERVATION_TOO_FAR": "Bookings can be made up to 60 days ahead.",
+    "RESERVATION_CLOSED": "We are closed at that time. Choose a time within our opening hours.",
+    "RESERVATION_LIMIT": "This number already has several open bookings. Please call us.",
+    "RESERVATION_CHANGED": "The booking has already changed. Refresh the list."
   },
   "customer": {
     "scanTitle": "Scan the QR code",
@@ -218,7 +223,9 @@
       "settings": "Settings",
       "audit": "Audit log",
       "venues": "Venues",
-      "platform": "Platform"
+      "platform": "Platform",
+      "reservations": "Bookings",
+      "waiting": "{count} waiting for an answer"
     },
     "venues": {
       "title": "Venues",
@@ -443,6 +450,49 @@
       },
       "topVenues": "Top selling venues",
       "note": "Sales of all venues are split into days in Baku time, minus refunds. Select a venue name to open its statistics."
+    },
+    "reservations": {
+      "title": "Bookings",
+      "add": "New booking",
+      "range": "Period",
+      "statusFilter": "Status",
+      "ranges": {
+        "today": "Today",
+        "tomorrow": "Tomorrow",
+        "week": "7 days",
+        "month": "30 days"
+      },
+      "status": {
+        "all": "All",
+        "pending": "Waiting",
+        "confirmed": "Confirmed",
+        "declined": "Declined",
+        "cancelled": "Cancelled",
+        "arrived": "Arrived",
+        "no_show": "No-show"
+      },
+      "actions": {
+        "confirmed": "Confirm",
+        "declined": "Decline",
+        "cancelled": "Cancel",
+        "arrived": "Arrived",
+        "no_show": "No-show"
+      },
+      "sources": {
+        "site": "From the site",
+        "staff": "By phone"
+      },
+      "summary": "{count, plural, one {# booking} other {# bookings}}, {guests} guests",
+      "people": "{count, plural, one {# person} other {# people}}",
+      "empty": "No bookings",
+      "emptyText": "Bookings from the site or taken by phone appear here.",
+      "name": "Name",
+      "phone": "Phone",
+      "date": "Date",
+      "time": "Time",
+      "guests": "Guests",
+      "note": "Note",
+      "source": "Source"
     }
   },
   "system": {
@@ -541,8 +591,7 @@
     "statFresh": "baked fresh daily",
     "reserveEyebrow": "Reservations",
     "reserveTitle": "Book your table ahead",
-    "reserveText": "A birthday, a business meeting or just a quiet evening: call us and we will get the right table ready for you.",
-    "reserveCall": "Call us",
+    "reserveText": "A birthday, a business meeting or a quiet evening: fill in the form and we will get in touch to confirm your booking.",
     "reserveWrite": "Write to us",
     "visitEyebrow": "Visit us",
     "visitTitle": "Address and opening hours",
@@ -567,6 +616,28 @@
       "4": "Thursday",
       "5": "Friday",
       "6": "Saturday"
+    },
+    "reserveOr": "Or contact us directly:",
+    "form": {
+      "title": "Table booking",
+      "name": "Full name",
+      "phone": "Phone",
+      "email": "Email (optional)",
+      "date": "Date",
+      "time": "Time",
+      "guests": "Guests",
+      "people": "{count, plural, one {# person} other {# people}}",
+      "note": "Note (optional)",
+      "notePlaceholder": "For example: by the window, a high chair, a birthday",
+      "noSlots": "No free times on this day",
+      "submit": "Book a table",
+      "sending": "Sending…",
+      "privacy": "Your details are only used to confirm the booking.",
+      "sentTitle": "Thank you, {name}!",
+      "sentText": "We have your request and will call you shortly to confirm the booking.",
+      "code": "Code",
+      "when": "When",
+      "another": "Make another booking"
     }
   }
 }

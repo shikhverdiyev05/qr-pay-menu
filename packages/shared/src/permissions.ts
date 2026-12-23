@@ -17,6 +17,8 @@ export const PERMISSIONS = [
   'payment:refund',
   'report:read',
   'audit:read',
+  /** See the table bookings and confirm, decline or mark them. */
+  'reservation:manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -34,8 +36,15 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     'payment:settle',
     'payment:read',
     'report:read',
+    'reservation:manage',
   ]),
-  staff: new Set<Permission>(['venue:read', 'order:read', 'order:update_status', 'payment:settle']),
+  staff: new Set<Permission>([
+    'venue:read',
+    'order:read',
+    'order:update_status',
+    'payment:settle',
+    'reservation:manage',
+  ]),
 };
 
 export function hasPermission(role: Role, permission: Permission): boolean {

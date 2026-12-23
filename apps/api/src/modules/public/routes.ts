@@ -1,6 +1,7 @@
 import {
   createOrderSchema,
   objectIdSchema,
+  reservationSchema,
   startPaymentSchema,
   startTableSessionSchema,
   type PaymentStart,
@@ -14,6 +15,7 @@ import { Order, Venue } from '../../models';
 import { forVenue } from '../../models/tenant-repository';
 import { createOrder, toOrderView } from '../orders/service';
 import { paymentOfSession, startOnlinePayment, toPaymentStatusView } from '../payments/online';
+import { createReservation, toReceipt } from '../reservations/service';
 import { loadMenu } from './menu';
 import {
   requireTableSession,
@@ -38,6 +40,9 @@ const payLimit = rateLimit({
   duration: TEN_MINUTES,
   key: (req) => tableSession(req).session._id.toString(),
 });
+
+// Bookings are few, and each one is a person to call back.
+const reservationLimit = rateLimit({ name: 'reservation-ip', points: 5, duration: 3600 });
 
 export const publicRouter = Router();
 
@@ -68,6 +73,14 @@ publicRouter.get('/venues/:slug', async (req, res) => {
     workingHours: venue.workingHours.map(({ day, open, close }) => ({ day, open, close })),
   };
   ok(res, view);
+});
+
+/** A table booking from the venue's site. The venue confirms it later. */
+publicRouter.post('/venues/:slug/reservations', reservationLimit, async (req, res) => {
+  const input = reservationSchema.parse(req.body);
+  const venue = await Venue.findOne({ slug: req.params.slug, status: { $ne: 'suspended' } });
+  if (!venue) throw notFound('Venue not found');
+  ok(res, toReceipt(await createReservation(venue, input, 'site')), 201);
 });
 
 publicRouter.get('/venues/:slug/menu', async (req, res) => {

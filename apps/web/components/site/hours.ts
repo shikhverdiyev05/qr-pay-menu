@@ -25,11 +25,10 @@ function bakuNow(date = new Date()): { day: number; minute: number } {
 }
 
 /**
- * Whether the venue is open now. Equal times mean around the clock, and a closing time before the
- * opening time runs past midnight into the next day.
+ * Whether the venue is open on a day (0 is Sunday) at a minute of that day. Equal times mean around
+ * the clock, and a closing time before the opening time runs past midnight into the next day.
  */
-export function isOpenNow(hours: Hours, date = new Date()): boolean {
-  const { day, minute } = bakuNow(date);
+export function isOpenAt(hours: Hours, day: number, minute: number): boolean {
   return hours.some((h) => {
     const open = minutes(h.open);
     const close = minutes(h.close);
@@ -37,6 +36,40 @@ export function isOpenNow(hours: Hours, date = new Date()): boolean {
     if (open < close) return h.day === day && minute >= open && minute < close;
     return (h.day === day && minute >= open) || ((h.day + 1) % 7 === day && minute < close);
   });
+}
+
+export function isOpenNow(hours: Hours, date = new Date()): boolean {
+  const { day, minute } = bakuNow(date);
+  return isOpenAt(hours, day, minute);
+}
+
+/** Today's date in Baku, as YYYY-MM-DD. */
+export const bakuToday = (date = new Date()): string =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baku' }).format(date);
+
+export const addDays = (isoDate: string, days: number): string =>
+  new Date(Date.parse(`${isoDate}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+
+const clock = (minute: number) =>
+  `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
+
+/**
+ * Booking times of a date every half hour, while the venue is open for the next half hour too.
+ * Today's start half an hour from now, as the server asks.
+ */
+export function bookingSlots(hours: Hours, isoDate: string, date = new Date()): string[] {
+  const day = new Date(`${isoDate}T00:00:00Z`).getUTCDay();
+  const now = bakuNow(date);
+  const earliest = isoDate === bakuToday(date) ? now.minute + 30 : 0;
+  const slots: string[] = [];
+  for (let minute = 0; minute < 24 * 60; minute += 30) {
+    if (minute < earliest) continue;
+    const end = minute + 29;
+    const openToEnd =
+      end < 24 * 60 ? isOpenAt(hours, day, end) : isOpenAt(hours, (day + 1) % 7, end - 24 * 60);
+    if (isOpenAt(hours, day, minute) && openToEnd) slots.push(clock(minute));
+  }
+  return slots;
 }
 
 export const isAlwaysOpen = (hours: Hours): boolean =>

@@ -6,6 +6,7 @@ import {
   ORDER_STATUSES,
   PAYMENT_METHODS,
   PAYMENT_TYPES,
+  RESERVATION_STATUSES,
   ROLES,
 } from './constants';
 
@@ -214,6 +215,36 @@ export const reportQuerySchema = z
   .refine((q) => Date.parse(q.to) - Date.parse(q.from) <= 366 * 86_400_000, {
     path: ['to'],
     message: 'Choose at most one year',
+  });
+
+const phoneSchema = z
+  .string()
+  .trim()
+  .regex(/^\+?[\d\s()-]{7,30}$/);
+
+/** A table booking, from the venue's site or taken by the staff on the phone. */
+export const reservationSchema = z.strictObject({
+  name: z.string().trim().min(2).max(100),
+  phone: phoneSchema,
+  email: emailSchema.nullable().optional(),
+  partySize: z.int().min(1).max(30),
+  /** The venue's local date and time. */
+  date: day,
+  time: clock,
+  note: z.string().trim().max(500).nullable().optional(),
+});
+export type ReservationInput = z.infer<typeof reservationSchema>;
+
+export const reservationStatusSchema = z.strictObject({
+  status: z.enum(RESERVATION_STATUSES),
+});
+
+export const reservationQuerySchema = z
+  .strictObject({ from: day, to: day, status: z.enum(RESERVATION_STATUSES).optional() })
+  .refine((q) => q.from <= q.to, { path: ['to'], message: 'The end is before the start' })
+  .refine((q) => Date.parse(q.to) - Date.parse(q.from) <= 92 * 86_400_000, {
+    path: ['to'],
+    message: 'Choose at most three months',
   });
 
 const page = z.coerce.number().int().min(1).max(10_000).default(1);
