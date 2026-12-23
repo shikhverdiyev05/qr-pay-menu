@@ -53,18 +53,22 @@ export function ItemSheet({ item, onClose }: { item: MenuItemView; onClose: () =
 
   return (
     <Sheet title={pickText(item.name, locale)} onClose={onClose}>
-      {item.imageUrl && <img src={item.imageUrl} alt="" className="max-h-72 w-full object-cover" />}
+      {item.imageUrl && (
+        <img src={item.imageUrl} alt="" className="aspect-[16/10] max-h-80 w-full object-cover" />
+      )}
       <div className="grid gap-5 p-5">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-semibold text-balance">{pickText(item.name, locale)}</h2>
-            <p className="mt-1 text-muted">{formatMoney(item.price)}</p>
+            <h2 className="text-2xl font-bold text-balance">{pickText(item.name, locale)}</h2>
+            <p className="mt-1 text-lg font-semibold text-brand tabular-nums">
+              {formatMoney(item.price)}
+            </p>
           </div>
           <button
             type="button"
             aria-label={t('close')}
             onClick={onClose}
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-bg"
+            className="grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-bg"
           >
             <X size={20} />
           </button>
@@ -81,7 +85,7 @@ export function ItemSheet({ item, onClose }: { item: MenuItemView; onClose: () =
             {group.options.map((option) => (
               <label
                 key={option.id}
-                className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-line px-3 has-checked:border-accent has-checked:bg-bg has-disabled:opacity-45"
+                className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-line px-3 has-checked:border-ink has-checked:bg-header has-disabled:opacity-45"
               >
                 <input
                   type={group.maxSelect === 1 && group.minSelect === 1 ? 'radio' : 'checkbox'}

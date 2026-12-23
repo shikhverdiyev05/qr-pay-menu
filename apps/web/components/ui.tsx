@@ -5,8 +5,8 @@ import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 're
 import { ApiError } from '@/lib/api';
 
 const VARIANTS = {
-  primary: 'bg-accent text-on-accent',
-  secondary: 'border border-line bg-surface text-ink',
+  primary: 'border border-accent bg-accent text-on-accent',
+  secondary: 'border border-line bg-surface text-ink hover:border-ink',
   danger: 'border border-danger text-danger bg-surface',
 };
 
@@ -18,7 +18,7 @@ export function Button({
   return (
     <button
       type="button"
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-medium transition-opacity hover:opacity-85 disabled:opacity-45 ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-semibold transition-[opacity,border-color] hover:opacity-90 disabled:opacity-45 ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   );
@@ -51,7 +51,7 @@ export function Skeleton({ rows = 5 }: { rows?: number }) {
   return (
     <div role="status" aria-label={t('loading')} className="grid gap-3 p-4">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="h-20 rounded-2xl bg-line/60 motion-safe:animate-pulse" />
+        <div key={i} className="h-20 rounded-2xl bg-header motion-safe:animate-pulse" />
       ))}
     </div>
   );

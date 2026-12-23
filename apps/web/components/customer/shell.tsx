@@ -11,7 +11,14 @@ import { Button, Notice, Skeleton, useErrorText } from '../ui';
 import { useTableSession } from './hooks';
 
 /** Loads the table session and shows the page only when there is one. */
-export function CustomerShell({ children }: { children: (s: TableSessionView) => ReactNode }) {
+export function CustomerShell({
+  children,
+  wide = false,
+}: {
+  children: (s: TableSessionView) => ReactNode;
+  /** The page sets its own widths, as the menu grid does. */
+  wide?: boolean;
+}) {
   const t = useTranslations('customer');
   const errorText = useErrorText();
   const { data, error, refetch } = useTableSession();
@@ -39,9 +46,12 @@ export function CustomerShell({ children }: { children: (s: TableSessionView) =>
   }
   if (!data) return <Skeleton />;
   return (
-    <div style={venueTheme(data.venue.primaryColor)} className="mx-auto min-h-dvh max-w-2xl">
+    <div
+      style={venueTheme(data.venue.primaryColor)}
+      className={`min-h-dvh ${wide ? '' : 'mx-auto max-w-2xl'}`}
+    >
       {!data.venue.isOpen && (
-        <p role="status" className="bg-ink px-4 py-2 text-center text-sm text-bg">
+        <p role="status" className="bg-ink px-4 py-2 text-center text-sm font-medium text-bg">
           {t('closed')}
         </p>
       )}

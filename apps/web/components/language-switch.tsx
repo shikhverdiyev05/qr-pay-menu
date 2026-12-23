@@ -14,7 +14,7 @@ export function LanguageSwitch() {
       aria-label={t('language')}
       value={locale}
       onChange={(e) => router.replace(pathname, { locale: e.target.value as Locale })}
-      className="min-h-11 rounded-xl bg-surface px-1 text-ink"
+      className="min-h-11 rounded-xl border border-line bg-surface px-2 text-sm font-semibold text-ink"
     >
       {LOCALES.map((l) => (
         <option key={l} value={l}>

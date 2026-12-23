@@ -1,44 +1,64 @@
 @import 'tailwindcss';
 
-/* Temporary look. The final design replaces these values. */
+/* Coffee house look: cream paper, espresso ink, caramel highlights. */
 :root {
   color-scheme: light dark;
-  --bg: #f4f6f5;
-  --surface: #ffffff;
-  --ink: #14201b;
-  --muted: #55635c;
-  --line: #d9e0dc;
+  --bg: #f4ede4;
+  --surface: #fffdf9;
+  --header: #ebe1d6;
+  --ink: #2c1810;
+  --muted: #6b5546;
+  --line: #e2d5c6;
   --danger: #b3261e;
-  --accent: #14543f;
-  --on-accent: #ffffff;
+  --accent: #2c1810;
+  --on-accent: #fffdf9;
+  /* Badges, active links and the venue name: never the only sign of anything. */
+  --brand: #9a582d;
+  --tan: #d4a373;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f1512;
-    --surface: #19211d;
-    --ink: #edf2ef;
-    --muted: #a3b1aa;
-    --line: #313c36;
+    --bg: #17100b;
+    --surface: #221812;
+    --header: #1d140e;
+    --ink: #f4ede4;
+    --muted: #c4ad99;
+    --line: #3b2b20;
     --danger: #ff9a90;
-    --accent: #6fcfa9;
-    --on-accent: #06281b;
+    --accent: #d4a373;
+    --on-accent: #2c1810;
+    --brand: #e2ad7f;
+    --tan: #d4a373;
   }
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-header: var(--header);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-danger: var(--danger);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
+  --color-brand: var(--brand);
+  --color-tan: var(--tan);
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Square-ish corners, as on the coffee house site. */
+@theme {
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.875rem;
 }
 
 body {
   background: var(--bg);
   color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 button:not(:disabled) {
   cursor: pointer;

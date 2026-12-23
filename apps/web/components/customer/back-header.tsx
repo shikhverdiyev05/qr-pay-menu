@@ -5,11 +5,11 @@ import { Link } from '@/i18n/navigation';
 export function BackHeader({ title, detail }: { title: string; detail?: string }) {
   const t = useTranslations('customer');
   return (
-    <header className="flex items-center gap-2 px-2 py-4">
+    <header className="flex items-center gap-2 border-b border-line px-2 py-3">
       <Link
         href="/menu"
         aria-label={t('toMenu')}
-        className="grid size-11 place-items-center rounded-xl"
+        className="grid size-11 place-items-center rounded-xl hover:bg-surface"
       >
         <ArrowLeft size={22} />
       </Link>
