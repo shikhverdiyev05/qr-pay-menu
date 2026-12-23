@@ -16,8 +16,9 @@
   --brand: #9a582d;
   --tan: #d4a373;
 }
+/* The device setting, unless the visitor chose a mode (data-theme, from a cookie). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --bg: #17100b;
     --surface: #221812;
     --header: #1d140e;
@@ -30,6 +31,23 @@
     --brand: #e2ad7f;
     --tan: #d4a373;
   }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #17100b;
+  --surface: #221812;
+  --header: #1d140e;
+  --ink: #f4ede4;
+  --muted: #c4ad99;
+  --line: #3b2b20;
+  --danger: #ff9a90;
+  --accent: #d4a373;
+  --on-accent: #2c1810;
+  --brand: #e2ad7f;
+  --tan: #d4a373;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 @theme inline {

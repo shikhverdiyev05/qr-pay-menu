@@ -1,5 +1,8 @@
 import type { CSSProperties } from 'react';
 
+/** Cookie with the chosen light or dark mode. The server reads it to render that mode. */
+export const THEME_COOKIE = 'theme';
+
 /** Venue colour as CSS variables, with black or white text, whichever is easier to read on it. */
 export function venueTheme(primaryColor: string | null): CSSProperties | undefined {
   const hex = /^#([0-9a-f]{6})$/i.exec(primaryColor ?? '')?.[1];

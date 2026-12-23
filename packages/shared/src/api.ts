@@ -188,15 +188,46 @@ export interface VenueView {
   workingHours: { day: number; open: string; close: string }[];
 }
 
-export interface ReportView {
+/** Money and order counts of one period. */
+export interface PeriodTotals {
   /** Paid money minus refunds. */
   revenue: number;
   paidOrders: number;
   averageCheck: number;
+  /** Rejected and cancelled orders. */
   stoppedOrders: number;
-  days: { day: string; revenue: number; orders: number }[];
+}
+
+export interface SalesDay {
+  day: string;
+  revenue: number;
+  orders: number;
+}
+
+export interface PaymentTypeTotal {
+  type: PaymentType;
+  revenue: number;
+  orders: number;
+}
+
+export interface ReportView extends PeriodTotals {
+  /** The same number of days right before the chosen range, for comparison. */
+  previous: PeriodTotals;
+  days: SalesDay[];
+  /** Paid orders by the local hour they were placed, 0 to 23. */
+  byHour: { hour: number; revenue: number; orders: number }[];
   topItems: { name: LocalizedText; quantity: number; revenue: number }[];
-  byPaymentType: { type: PaymentType; revenue: number; orders: number }[];
+  topTables: { name: string; revenue: number; orders: number }[];
+  byPaymentType: PaymentTypeTotal[];
+}
+
+/** Totals over every venue, for the platform admin. Days are counted in Baku time. */
+export interface PlatformStatsView extends PeriodTotals {
+  previous: PeriodTotals;
+  venues: { total: number; active: number; closed: number; suspended: number };
+  days: SalesDay[];
+  topVenues: { id: string; name: string; revenue: number; orders: number }[];
+  byPaymentType: PaymentTypeTotal[];
 }
 
 export interface Page<T> {

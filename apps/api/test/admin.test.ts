@@ -3,6 +3,7 @@ import {
   type AdminCategoryView,
   type MenuItemView,
   type MenuView,
+  type PlatformStatsView,
   type ReportView,
 } from '@qrpay/shared';
 import sharp from 'sharp';
@@ -243,6 +244,21 @@ describe('payments and reports', () => {
     expect(report.days.map((d) => d.revenue)).toEqual([330, 330, 0]);
     expect(report).toMatchObject({ revenue: 660, paidOrders: 2, averageCheck: 330 });
     expect(report.topItems[0]).toMatchObject({ quantity: 2, revenue: 600 });
+    // 23:30 and 00:30 in Baku.
+    expect(report.byHour.filter((h) => h.orders).map((h) => h.hour)).toEqual([0, 23]);
+    expect(report.topTables[0]).toMatchObject({ revenue: 660, orders: 2 });
+    expect(report.previous).toMatchObject({ revenue: 0, paidOrders: 0 });
+    const later = (await get(manager, '2026-03-13', '2026-03-15')).body.data as ReportView;
+    expect(later.previous).toMatchObject({ revenue: 660, paidOrders: 2, averageCheck: 330 });
+
+    const stats = (c: Client) =>
+      c.agent.get('/api/v1/platform/stats?from=2026-03-10&to=2026-03-12');
+    expect((await stats(manager)).status).toBe(403);
+    const admin = await signIn((await createUser('super_admin', null)).email);
+    const platform = (await stats(admin)).body.data as PlatformStatsView;
+    expect(platform).toMatchObject({ revenue: 660, paidOrders: 2 });
+    expect(platform.topVenues[0]).toMatchObject({ id: a.venueId.toString(), orders: 2 });
+    expect(platform.venues.total).toBeGreaterThanOrEqual(2);
     const other = (await get(foreign, '2026-03-10', '2026-03-12')).body.data as ReportView;
     expect(other.revenue).toBe(0);
     expect((await get(manager, '2026-03-12', '2026-03-10')).status).toBe(400);

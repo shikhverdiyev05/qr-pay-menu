@@ -5,15 +5,21 @@ import {
   type ReportView,
 } from '@qrpay/shared';
 import { Router, type Request } from 'express';
-import type { PipelineStage } from 'mongoose';
 import { audit } from '../../lib/audit';
 import { notFound } from '../../lib/errors';
 import { ok } from '../../lib/respond';
+import {
+  STOPPED,
+  fillDays,
+  paidOnly,
+  paymentTypes,
+  periodTotals,
+  previousRange,
+  rangeStages,
+  sums,
+} from '../../lib/sales';
 import { authorize, tenantId } from '../../middleware/auth';
 import { Order, Venue } from '../../models';
-
-const DAY_MS = 86_400_000;
-const PAID = ['paid', 'partially_refunded'];
 
 export const reportsRouter = Router();
 reportsRouter.use(authorize('report:read'));
@@ -24,90 +30,98 @@ async function inRange(req: Request) {
   const venueId = tenantId(req);
   const venue = await Venue.findById(venueId);
   if (!venue) throw notFound('Venue not found');
-  const day = {
-    $dateToString: { date: '$createdAt', format: '%Y-%m-%d', timezone: venue.timezone },
-  };
-  const stages: PipelineStage[] = [
-    {
-      $match: {
-        venueId,
-        // A wide UTC window lets the index work. The exact local day is checked next.
-        createdAt: {
-          $gte: new Date(Date.parse(from) - DAY_MS),
-          $lt: new Date(Date.parse(to) + 2 * DAY_MS),
-        },
-        status: { $ne: 'awaiting_payment' },
-      },
-    },
-    { $addFields: { day } },
-    { $match: { day: { $gte: from, $lte: to } } },
-  ];
-  return { from, to, venue, stages };
+  const stagesFor = (start: string, end: string) =>
+    rangeStages({ venueId }, start, end, venue.timezone);
+  return { from, to, venue, stages: stagesFor(from, to), stagesFor };
 }
 
-function eachDay(from: string, to: string): string[] {
-  const days: string[] = [];
-  for (let at = Date.parse(from); at <= Date.parse(to); at += DAY_MS) {
-    days.push(new Date(at).toISOString().slice(0, 10));
-  }
-  return days;
+interface Total {
+  revenue: number;
+  orders: number;
 }
-
 interface Facets {
-  days: { _id: string; revenue: number; orders: number }[];
-  types: { _id: PaymentType; revenue: number; orders: number }[];
+  days: (Total & { _id: string })[];
+  hours: (Total & { _id: string })[];
+  types: (Total & { _id: PaymentType })[];
   items: { name: LocalizedText; quantity: number; revenue: number }[];
+  tables: (Total & { _id: string })[];
   stopped: { count: number }[];
 }
 
 reportsRouter.get('/', async (req, res) => {
-  const { from, to, stages } = await inRange(req);
-  const paid = { $match: { paymentStatus: { $in: PAID } } };
-  const totals = { revenue: { $sum: '$paidAmount' }, orders: { $sum: 1 } };
-  const [facets] = await Order.aggregate<Facets>([
-    ...stages,
-    {
-      $facet: {
-        days: [paid, { $group: { _id: '$day', ...totals } }],
-        types: [paid, { $group: { _id: '$paymentType', ...totals } }, { $sort: { revenue: -1 } }],
-        items: [
-          paid,
-          { $unwind: '$items' },
-          {
-            $group: {
-              _id: '$items.menuItemId',
-              name: { $last: '$items.name' },
-              quantity: { $sum: '$items.quantity' },
-              revenue: { $sum: '$items.lineTotal' },
+  const { from, to, venue, stages, stagesFor } = await inRange(req);
+  const before = previousRange(from, to);
+  const [[facets], previous] = await Promise.all([
+    Order.aggregate<Facets>([
+      ...stages,
+      {
+        $facet: {
+          days: [paidOnly, { $group: { _id: '$day', ...sums } }],
+          hours: [
+            paidOnly,
+            {
+              $group: {
+                _id: {
+                  $dateToString: { date: '$createdAt', format: '%H', timezone: venue.timezone },
+                },
+                ...sums,
+              },
             },
-          },
-          { $sort: { quantity: -1, revenue: -1 } },
-          { $limit: 10 },
-        ],
-        stopped: [{ $match: { status: { $in: ['rejected', 'cancelled'] } } }, { $count: 'count' }],
+          ],
+          types: [
+            paidOnly,
+            { $group: { _id: '$paymentType', ...sums } },
+            { $sort: { revenue: -1 } },
+          ],
+          items: [
+            paidOnly,
+            { $unwind: '$items' },
+            {
+              $group: {
+                _id: '$items.menuItemId',
+                name: { $last: '$items.name' },
+                quantity: { $sum: '$items.quantity' },
+                revenue: { $sum: '$items.lineTotal' },
+              },
+            },
+            { $sort: { quantity: -1, revenue: -1 } },
+            { $limit: 10 },
+          ],
+          tables: [
+            paidOnly,
+            { $group: { _id: '$tableName', ...sums } },
+            { $sort: { revenue: -1 } },
+            { $limit: 5 },
+          ],
+          stopped: [{ $match: { status: { $in: STOPPED } } }, { $count: 'count' }],
+        },
       },
-    },
+    ]),
+    periodTotals(stagesFor(before.from, before.to)),
   ]);
-  const byDay = new Map(facets?.days.map((d) => [d._id, d]));
-  const days = eachDay(from, to).map((day) => ({
-    day,
-    revenue: byDay.get(day)?.revenue ?? 0,
-    orders: byDay.get(day)?.orders ?? 0,
-  }));
+  const days = fillDays(from, to, facets?.days);
   const revenue = days.reduce((sum, d) => sum + d.revenue, 0);
   const paidOrders = days.reduce((sum, d) => sum + d.orders, 0);
+  const byHour = new Map(facets?.hours.map((h) => [Number(h._id), h]));
   ok<ReportView>(res, {
     revenue,
     paidOrders,
     averageCheck: paidOrders ? Math.round(revenue / paidOrders) : 0,
     stoppedOrders: facets?.stopped[0]?.count ?? 0,
+    previous,
     days,
+    byHour: Array.from({ length: 24 }, (_, hour) => ({
+      hour,
+      revenue: byHour.get(hour)?.revenue ?? 0,
+      orders: byHour.get(hour)?.orders ?? 0,
+    })),
     topItems: (facets?.items ?? []).map((i) => ({
       name: { az: i.name.az, en: i.name.en ?? null, ru: i.name.ru ?? null },
       quantity: i.quantity,
       revenue: i.revenue,
     })),
-    byPaymentType: (facets?.types ?? []).map(({ _id: type, ...rest }) => ({ type, ...rest })),
+    topTables: (facets?.tables ?? []).map(({ _id: name, ...rest }) => ({ name, ...rest })),
+    byPaymentType: paymentTypes(facets?.types),
   });
 });
 

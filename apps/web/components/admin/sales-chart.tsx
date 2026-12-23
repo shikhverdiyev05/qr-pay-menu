@@ -47,7 +47,7 @@ export function SalesChart({ days }: { days: ReportView['days'] }) {
   return (
     <figure className="grid gap-3">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="font-semibold">{monthly ? t('byMonth') : t('byDay')}</span>
+        <span className="font-bold">{monthly ? t('byMonth') : t('byDay')}</span>
         <span className="text-sm text-muted tabular-nums" aria-live="polite">
           {shown
             ? `${label(shown.day)}: ${formatMoney(shown.revenue)} · ${t('ordersCount', { count: shown.orders })}`
@@ -55,14 +55,14 @@ export function SalesChart({ days }: { days: ReportView['days'] }) {
         </span>
       </figcaption>
       <div className="grid grid-cols-[auto_1fr] gap-x-2">
-        <div className="flex h-48 flex-col justify-between text-right text-xs text-muted tabular-nums">
+        <div className="flex h-56 flex-col justify-between text-right text-xs text-muted tabular-nums">
           {[max, max / 2, 0].map((v) => (
             <span key={v} className="-my-2">
               {formatMoney(Math.round(v))}
             </span>
           ))}
         </div>
-        <div className="relative h-48" onMouseLeave={() => setActive(null)}>
+        <div className="relative h-56" onMouseLeave={() => setActive(null)}>
           {[0, 50, 100].map((top) => (
             <div key={top} className="absolute inset-x-0 h-px bg-line" style={{ top: `${top}%` }} />
           ))}
@@ -78,7 +78,7 @@ export function SalesChart({ days }: { days: ReportView['days'] }) {
                 className="flex min-w-0 flex-1 items-end justify-center"
               >
                 <span
-                  className={`block w-full max-w-10 rounded-t bg-accent ${
+                  className={`block w-full max-w-10 rounded-t-sm bg-accent ${
                     active === null || active === i ? '' : 'opacity-50'
                   }`}
                   style={{ height: `${(bar.revenue / max) * 100}%` }}
