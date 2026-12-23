@@ -73,7 +73,7 @@ function Board() {
         />
       )}
       {board.data && (
-        <main className="grid flex-1 auto-cols-[minmax(17rem,1fr)] grid-flow-col gap-4 overflow-x-auto p-4">
+        <main className="grid flex-1 auto-cols-[minmax(15rem,1fr)] grid-flow-col content-start gap-4 overflow-x-auto p-4 xl:grid-flow-row xl:grid-cols-5 xl:overflow-visible">
           {COLUMNS.map((column) => {
             const orders = board.data.filter((o) => o.status === column);
             return (

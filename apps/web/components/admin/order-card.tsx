@@ -98,17 +98,17 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
         ))}
       </ul>
       {order.note && <p className="rounded-lg bg-bg p-2 break-words">{order.note}</p>}
-      <p className="flex items-baseline justify-between gap-2">
-        <span className="font-semibold tabular-nums">{formatMoney(order.total)}</span>
-        <span className={paid ? 'font-semibold' : 'text-muted'}>
+      <p className="grid gap-0.5">
+        <span className="text-lg font-bold tabular-nums">{formatMoney(order.total)}</span>
+        <span className={`text-sm ${paid ? 'font-semibold' : 'text-muted'}`}>
           {payment(order.paymentType)} · {payment(`state.${order.paymentStatus}`)}
         </span>
       </p>
       {!stopping && !settling && <ErrorText error={change.error} />}
-      <div className="flex flex-wrap gap-2">
+      <div className="grid gap-2">
         {canAdvance && (
           <Button
-            className="flex-1"
+            className="w-full whitespace-nowrap"
             disabled={change.isPending}
             onClick={() => change.mutate({ status: next })}
           >
@@ -118,7 +118,7 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
         {canSettle && (
           <Button
             variant={canAdvance ? 'secondary' : 'primary'}
-            className="flex-1"
+            className="w-full whitespace-nowrap"
             disabled={change.isPending}
             onClick={() => setSettling(true)}
           >
@@ -126,7 +126,12 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
           </Button>
         )}
         {canStop && (
-          <Button variant="danger" disabled={change.isPending} onClick={() => setStopping(true)}>
+          <Button
+            variant="danger"
+            className="w-full whitespace-nowrap"
+            disabled={change.isPending}
+            onClick={() => setStopping(true)}
+          >
             {stopLabel}
           </Button>
         )}

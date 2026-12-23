@@ -1,5 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { test as base, expect, type Browser, type Page } from '@playwright/test';
+import {
+  test as base,
+  expect,
+  type Browser,
+  type BrowserContext,
+  type Page,
+} from '@playwright/test';
 import { Secret, TOTP } from 'otpauth';
 import { PASSWORD } from '../settings';
 
@@ -26,6 +32,10 @@ function watch(page: Page, problems: string[]): Page {
   return page;
 }
 
+/** The cookie notice floats over the page until it is closed, as a returning visitor has done. */
+const seenCookieNotice = (target: Page | BrowserContext) =>
+  target.addInitScript(() => localStorage.setItem('qp_cookie_notice', '1'));
+
 export const test = base.extend<{ problems: string[]; openPhone: () => Promise<Page> }>({
   // Playwright reads the fixtures a function needs from its first parameter.
   // eslint-disable-next-line no-empty-pattern
@@ -34,7 +44,10 @@ export const test = base.extend<{ problems: string[]; openPhone: () => Promise<P
     await use(problems);
     expect(problems).toEqual([]);
   },
-  page: async ({ page, problems }, use) => use(watch(page, problems)),
+  page: async ({ page, problems }, use) => {
+    await seenCookieNotice(page);
+    await use(watch(page, problems));
+  },
   /** A second, phone-sized browser: the guest, while `page` is the staff. */
   openPhone: async ({ browser, problems }, use) => {
     const contexts: Awaited<ReturnType<Browser['newContext']>>[] = [];
@@ -46,6 +59,7 @@ export const test = base.extend<{ problems: string[]; openPhone: () => Promise<P
         locale: 'az-AZ',
       });
       contexts.push(context);
+      await seenCookieNotice(context);
       return watch(await context.newPage(), problems);
     });
     await Promise.all(contexts.map((c) => c.close()));

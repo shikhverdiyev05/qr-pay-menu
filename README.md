@@ -1,434 +1,322 @@
-# QR Pay Menu
+<div align="center">
 
-Coffee shop, kafe və restoranlar üçün **multi-tenant QR menyu, sifariş və ödəniş platforması**.
-Müştəri masadakı QR kodu skan edir, menyuya baxır, sifariş verir və ödəyir. İşçilər sifarişləri canlı
-paneldə qəbul edir, sahibkar isə menyunu, masaları, işçiləri və hesabatları idarə edir. Bir quraşdırma
-istənilən sayda məkana xidmət edir və hər məkanın məlumatı digərlərindən ayrıdır.
+# ☕ QR Pay Menu
 
-> **Vəziyyət:** müştəri tətbiqi, sifariş axını, canlı panel, nağd/POS ödəniş və bütün idarəetmə
-> hissəsi işləyir, testlərlə yoxlanılıb. **Onlayn ödəniş (Epoint) hələ qoşulmayıb.** Dizayn
-> müvəqqətidir. Ətraflı: [Layihənin vəziyyəti](#layihənin-vəziyyəti).
+### Masada QR menyu, sifariş və ödəniş: kafe, coffee shop və restoranlar üçün
 
-## Mündəricat
+Müştəri masadakı QR kodu skan edir, menyuya baxır, sifariş verir və ödəyir.<br>
+Tətbiq yükləmək, qeydiyyat və ofisiant gözləmək lazım deyil.
 
-- [İmkanlar](#imkanlar)
-- [Layihənin vəziyyəti](#layihənin-vəziyyəti)
-- [Sistem necə işləyir](#sistem-necə-işləyir)
-- [Texnologiyalar](#texnologiyalar)
-- [Fayl strukturu](#fayl-strukturu)
-- [Lokal qurulum](#lokal-qurulum)
-- [Əmrlər](#əmrlər)
-- [Testlər](#testlər)
-- [Deploy](#deploy)
-- [Production-dan əvvəl](#production-dan-əvvəl)
-- [Kod yazanlar üçün qaydalar](#kod-yazanlar-üçün-qaydalar)
+[![CI](https://github.com/shikhverdiyev05/qr-pay-menu/actions/workflows/ci.yml/badge.svg)](https://github.com/shikhverdiyev05/qr-pay-menu/actions/workflows/ci.yml)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
+![Node.js](https://img.shields.io/badge/Node.js-24-5FA04E?logo=nodedotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)
+![Languages](https://img.shields.io/badge/dil-AZ%20%C2%B7%20EN%20%C2%B7%20RU-9A582D)
 
-## İmkanlar
+**[🌐 Canlı demo](https://qr-pay-menu.vercel.app)** ·
+**[📸 Ekran şəkilləri](#-ekran-şəkilləri)** ·
+**[🚀 Deploy](#-deploy-vercel--render--mongodb-atlas)** ·
+**[🛠 Texniki sənəd](docs/DEVELOPMENT.md)**
 
-**Müştəri (qeydiyyatsız, telefonda)**
+<br>
 
-- QR skan edən kimi həmin masanın menyusu açılır: kateqoriyalar və alt kateqoriyalar, şəkillər, allergenlər, seçimlər
-  (ölçü, əlavələr və onların qiymətləri).
-- Səbət, xidmət haqqı ilə yekun məbləğ, ödəniş üsulunun seçimi (onlayn, POS terminal, nağd).
-- Sifarişin statusu canlı yenilənir: qəbul edildi, hazırlanır, hazırdır, verildi.
-- Azərbaycan, ingilis və rus dilləri.
+<img src="docs/screenshots/menu-light.jpg" width="250" alt="Müştəri menyusu, açıq rejim">&nbsp;&nbsp;
+<img src="docs/screenshots/item-sheet.jpg" width="250" alt="Məhsul seçimləri">&nbsp;&nbsp;
+<img src="docs/screenshots/menu-dark.jpg" width="250" alt="Müştəri menyusu, tünd rejim">
 
-**İşçi paneli (`/admin`)**
+</div>
 
-| Rol           | Nə edə bilər                                                                      |
-| ------------- | --------------------------------------------------------------------------------- |
-| `staff`       | Sifarişləri görür, statusunu dəyişir, nağd/POS ödənişi qeyd edir                  |
-| `manager`     | Üstəlik menyu, masalar və QR kodlar, sifariş ləğvi, hesabatlar                    |
-| `owner`       | Üstəlik işçilər, məkan ayarları, ödəniş ayarları, geri qaytarma, audit jurnalı    |
-| `super_admin` | Platforma admini: məkan yaradır, bütün məkanlara baxır (geri qaytarma edə bilməz) |
+---
 
-- Yeni sifariş gələndə səs siqnalı və canlı yenilənən sifariş lövhəsi.
-- Masalar üçün QR kodlar: PNG, loqo ilə, çap və ya PDF. QR kodu yeniləmək köhnəsini dərhal etibarsız edir.
-- Hesabatlar: satış qrafiki, ən çox satılanlar, CSV ixracı.
-- `owner` və `super_admin` üçün iki faktorlu giriş (TOTP) məcburidir.
+## ✨ Niyə QR Pay Menu?
 
-## Layihənin vəziyyəti
+| Məkan sahibi üçün                                                      | Müştəri üçün                                                     |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 🧾 Sifariş birbaşa paneldə görünür, səs siqnalı ilə: səhv yazılmır     | 📱 Kamera ilə skan, menyu dərhal açılır: tətbiq və qeydiyyat yox |
+| 🏃 Ofisiant sifariş yazmağa yox, xidmətə vaxt sərf edir                | 🖼 Şəkilli menyu, təsvir, allergenlər, ölçü və əlavələr           |
+| 📊 Satış, orta çek, sıx saatlar, ən çox satılanlar: hamısı bir ekranda | 🌍 Azərbaycan, ingilis və rus dilləri                            |
+| ✏️ Menyu, qiymət və stok bir kliklə dəyişir, çap xərci yoxdur          | ⏱ Sifarişin statusu canlı yenilənir: qəbul edildi, hazırdır      |
+| 🏢 Bir sistem istənilən sayda filial və ya məkana xidmət edir          | 💳 Nağd, POS terminal və ya onlayn ödəniş, istədiyi kimi         |
 
-İş master prompt-dakı ([qr-menu-payment-master-prompt.md](qr-menu-payment-master-prompt.md)) fazalarla
-gedir.
+## 🔄 Necə işləyir
 
-| Faza | Məzmun                                                                               | Vəziyyət                               |
-| ---- | ------------------------------------------------------------------------------------ | -------------------------------------- |
-| 0    | Monorepo, alətlər, CI, baza modelləri, autentifikasiya, rollar, tenant izolyasiyası  | ✅ Hazır (PR #6)                       |
-| 1    | QR menyu, səbət, sifariş, canlı işçi paneli, nağd/POS ödəniş                         | ✅ Hazır (PR #6)                       |
-| 2    | **Onlayn ödəniş**: ödəniş səhifəsi, callback, imza yoxlaması, geri qaytarma          | 🟡 Hazır, yalnız Epoint adapteri qalıb |
-| 3    | Məkan idarəsi, menyu redaktoru, işçilər, hesabatlar, audit, hüquqi səhifələr         | ✅ Hazır (PR #7)                       |
-| 4    | Təhlükəsizlik auditi (OWASP), E2E testlər, performans, deploy hazırlığı, xəta izləmə | ✅ Hazır (PR #8)                       |
-
-**Qalan işlər**
-
-- **Epoint adapteri (Faza 2-nin son hissəsi).** Onlayn ödənişin bütün axını hazırdır və test
-  bankı (`PAYMENT_PROVIDER=mock`) ilə yoxlanılır:
-  - ödənişin başlanması və bank səhifəsinə yönləndirmə;
-  - imzalı callback, onun idempotent emalı və məbləğin yoxlanması;
-  - callback gəlməyəndə bankdan statusun soruşulması (reconciliation);
-  - ödənilməmiş sifarişlərin ləğvi;
-  - bank vasitəsilə tam və ya qismən geri qaytarma;
-  - ödənilmiş onlayn sifariş rədd və ya ləğv ediləndə pulun avtomatik qaytarılması;
-  - uğurlu, uğursuz və gözləmə ekranları, qəbz.
-
-  Qalan iş [`PaymentProvider`](apps/api/src/modules/payments/provider.ts) interfeysini Epoint
-  sənədinə görə yazmaq və onu [providers.ts](apps/api/src/modules/payments/providers.ts)-ə əlavə
-  etməkdir. Bundan sonra məkanın Epoint açarlarını daxil etmək üçün ayar formu, Apple Pay və
-  Google Pay qalır. Bunlar üçün Epoint sənədi və test açarları lazımdır.
-
-- **Son dizayn.** İndiki görünüş müvəqqətidir.
-- **E-poçt göndərmə** hazırdır və istənilən SMTP xidməti ilə işləyir (`SMTP_URL`, `MAIL_FROM`). Xidmət
-  seçilib açarı yazılana qədər parol bərpası linki yalnız development loquna düşür.
-- **Şəkillər üçün CDN (istəyə bağlı).** Şəkillər MongoDB-də saxlanılır. Trafik artsa, S3 və ya
-  Cloudinary daha sərfəli olar.
-- **Hüquqi mətnlər** şablondur, hüquqşünas yoxlamalıdır.
-
-Təhlükəsizlik yoxlamasının (OWASP A01–A10) nəticəsi: [docs/security.md](docs/security.md).
-
-## Sistem necə işləyir
-
-### Ümumi sxem
-
-```text
- Telefon / brauzer
-        │  https://menu.example.com  (bir domen)
-        ▼
- ┌──────────────────────┐      /api/*  və  /api/socket.io
- │  apps/web  (Next.js) │ ───────────────────────────────┐
- │  səhifələr, CSP,     │                                ▼
- │  dil seçimi          │                    ┌──────────────────────┐
- └──────────────────────┘                    │  apps/api  (Express) │
-                                             │  REST + Socket.IO    │
-                                             └──────┬────────┬──────┘
-                                                    │        │
-                                              ┌─────▼──┐  ┌──▼─────┐
-                                              │MongoDB │  │ Redis  │
-                                              └────────┘  └────────┘
+```mermaid
+flowchart LR
+    A["📱 Müştəri<br>QR kodu skan edir"] --> B["🍰 Menyudan seçir<br>səbətə atır"]
+    B --> C{"💳 Ödəniş üsulu"}
+    C -- "Onlayn" --> D["Əvvəlcə ödəyir<br>(bank səhifəsi)"]
+    C -- "POS / nağd" --> E["Sifariş dərhal<br>mətbəxə gedir"]
+    D --> E
+    E --> F["👩‍🍳 Panel: təsdiq,<br>hazırlanır, hazırdır"]
+    F --> G["☕ Masaya verilir,<br>müştəri canlı izləyir"]
 ```
 
-- Brauzer **yalnız web domeni ilə** danışır. Next.js `/api/*` sorğularını API-yə ötürür
-  (rewrite). Buna görə cookie-lər `SameSite=Strict` ola bilir və CORS lazım olmur.
-- **MongoDB** bütün məlumatı saxlayır: məkanlar, menyu və şəkillər, masalar, sifarişlər, ödənişlər,
-  istifadəçilər, audit jurnalı. Pul həmişə qəpiklə tam ədəddir (`1250` = 12,50 ₼).
-- **Redis** sorğu limitlərini, giriş bloklarını, sessiyaları və Socket.IO hadisələrini saxlayır. Bir
-  neçə API nüsxəsi işləsə, canlı yeniləmələr Redis vasitəsilə hamısına çatır.
-- **`packages/shared`** rolları, icazələri, sifariş statuslarının keçid qaydalarını, pul hesabını və
-  Zod sxemlərini saxlayır. Həm API, həm web eyni qaydaları buradan götürür.
+| Ödəniş üsulu  | Müştəri nə vaxt ödəyir                   | Sifariş mətbəxə nə vaxt düşür |
+| ------------- | ---------------------------------------- | ----------------------------- |
+| Onlayn (kart) | Sifarişdən **əvvəl**, bankın səhifəsində | Ödəniş təsdiqlənəndən sonra   |
+| POS terminal  | Yeməkdən **sonra**, ofisiantın terminalı | Dərhal                        |
+| Nağd          | Yeməkdən **sonra**                       | Dərhal                        |
 
-### QR kod və masa sessiyası
+## 📸 Ekran şəkilləri
 
-1. Hər masanın gizli, təsadüfi tokeni var. QR kod `https://<domen>/t/<token>` ünvanına aparır.
-2. Müştəri skan edəndə web `POST /api/v1/public/sessions` çağırır. API tokeni yoxlayır və brauzerə
-   həmin masaya bağlı `qp_table` cookie-si verir. Sonra müştəri `/menu` səhifəsinə keçir.
-3. Bundan sonrakı bütün müştəri sorğuları bu cookie ilə işləyir. Müştəri başqa masanın və ya
-   məkanın sifarişini görə bilməz.
-4. Paneldə "QR-u yenilə" köhnə tokeni ləğv edir. Çap olunmuş köhnə QR artıq işləmir.
+### Müştəri: telefonda, açıq və tünd rejim
 
-### Sifarişin həyat dövrü
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/menu-light.jpg" width="230" alt="Menyu"><br><sub>Kateqoriyalar, alt kateqoriyalar, şəkilli kartlar</sub></td>
+    <td align="center"><img src="docs/screenshots/item-sheet.jpg" width="230" alt="Məhsul"><br><sub>Ölçü, süd və əlavələr qiyməti ilə</sub></td>
+    <td align="center"><img src="docs/screenshots/cart.jpg" width="230" alt="Səbət"><br><sub>Səbət, xidmət haqqı, ödəniş üsulu</sub></td>
+    <td align="center"><img src="docs/screenshots/menu-dark.jpg" width="230" alt="Tünd rejim"><br><sub>Tünd rejim bir düymə ilə</sub></td>
+  </tr>
+</table>
 
-```text
- onlayn:   awaiting_payment ──(ödəniş uğurlu)──► pending
- POS/nağd:                                       pending
-                                                    │
-                     ┌──────────── rejected ◄───────┤ (işçi rədd edir)
-                     │                              ▼
-                     │                          confirmed ─► preparing ─► ready ─► served ─► completed
-                     │                              (istənilən mərhələdə: cancelled)
+<img src="docs/screenshots/menu-desktop.jpg" alt="Kompüterdə menyu">
+
+### İdarəetmə paneli
+
+**Canlı sifariş lövhəsi:** yeni sifariş səs siqnalı ilə gəlir, hər kart bir kliklə növbəti mərhələyə keçir.
+
+<img src="docs/screenshots/admin-orders.jpg" alt="Sifariş lövhəsi">
+
+**Statistika:** satış, sifariş sayı, orta çek və əvvəlki dövrlə müqayisə, saatlara görə yük, ən çox
+satılan məhsullar və ən gəlirli masalar. CSV ilə Excel-ə ixrac.
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/admin-stats-light.jpg" alt="Statistika, açıq rejim"></td>
+    <td><img src="docs/screenshots/admin-stats-dark.jpg" alt="Statistika, tünd rejim"></td>
+  </tr>
+</table>
+
+**Platforma:** bütün məkanların ümumi satışı və müqayisəsi (platforma admini üçün).
+**Menyu redaktoru:** kateqoriya, alt kateqoriya, şəkil, qiymət, stok və seçimlər.
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/admin-platform.jpg" alt="Platforma statistikası"></td>
+    <td><img src="docs/screenshots/admin-menu.jpg" alt="Menyu redaktoru"></td>
+  </tr>
+</table>
+
+<sub>Statistika ekranlarındakı rəqəmlər demo məlumatdır.</sub>
+
+## 🧩 İmkanlar
+
+<table>
+<tr><td valign="top" width="50%">
+
+**📱 Müştəri tətbiqi**
+
+- QR ilə həmin masanın menyusu açılır
+- Kateqoriya və alt kateqoriyalar, axtarış
+- Şəkil, təsvir, allergenlər
+- Ölçü, süd növü, əlavələr və onların qiyməti
+- Səbət, sifarişə qeyd, xidmət haqqı
+- Sifarişin canlı statusu
+- 3 dil, açıq və tünd rejim
+
+</td><td valign="top" width="50%">
+
+**🧑‍💼 İdarəetmə paneli**
+
+- Canlı sifariş lövhəsi, səs siqnalı
+- Nağd və POS ödənişinin qeydi
+- Menyu redaktoru, şəkil yükləmə
+- Masalar və çap üçün QR kodlar (loqo ilə)
+- İşçilər və rollar, audit jurnalı
+- Statistika, əvvəlki dövrlə müqayisə, CSV
+- Platforma: çoxlu məkan, ümumi statistika
+
+</td></tr>
+</table>
+
+**Rollar**
+
+| Rol              | Nə edə bilər                                                                 |
+| ---------------- | ---------------------------------------------------------------------------- |
+| İşçi             | Sifarişləri görür, statusunu dəyişir, nağd və POS ödənişini qeyd edir        |
+| Menecer          | Üstəlik menyu, masalar və QR kodlar, sifariş ləğvi, statistika               |
+| Sahib            | Üstəlik işçilər, məkan və ödəniş ayarları, pulun qaytarılması, audit jurnalı |
+| Platforma admini | Məkan yaradır, bütün məkanların statistikasına baxır                         |
+
+## 🔒 Təhlükəsizlik
+
+- **Kart məlumatı sistemdən keçmir.** Onlayn ödəniş tam bankın səhifəsində olur, ödənişi yalnız
+  bankın imzalı cavabı təsdiqləyir.
+- **Hər məkanın məlumatı ayrıdır.** Məkan filteri olmayan baza sorğusu xəta verir.
+- **Sahib və platforma admini üçün iki faktorlu giriş** (Google Authenticator və s.).
+- Parollar argon2 ilə, 5 uğursuz cəhddən sonra blok, CSRF qoruması, hər səhifəyə ayrı CSP nonce.
+- Vacib əməliyyatlar dəyişdirilə bilməyən audit jurnalına yazılır.
+- OWASP Top 10 yoxlaması: [docs/security.md](docs/security.md).
+
+## 🏗 Arxitektura
+
+```mermaid
+flowchart LR
+    U["📱 Telefon / brauzer"] -->|"https"| W["▲ Vercel<br>Next.js 16 (apps/web)"]
+    W -->|"/api/* və Socket.IO<br>(rewrite, eyni domen)"| A["🐳 Render<br>Express 5 API (apps/api)"]
+    A --> M[("🍃 MongoDB Atlas<br>məlumat və şəkillər")]
+    A --> R[("⚡ Render Key Value<br>Redis")]
 ```
 
-- Keçidlər [state-machine.ts](packages/shared/src/state-machine.ts)-də yazılıb. Qadağan olunmuş keçid
-  API-də `409` qaytarır.
-- Ödənilmiş **onlayn** sifariş rədd və ya ləğv ediləndə qalan məbləğ əvvəlcə bank vasitəsilə
-  müştərinin kartına qaytarılır, sonra status dəyişir. Bank qaytarmanı qəbul etməsə (`502
-REFUND_FAILED`), sifariş olduğu kimi qalır. Nağd və ya POS ilə alınmış pul isə əvvəlcə əl ilə
-  qaytarılmalıdır.
-- Qiymətləri **server** hesablayır. Brauzerdən gələn məbləğə etibar edilmir.
-- Hər status dəyişikliyi Socket.IO ilə həm müştəriyə (`/customer`), həm panelə (`/admin`) çatdırılır.
-
-### Ödəniş üsulları
-
-| Üsul          | Müştəri nə vaxt ödəyir                     | Sifariş mətbəxə nə vaxt düşür |
-| ------------- | ------------------------------------------ | ----------------------------- |
-| Onlayn (kart) | Sifarişdən **əvvəl**, Epoint səhifəsində   | Ödəniş təsdiqlənəndən sonra   |
-| POS terminal  | Yeməkdən **sonra**, ofisiant terminalı ilə | Dərhal                        |
-| Nağd          | Yeməkdən **sonra**                         | Dərhal                        |
-
-POS və nağd ödənişi işçi paneldə "ödənildi" kimi qeyd edir. Sifariş ödənilmədən `completed` ola
-bilməz. Kart məlumatları (nömrə, CVV, müddət) heç vaxt bu sistemdən keçmir: onlayn ödəniş tam
-provayderin (Epoint) səhifəsində olur.
-
-Onlayn ödəniş belə gedir:
-
-1. Sifariş `awaiting_payment` statusunda yaranır. İşçi onu hələ görmür.
-2. Müştəri qaydalarla razılaşır, "Ödə" düyməsini basır və bankın səhifəsinə keçir.
-3. Bankın serverə göndərdiyi imzalı callback yoxlanılır: imza, məbləğ və valyuta. Ödənişi yalnız
-   callback təsdiqləyir. Müştərinin brauzerinin geri qayıtması heç nəyi sübut etmir.
-4. Ödəniş təsdiqlənəndə sifariş `pending` statusuna keçir və panelə yeni sifariş kimi düşür.
-5. Callback gecikərsə, server 2 dəqiqədən sonra ödənişin statusunu bankdan özü soruşur.
-   30 dəqiqə ərzində ödənilməyən sifariş ləğv olunur.
-
-Lokal sınaq üçün `.env`-də `PAYMENT_PROVIDER=mock` yazın. Onda bank səhifəsinin yerinə "Test
-bankı" açılır, orada uğurlu və ya uğursuz ödənişi seçmək olur. Production-da `mock` qəbul
-edilmir.
-
-### Təhlükəsizlik
-
-- **Tenant izolyasiyası:** hər sorğu məkana görə süzülür. `venueId` filteri olmayan query xəta verir.
-- **Giriş:** argon2 ilə parol, qısa ömürlü access cookie və yenilənən refresh cookie, 5 uğursuz
-  cəhddən sonra 15 dəqiqəlik blok, `owner`/`super_admin` üçün 2FA.
-- **CSRF:** dəyişdirici sorğular `X-CSRF-Token` başlığı tələb edir.
-- **CSP:** hər səhifəyə ayrıca nonce, kənar skript yoxdur.
-- **Audit jurnalı:** vacib əməliyyatlar dəyişdirilə bilməyən jurnala yazılır.
-- **Xəta izləmə (Sentry, istəyə bağlı):** cookie, başlıq, sorğu body-si və istifadəçi məlumatı
-  göndərilmir.
-
-## Texnologiyalar
+- Brauzer yalnız sayt domeni ilə danışır, API sorğuları Vercel-dən keçir. Ona görə cookie-lər
+  `SameSite=Strict` qalır və CORS lazım olmur.
+- Canlı yeniləmələr Socket.IO ilə gəlir. Bir neçə API nüsxəsi işləsə, hadisələr Redis vasitəsilə
+  hamısına çatır.
+- Şəkillər MongoDB-də saxlanılır, ayrıca fayl yaddaşı lazım deyil.
 
 | Hissə   | Texnologiya                                                                          |
 | ------- | ------------------------------------------------------------------------------------ |
 | Web     | Next.js 16, React, Tailwind CSS 4, next-intl, TanStack Query, Zustand                |
 | API     | Node 24, Express 5, Mongoose 9, Zod 4, Socket.IO, ioredis, jose (JWT), argon2, sharp |
-| Baza    | MongoDB (replica set), Redis                                                         |
+| Baza    | MongoDB, Redis                                                                       |
 | Testlər | Vitest, Supertest, Playwright, Lighthouse                                            |
-| Alətlər | pnpm workspaces, TypeScript, ESLint, Prettier, Husky, commitlint, GitHub Actions     |
+| Alətlər | pnpm workspaces, TypeScript, ESLint, Prettier, Husky, GitHub Actions                 |
 
-## Fayl strukturu
+## 🚀 Deploy: Vercel + Render + MongoDB Atlas
 
-```text
-qr-pay-menu/
-├── apps/
-│   ├── api/                       Express API
-│   │   ├── src/
-│   │   │   ├── server.ts          giriş nöqtəsi: baza, Redis, HTTP, Socket.IO, səliqəli dayanma
-│   │   │   ├── app.ts             middleware-lər və bütün marşrutların cədvəli (MOUNTS)
-│   │   │   ├── config/            env yoxlaması (Zod), MongoDB, Redis, icazəli originlər
-│   │   │   ├── middleware/        auth, icazə, CSRF, helmet, sorğu limiti, xəta cavabı
-│   │   │   ├── models/            Mongoose modelləri və tenant qoruyucusu (forVenue)
-│   │   │   ├── modules/           hər mövzu öz routes/service faylları ilə
-│   │   │   │   ├── auth/          giriş, refresh, 2FA, parol bərpası
-│   │   │   │   ├── public/        müştəri: masa sessiyası, menyu, sifariş
-│   │   │   │   ├── orders/        panel sifarişləri, statuslar, ödəniş üsulları
-│   │   │   │   ├── payments/      provayder interfeysi, callback, reconciliation, geri qaytarma
-│   │   │   │   ├── menu/          kateqoriya, məhsul, seçimlər, şəkillər
-│   │   │   │   ├── tables/        masalar və QR tokenləri
-│   │   │   │   ├── users/         işçilər
-│   │   │   │   ├── venues/        məkan ayarları
-│   │   │   │   ├── reports/       satış hesabatları, CSV
-│   │   │   │   ├── audit/         audit jurnalı
-│   │   │   │   └── platform/      super_admin: məkanların idarəsi
-│   │   │   ├── realtime/          Socket.IO server və hadisə şini
-│   │   │   ├── openapi/           API sənədi (OpenAPI) və Swagger UI
-│   │   │   ├── lib/               şifrələmə, parol, şəkil emalı, loq, audit, Sentry
-│   │   │   ├── seed.ts            demo məkan və istifadəçilər
-│   │   │   ├── demo-menu.ts       demo menyu: 5 kateqoriya, 10 alt kateqoriya, 50 məhsul
-│   │   │   ├── demo-images.ts     demo şəkillərin linkləri və müəllif məlumatı
-│   │   │   ├── qr.ts              masaların QR kodlarını fayla yazır
-│   │   │   ├── import-menu.ts     menyunu başqa bazadan idxal edir (pnpm menu:import)
-│   │   │   └── db-indexes.ts      baza indekslərini yaradır (deploy addımı)
-│   │   ├── test/                  inteqrasiya testləri (Vitest + Supertest)
-│   │   └── Dockerfile
-│   ├── web/                       Next.js tətbiqi
-│   │   ├── app/[locale]/
-│   │   │   ├── (customer)/        t/[token], menu, cart, orders, orders/[id]
-│   │   │   ├── admin/             login, two-factor, forgot/reset-password
-│   │   │   │   └── (panel)/       sifarişlər, menu, tables, staff, payments,
-│   │   │   │                      reports, settings, audit, venues
-│   │   │   └── legal/[slug]/      məxfilik, şərtlər, geri qaytarma, ödəniş təhlükəsizliyi, cookie, haqqımızda
-│   │   ├── components/            customer/, admin/ və ortaq UI komponentləri
-│   │   ├── lib/                   API klienti, CSP, tarixlər, canlı hadisələr, Sentry, hüquqi mətnlər
-│   │   ├── stores/cart.ts         səbət (Zustand)
-│   │   ├── messages/              az.json, en.json, ru.json
-│   │   ├── i18n/                  dil marşrutlaması
-│   │   ├── proxy.ts               hər sorğuya CSP nonce və dil yönləndirməsi
-│   │   ├── next.config.ts         /api rewrite, təhlükəsizlik başlıqları
-│   │   ├── vercel.json            Vercel build ayarları
-│   │   └── Dockerfile
-│   └── e2e/                       Playwright testləri və Lighthouse ölçməsi
-│       ├── tests/                 müştəri və admin ssenariləri
-│       └── scripts/               build, test API-ni işə salma, Lighthouse
-├── packages/
-│   └── shared/                    API və web üçün ortaq kod
-│       └── src/                   rollar, icazələr, statuslar, pul, Zod sxemləri
-├── docs/security.md               OWASP yoxlaması və açıq məsələlər
-├── .github/                       CI (lint, test, build, E2E, Lighthouse) və Dependabot
-├── render.yaml                    Render: API və Redis (Blueprint)
-├── docker-compose.yml             lokal MongoDB + Redis, `--profile app` ilə bütün sistem
-├── .env.example                   bütün mühit dəyişənləri, izahlı
-└── qr-menu-payment-master-prompt.md   layihənin tələbləri
+Bütün hissələr pulsuz planlarda işləyir. Canlı demo da belə qurulub.
+
+| Hissə | Harada                          | Niyə                                                        |
+| ----- | ------------------------------- | ----------------------------------------------------------- |
+| Sayt  | **Vercel** (`apps/web`)         | Next.js üçün ən sadə hostinq, avtomatik HTTPS               |
+| API   | **Render**, Docker (`apps/api`) | Daim işləyən server lazımdır: Socket.IO və Redis bağlantısı |
+| Redis | **Render Key Value**            | API ilə birgə yaranır, yalnız Render-in daxili şəbəkəsində  |
+| Baza  | **MongoDB Atlas**               | Pulsuz M0 klaster kifayətdir                                |
+
+### Avtomatik deploy (CI/CD)
+
+```mermaid
+flowchart LR
+    P["Pull request"] --> C["GitHub Actions:<br>lint, typecheck, test,<br>build, E2E, Docker"]
+    C -->|"hamısı keçdi"| M["main-ə birləşmə"]
+    M --> V["▲ Vercel: saytı<br>yenidən qurur"]
+    M --> R["🐳 Render: yoxlamalar<br>keçəndən sonra API-ni qurur"]
 ```
 
-## Lokal qurulum
+Render `autoDeployTrigger: checksPass` ilə işləyir: `main`-dəki commit-in yoxlamalarından biri
+uğursuz olsa, yeni versiya çıxmır və köhnəsi işləməyə davam edir.
 
-Lazımdır: **Docker** və **pnpm 12** (`npm i -g pnpm`). Node 24-ü pnpm layihə üçün özü yükləyir.
+### 1️⃣ MongoDB Atlas
+
+1. **Database Access:** bu sistem üçün ayrıca istifadəçi yaradın, hüququ yalnız sistemin bazasına
+   (`qrpaymenu_db`) `readWrite` olsun.
+2. **Network Access:** `0.0.0.0/0` əlavə edin. Render-in pulsuz planının sabit IP-si yoxdur, bazanı
+   güclü parol qoruyur.
+3. Bağlantı sətrini baza adı ilə hazırlayın:
+   ```text
+   mongodb+srv://<istifadəçi>:<parol>@<klaster>/qrpaymenu_db?retryWrites=true&w=majority
+   ```
+   Parolda `@ : / ? # %` kimi simvollar varsa, URL-kodlanmalıdır (məsələn `@` → `%40`).
+
+### 2️⃣ Render: API və Redis
+
+Hər şey [render.yaml](render.yaml)-dadır: Docker image, sağlamlıq yoxlaması (`/readyz`), Redis,
+avtomatik yaradılan secret-lər, başlanğıcda indekslərin qurulması.
+
+1. Render → **New → Blueprint** → bu repozitoriya. Render `qrpay-api` və `qrpay-redis` servislərini
+   göstərir.
+2. Soruşulan dəyərlər:
+   - `MONGODB_URI`: yuxarıdakı sətir;
+   - `WEB_ORIGINS`: Vercel ünvanı hələ yoxdursa `https://example.com`, sonra dəyişəcəksiniz;
+   - `SENTRY_DSN`, `SMTP_URL`, `MAIL_FROM`: boş qala bilər.
+3. **Apply.** Bitəndə `https://<servis>.onrender.com/readyz` `"status":"ready"` qaytarmalıdır.
+4. `qrpay-api` → **Environment**-dən `ENCRYPTION_KEY`-i etibarlı yerdə saxlayın: itsə, 2FA açarları
+   oxunmur.
+
+### 3️⃣ Vercel: sayt
+
+1. Vercel → **Add New → Project** → bu repozitoriya. **Root Directory:** `apps/web`. Qalan ayarlar
+   [apps/web/vercel.json](apps/web/vercel.json)-dadır.
+2. **Environment Variables:**
+   - `API_URL` = `https://<servis>.onrender.com`
+   - `ENABLE_EXPERIMENTAL_COREPACK` = `1`
+3. **Deploy.**
+4. Render-də `WEB_ORIGINS`-i Vercel ünvanı ilə əvəz edin, məsələn `https://qr-pay-menu.vercel.app`
+   (sonunda `/` olmadan), **Save, rebuild, and deploy**.
+
+### 4️⃣ Məlumat və QR kodlar
+
+`MONGODB_URI` Atlas-dakı bazanı göstərəndə kompüterinizdən:
+
+```bash
+pnpm seed --remote                                           # demo məkan, işçilər, 10 masa, 50 məhsul
+pnpm qr --url=https://qr-pay-menu.vercel.app --venue=demo-coffee   # çap üçün QR kodlar
+```
+
+QR kodlar `qr-codes/<məkan>/index.html` faylında çapa hazır olur.
+
+### ✅ Yoxlama
+
+- [ ] `/readyz` → `ready` (baza və Redis qoşulub)
+- [ ] Telefonla QR → menyu → səbət → sifariş
+- [ ] Panelə giriş, lövhədə **Canlı** yazısı və yeni sifarişin səs siqnalı
+- [ ] Sahib hesabı ilk girişdə 2FA quraşdırmasını istəyir
+
+### 🧯 Tez-tez rast gəlinən xətalar
+
+| Loqda / ekranda                             | Səbəb                                                  | Həll                                                                                     |
+| ------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `bad auth : authentication failed`          | `MONGODB_URI`-də istifadəçi və ya parol səhvdir        | Atlas-dakı real parolu yazın, `<db_password>` yer tutucusu qalmasın, simvolları kodlayın |
+| `Server selection timed out`                | Atlas Render-ə icazə vermir                            | Network Access → `0.0.0.0/0`                                                             |
+| `Invalid environment: ...`                  | Mühit dəyişəni boşdur və ya formatı səhvdir            | Loqdakı adı Render → Environment-də düzəldin                                             |
+| `ORIGIN_NOT_ALLOWED`, girişdə və QR-da xəta | `WEB_ORIGINS` sayt ünvanı ilə üst-üstə düşmür          | Ünvanı dəqiq yazın: `https://...vercel.app`, sonunda `/` olmadan                         |
+| `<servis>.onrender.com` 404 verir           | Ad tutulub, Render sonuna şəkilçi əlavə edib           | Ünvanı servis səhifəsinin yuxarısından götürün (`qrpay-api-xxxx`)                        |
+| Konsolda `WebSocket connection ... failed`  | Vercel WebSocket ötürmür                               | Problem deyil: Socket.IO polling-ə keçir, canlı yeniləmə işləyir                         |
+| Parol bərpası məktubu gəlmir                | Render-in pulsuz planı SMTP portlarını bağlayır        | Ödənişli plan və ya HTTP API ilə işləyən e-poçt xidməti. O vaxta qədər link loqa yazılır |
+| İlk sorğu ~1 dəqiqə çəkir                   | Pulsuz Render servisi 15 dəqiqə sorğu gəlməyəndə yatır | Real istifadə üçün Starter planı                                                         |
+
+Docker ilə öz serverinizdə qurmaq və production-dan əvvəlki yoxlama siyahısı:
+[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#docker-ilə-öz-serverində-hər-iki-hissə-bir-serverdə).
+
+## 💻 Lokal işə salma
+
+Lazımdır: **Docker** və **pnpm** (`npm i -g pnpm`).
 
 ```bash
 pnpm install
-cp .env.example .env    # JWT_SECRET, CSRF_SECRET və ENCRYPTION_KEY doldurulmalıdır
-pnpm infra:up           # MongoDB (replica set) və Redis, Docker-də
-pnpm seed               # demo məkan və istifadəçilər, parol ekrana yazılır
-pnpm dev                # web: http://localhost:3000, API: http://localhost:4000
+cp .env.example .env    # JWT_SECRET, CSRF_SECRET və ENCRYPTION_KEY doldurun
+pnpm infra:up           # MongoDB və Redis, Docker-də
+pnpm seed               # demo məkan, şəkilli menyu və istifadəçilər
+pnpm dev                # sayt: http://localhost:3000, API: http://localhost:4000
 pnpm qr                 # masaların QR kodları: qr-codes/demo-coffee/index.html
 ```
 
-- **Müştəri kimi:** QR kodu eyni Wi-Fi-dakı telefonla skan edin. Kompüterin lokal IP-si dəyişsə,
-  `pnpm dev`-i yenidən başladın və `pnpm qr`-i təkrarlayın. Real domen üçün:
-  `pnpm qr --url=https://menu.example.com --venue=slug`.
-- **İşçi kimi:** http://localhost:3000/admin
-- **Demo istifadəçilər:** `admin@demo.test`, `owner@demo.test`, `manager@demo.test`, `staff@demo.test`.
-- `pnpm seed --reset` demo məkanı **bütün məlumatı ilə birgə** silib yenidən yaradır, QR kodlar da
-  dəyişir. Baza lokal deyilsə, `seed` yalnız `--remote` ilə işləyir.
-- Seed demo şəkilləri internetdən endirib WebP-yə çevirir və bazada saxlayır. `--no-images` ilə
-  şəkilsiz yaradır (E2E testləri belə işləyir).
+Fayl strukturu, əmrlər, testlər və kod qaydaları: **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**.
 
-## Əmrlər
+## 🗺 Yol xəritəsi
 
-| Əmr                                       | Nə edir                                            |
-| ----------------------------------------- | -------------------------------------------------- |
-| `pnpm dev`                                | Web və API-ni development rejimində işə salır      |
-| `pnpm test`                               | Unit və inteqrasiya testləri (`infra:up` lazımdır) |
-| `pnpm e2e`                                | Brauzer testləri (Playwright, Chrome)              |
-| `pnpm lint`, `pnpm typecheck`             | Kod yoxlaması                                      |
-| `pnpm format`                             | Prettier ilə formatlama                            |
-| `pnpm build`                              | Production build                                   |
-| `pnpm seed`, `pnpm qr`                    | Demo məlumat və QR kodlar                          |
-| `pnpm db:indexes`                         | Baza indeksləri (deploy addımı)                    |
-| `pnpm menu:import --venue=<slug>`         | Menyunu başqa bazadan idxal edir                   |
-| `docker compose --profile app up --build` | Bütün sistemi konteynerlərdə işə salır             |
+- [x] QR menyu, səbət, sifariş, canlı panel, nağd və POS ödəniş
+- [x] Menyu redaktoru, alt kateqoriyalar, masalar və QR, işçilər, audit
+- [x] Statistika, platforma statistikası, açıq və tünd rejim
+- [x] Vercel + Render deploy, CI/CD
+- [x] Onlayn ödəniş axını (test bankı ilə), ləğv ediləndə avtomatik geri qaytarma
+- [ ] Epoint ilə real onlayn ödəniş, Apple Pay və Google Pay
+- [ ] Kafenin rəsmi saytı: ana səhifə, menyu və qiymətlər, ünvan, masa rezervasiyası
+- [ ] E-poçt bildirişləri (HTTP API ilə)
 
-**API sənədi:** http://localhost:3000/api/v1/docs (yalnız development), JSON:
-`/api/v1/openapi.json`. Yeni marşrut [document.ts](apps/api/src/openapi/document.ts)-ə də yazılmalıdır,
-əks halda test düşür.
+## 🤝 Əlaqə
 
-## Testlər
+Məkanınızda sınamaq, demo panelə baxmaq və ya əməkdaşlıq üçün
+[GitHub-da issue açın](https://github.com/shikhverdiyev05/qr-pay-menu/issues) və ya
+[profil](https://github.com/shikhverdiyev05) vasitəsilə yazın.
 
-- **Unit və inteqrasiya** (`pnpm test`): `qrpay_test` bazası və Redis-in 15 nömrəli bazası.
-- **E2E** (`pnpm e2e`): production build-i 3100/4100 portlarında, `qrpay_e2e` bazası və Redis-in
-  14 nömrəli bazası ilə. Dev serverə, demo məlumata və `.env`-ə toxunmur. Ssenarilər: QR-dan
-  sifarişə və ödənişə qədər tam müştəri axını, sifarişin rədd edilməsi, admin 2FA, menyu redaktəsi,
-  QR yeniləmə, rol icazələri, 404 və CSP.
-- **CI** hər PR-da lint, typecheck, test, build və E2E işlədir, Lighthouse ballarını job xülasəsinə
-  yazır.
+---
 
-## Deploy
+<details>
+<summary>🇬🇧 <b>English summary</b></summary>
 
-Sistem iki hissədən ibarətdir və onların tələbləri fərqlidir:
+<br>
 
-| Hissə      | Harada                                   | Səbəb                                                                                        |
-| ---------- | ---------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `apps/web` | Vercel                                   | Adi Next.js tətbiqidir                                                                       |
-| `apps/api` | Render (Docker)                          | Daim işləyən server lazımdır: Socket.IO və Redis bağlantısı. Vercel funksiyaları uyğun deyil |
-| Redis      | Render Key Value (API ilə birgə yaranır) | Yalnız Render-in daxili şəbəkəsindən açıqdır                                                 |
-| MongoDB    | MongoDB Atlas, ayrıca `qrpaymenu_db`     | Başqa tətbiqlərin bazası ilə qarışmır                                                        |
+**QR Pay Menu** is a multi-tenant QR menu, ordering and payment platform for cafés, coffee shops
+and restaurants. Guests scan the QR code on their table, browse a photo menu in Azerbaijani,
+English or Russian, choose sizes and extras, and order without installing an app. Staff get a live
+order board with sound alerts; owners manage the menu, tables, QR codes, staff and see sales
+statistics with period-over-period comparison. Online card payments are taken before the order
+reaches the kitchen; POS and cash are paid after the meal.
 
-Şəkillər MongoDB-də saxlanılır (`images` kolleksiyası), ona görə diski olmayan və ya diski hər
-başlanğıcda silinən hostinqlərdə də itmir.
+Stack: Next.js 16, Express 5, MongoDB, Redis, Socket.IO, TypeScript. Deployed on Vercel (web) and
+Render (API) with CI/CD through GitHub Actions. Live demo: <https://qr-pay-menu.vercel.app>.
 
-### 1. MongoDB Atlas
-
-1. **Database Access:** bu sistem üçün ayrıca istifadəçi yaradın, hüququ yalnız `qrpaymenu_db` bazasına
-   `readWrite` olsun. Menyu başqa bazadan idxal olunursa (aşağıda), həmin baza üçün `read` əlavə edin.
-2. **Network Access:** Render-in pulsuz planının sabit IP-si yoxdur, ona görə `0.0.0.0/0` əlavə
-   etmək lazımdır. Bu halda bazanı yalnız güclü parol qoruyur.
-3. Bağlantı sətri baza adı ilə: `mongodb+srv://<user>:<parol>@<klaster>/qrpaymenu_db?retryWrites=true&w=majority`.
-
-### 2. Render (API və Redis)
-
-[render.yaml](render.yaml) hər şeyi təsvir edir: API-nin Docker image-i, sağlamlıq yoxlaması
-(`/readyz`), hər başlanğıcda indekslərin yaradılması, Redis və avtomatik yaradılan secret-lər.
-
-1. Render → **New → Blueprint** → GitHub repozitoriyasını seçin. Render `render.yaml`-ı oxuyur.
-2. Soruşulan dəyərlər: `MONGODB_URI` (yuxarıdakı sətir), `WEB_ORIGINS` (hələ bilinmirsə,
-   `https://example.com` yazın, Vercel-dən sonra dəyişəcəksiniz), `SENTRY_DSN` (boş qala bilər),
-   `SMTP_URL` və `MAIL_FROM` (e-poçt üçün, aşağıdakı qeydə baxın).
-3. **Apply.** Build bitəndən sonra `https://<servis>.onrender.com/readyz` `"status":"ready"` qaytarmalıdır.
-4. `ENCRYPTION_KEY`-in dəyərini (Environment bölməsi) etibarlı yerdə saxlayın.
-
-**Avtomatik deploy (CD):** `main`-ə hər birləşmədən sonra GitHub Actions yoxlamaları (`check`,
-`e2e`, `docker`) işləyir. Render API-ni yalnız hamısı keçəndə yenidən qurur
-(`autoDeployTrigger: checksPass`). Yoxlama uğursuz olsa, köhnə versiya işləməyə davam edir.
-
-Pulsuz plan 15 dəqiqə sorğu gəlməyəndə yatır, ilk sorğu ~1 dəqiqə gecikə bilər.
-
-**E-poçt:** Render-in pulsuz veb servisləri SMTP portlarına (25, 465, 587) çıxa bilmir. Gmail SMTP
-yalnız ödənişli instansda (Starter və yuxarı) işləyir. Pulsuz planda `SMTP_URL`-i boş saxlayın:
-parol bərpası linkləri onda Render loqlarına yazılır.
-
-`PAYMENT_PROVIDER` istehsalda `none`-dır: test bankı (`mock`) orada qəbul olunmur, onlayn ödəniş
-Epoint qoşulana qədər görünmür. Nağd və POS terminal işləyir.
-
-### 3. Vercel (web)
-
-1. Vercel → **Add New → Project** → eyni repozitoriya. **Root Directory:** `apps/web`.
-   Qalan build ayarları [apps/web/vercel.json](apps/web/vercel.json)-dadır.
-2. **Environment Variables:**
-   - `API_URL` = `https://<servis>.onrender.com`
-   - `ENABLE_EXPERIMENTAL_COREPACK` = `1` (layihənin pnpm versiyası üçün)
-3. **Deploy.** `API_URL` build zamanı rewrite-a yazılır: dəyişsə, yenidən deploy lazımdır.
-4. Render-də `WEB_ORIGINS`-i Vercel ünvanı ilə əvəz edin (məsələn `https://qrpay.vercel.app`).
-
-### 4. Məlumat
-
-Bu əmrlər kompüterinizdən, `MONGODB_URI` Atlas-dakı `qrpaymenu_db` bazasını göstərəndə işlədilir:
-
-```bash
-pnpm seed --remote                                          # demo məkan, işçilər, 10 masa
-pnpm menu:import --venue=demo-coffee --replace --remote     # menyu coffee_shop bazasından
-pnpm qr --url=https://<vercel-ünvanı> --venue=demo-coffee   # çap üçün QR kodlar
-```
-
-`menu:import` mənbə bazanın (`--source-db`, susmaya görə `coffee_shop`) `categories` və
-`products` kolleksiyalarını **yalnız oxuyur**. Təkrar işlədiləndə ad, təsvir, qiymət, stok və sıra
-mənbəyə uyğun yenilənir, paneldə əlavə olunan seçimlər və allergenlər qalır. `--replace` idxaldan
-gəlməyən kateqoriya və məhsulları silir. `--images=https://sayt` mənbədəki `/images/...`
-yollarındakı şəkilləri də gətirir. Mənbə başqa klasterdədirsə, `MENU_SOURCE_URI` verin.
-
-### Yoxlama siyahısı
-
-- Telefonda QR → menyu → sifariş, paneldə sifarişin canlı görünməsi. Vercel rewrite-ı WebSocket-i
-  ötürmür, Socket.IO HTTP long-polling-ə keçir: canlı yeniləmə gecikmədən gəlməlidir.
-- `owner@demo.test` ilə giriş 2FA qurulmasını istəməlidir.
-- `TRUST_PROXY=2` (Vercel → Render proxy → API) müştərinin real IP-sini verməlidir: fərqli
-  şəbəkələrdən giriş limitləri ayrı işləməlidir.
-
-### Docker (hər iki hissə bir serverdə)
-
-1. `.env`-dəki dəyərlərlə yanaşı `NODE_ENV=production`, real `WEB_ORIGINS`, parollu və TLS-li
-   `MONGODB_URI` və `REDIS_URL` qoyun. Secret-lər: `openssl rand -base64 48`,
-   `ENCRYPTION_KEY` üçün `openssl rand -base64 32`.
-2. Web image-i API ünvanı ilə yığın:
-   `docker build -f apps/web/Dockerfile --build-arg API_URL=http://api:4000 .`
-3. İndeksləri ayrıca yaratmaq lazım deyil: API image-i hər başlanğıcda əvvəlcə `dist/db-indexes.js`-i işlədir.
-   Skript heç nə silmir, koddan çıxmış indeksləri yalnız loqa yazır.
-4. API-ni işə salın, `/readyz` cavab verəndən sonra trafiki yönəldin. `SIGTERM`-də bağlantılar
-   səliqə ilə bağlanır (10 saniyə).
-5. **Sentry (istəyə bağlı):** API üçün `SENTRY_DSN`, web üçün build zamanı
-   `--build-arg NEXT_PUBLIC_SENTRY_DSN=...`. Boş qalsa, heç nə göndərilmir.
-6. Ehtiyat nüsxə: MongoDB (şəkillər də oradadır) və `ENCRYPTION_KEY`.
-
-## Production-dan əvvəl
-
-- **Ayrıca baza.** Sistemə öz bazasını verin (`MONGODB_URI`-dəki baza adı). Başqa tətbiqin bazası
-  ilə paylaşmayın: kolleksiya adları (`users`, `orders`, `payments`) üst-üstə düşə bilər.
-- **IP və proxy.** Web-in qarşısında `X-Forwarded-For`-u özü yazan edge (Vercel, nginx) olmalı və
-  `TRUST_PROXY` ona uyğun qoyulmalıdır (edge → Next.js → API üçün `1`, Vercel → Render üçün `2`). `0` qalsa, bütün
-  istifadəçilər bir IP limitini bölüşür. Edge olmadan `1` qoyulsa, limitdən saxta IP ilə yayınmaq olur.
-- **API** internetə yalnız web-in müraciəti üçün açıq olmalıdır.
-- **MongoDB və Redis** parol və TLS ilə qorunmalıdır. Compose faylı yalnız lokal iş üçündür.
-- **`ENCRYPTION_KEY`** itərsə, 2FA və ödəniş açarları bərpa olunmur: ehtiyat nüsxəsini saxlayın.
-- **İndekslər** production-da avtomatik yaranmır: `db:indexes` deploy addımıdır.
-- **E-poçt** provayderi qoşulmayıb, parol bərpası işləmir.
-- **Hüquqi mətnlər** ([apps/web/lib/legal](apps/web/lib/legal)): hüquqşünas yoxlamalı,
-  `[MÖTƏRİZƏDƏKİ]` yerlər doldurulmalı və şablon xəbərdarlığı (`legal.draft`) silinməlidir.
-
-## Kod yazanlar üçün qaydalar
-
-- **Tenant izolyasiyası.** Məkan məlumatına `forVenue(Model, tenantId(req))` ilə müraciət edin.
-  Məkanlararası axtarış (məsələn, QR token) üçün `crossTenant: true` açıq yazılmalıdır.
-- **İcazələr.** Hər admin marşrutunda `authorize('...')` olmalıdır.
-- **Pul** yalnız qəpiklə tam ədəddir və serverdə hesablanır.
-- **Dəyişdirici sorğular** `X-CSRF-Token` başlığı tələb edir, dəyər `qp_csrf` cookie-sindən götürülür.
-- **`super_admin`** məkanı `X-Venue-Id` başlığı ilə seçir. Digər rollarda bu başlıq nəzərə alınmır.
-- **Secret-lər** heç vaxt koda və ya commit-ə düşmür, yalnız `.env`-də və hostinqin ayarlarında saxlanılır.
-- **Commit-lər** [Conventional Commits](https://www.conventionalcommits.org) formatındadır
-  (`feat:`, `fix:` ...), commitlint yoxlayır.
+</details>

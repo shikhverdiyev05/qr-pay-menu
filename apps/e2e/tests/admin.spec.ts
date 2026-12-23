@@ -72,3 +72,17 @@ test('system pages answer in every language', async ({ page }) => {
   );
   expect(headers['content-security-policy']).not.toContain('unsafe-eval');
 });
+
+test('the cookie notice floats until it is closed, once', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'az-AZ' });
+  const page = await context.newPage();
+  await page.goto('/legal/about');
+  const notice = page.getByRole('complementary', { name: 'Cookie bildirişi' });
+  await expect(notice).toBeVisible();
+  await notice.getByRole('button', { name: 'Anladım' }).click();
+  await expect(notice).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(notice).toBeHidden();
+  await context.close();
+});
