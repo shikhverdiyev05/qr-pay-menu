@@ -1,7 +1,7 @@
 import { objectIdSchema, tableSchema, type TableView } from '@qrpay/shared';
 import { Router } from 'express';
 import { audit } from '../../lib/audit';
-import { randomToken } from '../../lib/crypto';
+import { randomCode, randomToken } from '../../lib/crypto';
 import { notFound } from '../../lib/errors';
 import { ok } from '../../lib/respond';
 import { authorize, tenantId } from '../../middleware/auth';
@@ -14,6 +14,8 @@ const toView = (table: TableDoc): TableView => ({
   zone: table.zone ?? null,
   isActive: table.isActive,
   qrToken: table.qrToken,
+  number: table.number ?? 0,
+  code: table.code ?? '',
 });
 
 export const tablesRouter = Router();
@@ -22,7 +24,7 @@ tablesRouter.use(authorize('table:manage'));
 tablesRouter.get('/', async (req, res) => {
   const tables = await forVenue(Table, tenantId(req))
     .find()
-    .sort({ name: 1 })
+    .sort({ number: 1, name: 1 })
     .collation({ locale: 'en', numericOrdering: true });
   ok(res, tables.map(toView));
 });
@@ -47,7 +49,7 @@ tablesRouter.post('/:id/rotate', async (req, res) => {
   const id = objectIdSchema.parse(req.params.id);
   const table = await forVenue(Table, venueId).findOneAndUpdate(
     { _id: id },
-    { $set: { qrToken: randomToken(24) } },
+    { $set: { qrToken: randomToken(24), code: randomCode() } },
   );
   if (!table) throw notFound('Table not found');
   await TableSession.updateMany(

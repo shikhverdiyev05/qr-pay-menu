@@ -1,8 +1,4 @@
 {
-  "home": {
-    "title": "QR Pay Menu",
-    "description": "Menyunu açmaq üçün masadakı QR kodu skan edin."
-  },
   "common": {
     "loading": "Yüklənir",
     "language": "Dil"
@@ -388,6 +384,11 @@
       "closes": "{day}: bağlanış",
       "dayOff": "Bağlıdır",
       "saved": "Yadda saxlanıldı",
+      "phone": "Telefon",
+      "email": "E-poçt",
+      "instagram": "Instagram hesabı",
+      "about": "Haqqımızda",
+      "aboutHint": "Saytın \"Haqqımızda\" bölməsində görünür. Boş qalsa standart mətn göstərilir.",
       "day": {
         "0": "Bazar",
         "1": "Bazar ertəsi",
@@ -496,5 +497,76 @@
   "theme": {
     "toDark": "Tünd rejim",
     "toLight": "Açıq rejim"
+  },
+  "site": {
+    "nav": {
+      "home": "Ana səhifə",
+      "menu": "Menyu",
+      "about": "Haqqımızda",
+      "reserve": "Rezervasiya",
+      "visit": "Əlaqə",
+      "label": "Saytın bölmələri"
+    },
+    "heroEyebrow": "{name} · Bakı",
+    "heroTitle": "Hər fincanda təzə qovrulmuş qəhvə və isti atmosfer",
+    "heroText": "Seçilmiş dənələrdən hazırlanan içkilər, hər səhər bişən şirniyyatlar və dostlarla görüş üçün rahat məkan.",
+    "heroMenu": "Menyuya bax",
+    "heroReserve": "Masa rezerv et",
+    "scroll": "Aşağı sürüşdür",
+    "openNow": "İndi açıqdır",
+    "closedNow": "İndi bağlıdır",
+    "alwaysOpen": "24 saat açıq",
+    "features": {
+      "beansTitle": "Təzə qovrulmuş dənələr",
+      "beansText": "Hər həftə kiçik partiyalarla qovrulan Arabica dənələri — dad hər fincanda eyni dərəcədə zəngindir.",
+      "bakeryTitle": "Gündəlik şirniyyatlar",
+      "bakeryText": "Kruassan, cheesecake və tiramisu hər səhər yerində hazırlanır, vitrinə isti çıxır.",
+      "spaceTitle": "Rahat iş və görüş mühiti",
+      "spaceText": "Sürətli Wi-Fi, rozetkalı masalar və sakit musiqi — bir saat da, bütün gün də qala bilərsiniz."
+    },
+    "popularEyebrow": "Seçilmişlər",
+    "popularTitle": "Qonaqlarımızın sevimliləri",
+    "popularAll": "Bütün menyu",
+    "menuEyebrow": "Menyu",
+    "menuTitle": "Qiymətlərimiz",
+    "menuText": "Sifariş vermək üçün masanızdakı QR kodu skan edin — menyu telefonunuzda açılacaq.",
+    "menuFailed": "Menyu yüklənmədi",
+    "retry": "Yenidən cəhd et",
+    "soldOut": "Bitib",
+    "aboutEyebrow": "Haqqımızda",
+    "aboutTitle": "Qəhvəni sevənlər üçün yaradılıb",
+    "aboutText": "{name} qəhvəni ciddi qəbul edən, amma özünü ciddi aparmayan bir məkandır. Dənələri özümüz seçirik, süd köpüyünü hər fincan üçün ayrıca hazırlayırıq və hər qonağı ilk gəlişdən tanımağa çalışırıq.",
+    "statItems": "menyuda məhsul",
+    "statCategories": "kateqoriya",
+    "statFresh": "hər gün təzə bişir",
+    "reserveEyebrow": "Rezervasiya",
+    "reserveTitle": "Masanızı əvvəlcədən ayırın",
+    "reserveText": "Ad günü, iş görüşü və ya sadəcə sakit bir axşam — bizə zəng edin, sizin üçün uyğun masanı hazırlayaq.",
+    "reserveCall": "Zəng et",
+    "reserveWrite": "Yazın",
+    "visitEyebrow": "Bizi ziyarət edin",
+    "visitTitle": "Ünvan və iş saatları",
+    "address": "Ünvan",
+    "hours": "İş saatları",
+    "contact": "Əlaqə",
+    "phone": "Telefon",
+    "email": "E-poçt",
+    "directions": "Xəritədə aç",
+    "closed": "Bağlıdır",
+    "allDay": "24 saat",
+    "qrTitle": "Masadasınız?",
+    "qrText": "Masadakı QR kodu skan edin: menyu açılır, sifariş verirsiniz və hesabı telefondan izləyirsiniz.",
+    "footerText": "Hər gün təzə qovrulmuş qəhvə, isti şirniyyatlar və rahat atmosfer.",
+    "rights": "© {year} {name}. Bütün hüquqlar qorunur.",
+    "poweredBy": "QR Pay Menu ilə",
+    "day": {
+      "0": "Bazar",
+      "1": "Bazar ertəsi",
+      "2": "Çərşənbə axşamı",
+      "3": "Çərşənbə",
+      "4": "Cümə axşamı",
+      "5": "Cümə",
+      "6": "Şənbə"
+    }
   }
 }

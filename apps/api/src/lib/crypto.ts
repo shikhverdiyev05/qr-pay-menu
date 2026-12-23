@@ -4,11 +4,18 @@ import {
   createHash,
   createHmac,
   randomBytes,
+  randomInt,
   timingSafeEqual,
 } from 'node:crypto';
 import { env } from '../config/env';
 
 export const randomToken = (bytes = 32): string => randomBytes(bytes).toString('base64url');
+
+/** Letters and digits that cannot be mistaken for each other when typed from a printed code. */
+const CODE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
+/** A short random code for an address, such as the table code in /masa/5/<code>. */
+export const randomCode = (length = 6): string =>
+  Array.from({ length }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join('');
 
 /** For high-entropy random tokens only. Passwords go through argon2id. */
 export const hashToken = (token: string): string =>

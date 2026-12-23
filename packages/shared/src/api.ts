@@ -160,7 +160,14 @@ export interface TableView {
   zone: string | null;
   isActive: boolean;
   qrToken: string;
+  /** The QR address is /masa/<number>/<code>. */
+  number: number;
+  code: string;
 }
+
+/** The address a table's QR code opens. */
+export const tableQrPath = (table: { number: number; code: string }): string =>
+  `/masa/${table.number}/${table.code}`;
 
 export interface UserView {
   id: string;
@@ -179,6 +186,10 @@ export interface VenueView {
   logoUrl: string | null;
   primaryColor: string | null;
   address: string | null;
+  phone: string | null;
+  email: string | null;
+  instagram: string | null;
+  about: string | null;
   currency: Currency;
   serviceFeeBps: number;
   paymentTypes: PaymentType[];
@@ -187,6 +198,22 @@ export interface VenueView {
   status: 'active' | 'closed' | 'suspended';
   workingHours: { day: number; open: string; close: string }[];
 }
+
+/** What the venue's public site shows: no settings, fees or payment details. */
+export type PublicVenueView = Pick<
+  VenueView,
+  | 'name'
+  | 'slug'
+  | 'logoUrl'
+  | 'address'
+  | 'phone'
+  | 'email'
+  | 'instagram'
+  | 'about'
+  | 'currency'
+  | 'status'
+  | 'workingHours'
+>;
 
 /** Money and order counts of one period. */
 export interface PeriodTotals {

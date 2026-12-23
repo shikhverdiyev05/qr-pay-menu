@@ -21,6 +21,11 @@ const venueSchema = new Schema(
     logoUrl: String,
     primaryColor: { type: String, match: /^#[0-9a-f]{6}$/i },
     address: { type: String, trim: true, maxlength: 300 },
+    /** Shown on the venue's public site. */
+    phone: { type: String, trim: true, maxlength: 30 },
+    email: { type: String, trim: true, lowercase: true, maxlength: 254 },
+    instagram: { type: String, trim: true, maxlength: 30 },
+    about: { type: String, trim: true, maxlength: 1000 },
     timezone: { type: String, required: true, default: 'Asia/Baku' },
     /**
      * Day 0 is Sunday. A closing time before the opening time means

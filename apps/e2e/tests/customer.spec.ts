@@ -1,4 +1,4 @@
-import { expect, signIn, tableToken, test } from './fixtures';
+import { expect, signIn, tableToken, tableUrl, test } from './fixtures';
 
 test('a guest orders from the table and the staff serve and settle it live', async ({
   page: staff,
@@ -14,10 +14,13 @@ test('a guest orders from the table and the staff serve and settle it live', asy
   await test.step('an unknown QR code is refused', async () => {
     await phone.goto(`/t/${'x'.repeat(32)}`);
     await expect(phone.getByText('Bu QR kod etibarsızdır')).toBeVisible();
+    await phone.goto('/masa/3/aaaaaa');
+    await expect(phone.getByText('Bu QR kod etibarsızdır')).toBeVisible();
   });
 
   await test.step('the QR code opens the menu, priced with options', async () => {
-    await phone.goto(`/t/${tableToken('Masa 3')}`);
+    await phone.goto(tableUrl('Masa 3'));
+    expect(tableUrl('Masa 3')).toMatch(/^\/masa\/3\/[a-z2-9]{6}$/);
     await expect(phone.getByRole('heading', { name: 'Demo Coffee' })).toBeVisible();
     await phone.getByRole('button', { name: /^Kapuçino/ }).click();
     await phone.getByText('Böyük').click();
@@ -87,4 +90,22 @@ test('a rejected order shows the reason to the guest, in Russian', async ({
   await staff.locator('dialog').getByRole('button', { name: 'Rədd et' }).click();
   await expect(phone.getByRole('heading', { name: 'Отклонён' })).toBeVisible();
   await expect(phone.getByText('Yumurta bitib')).toBeVisible();
+});
+
+test('the home page is the café site, with its menu, prices and contact details', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('təzə qovrulmuş qəhvə');
+  const menu = page.locator('#menu');
+  await expect(menu.getByRole('tab', { name: 'Qəhvə' })).toHaveAttribute('aria-selected', 'true');
+  await expect(menu.getByText('Kapuçino')).toBeVisible();
+  await expect(menu.getByText('5,50 ₼').first()).toBeVisible();
+  await menu.getByRole('tab', { name: 'Desertlər' }).click();
+  await expect(menu.getByText('Tiramisu')).toBeVisible();
+  await expect(
+    page.locator('#visit').getByRole('link', { name: '+994 50 000 00 00' }),
+  ).toBeVisible();
+  // Guests cannot order here: ordering starts from a table's QR code.
+  await expect(menu.getByRole('button', { name: /Səbətə at/ })).toHaveCount(0);
 });

@@ -26,13 +26,17 @@ const mongoose = createRequire(apiDir + 'package.json')('mongoose');
 await mongoose.connect(process.env.MONGODB_URI);
 const tables = await mongoose.connection.db
   .collection('tables')
-  .find({}, { projection: { name: 1, qrToken: 1 } })
+  .find({}, { projection: { name: 1, qrToken: 1, number: 1, code: 1 } })
   .toArray();
 await mongoose.disconnect();
 mkdirSync(stateDir, { recursive: true });
 writeFileSync(
   stateDir + 'tables.json',
-  JSON.stringify(Object.fromEntries(tables.map((t) => [t.name, t.qrToken]))),
+  JSON.stringify(
+    Object.fromEntries(
+      tables.map((t) => [t.name, { token: t.qrToken, path: `/masa/${t.number}/${t.code}` }]),
+    ),
+  ),
 );
 
 const server = spawn(process.execPath, ['--enable-source-maps', 'dist/server.js'], {

@@ -87,6 +87,7 @@ export const OPERATIONS: Operation[] = [
     body: startTableSessionSchema,
   }),
   op('get', `${PUB}/session`, 'Customer', 'table', 'The current table and venue'),
+  op('get', `${PUB}/venues/:slug`, 'Customer', 'public', 'Contact details and hours of a venue'),
   op('get', `${PUB}/venues/:slug/menu`, 'Customer', 'public', 'Active menu of a venue'),
   op('get', `${PUB}/images/:name`, 'Customer', 'public', 'A menu picture or logo (WebP)'),
   op('post', `${PUB}/orders`, 'Customer', 'table', 'Place an order. Prices come from the server', {

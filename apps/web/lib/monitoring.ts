@@ -6,10 +6,12 @@ type Sentry = typeof SentryBrowser;
 const DSN = process.env.NEXT_PUBLIC_SENTRY_DSN;
 let sdk: Promise<Sentry> | undefined;
 
-/** Hides secrets that live in addresses: the QR token in /t/..., reset tokens in the fragment. */
+/** Hides secrets that live in addresses: the QR token in /t/... and the table code in /masa/N/..., reset tokens in the fragment. */
 export function scrubUrl(url: string): string {
   const [path = ''] = url.split(/[?#]/);
-  return path.replace(/\/t\/[^/]+/, '/t/[token]');
+  return path
+    .replace(/\/t\/[^/]+/, '/t/[token]')
+    .replace(/\/masa\/(\d+)\/[^/]+/, '/masa/$1/[code]');
 }
 
 /** The SDK is a separate file, loaded only when reporting is on. */

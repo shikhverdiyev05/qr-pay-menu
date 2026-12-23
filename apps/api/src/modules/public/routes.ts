@@ -4,6 +4,7 @@ import {
   startPaymentSchema,
   startTableSessionSchema,
   type PaymentStart,
+  type PublicVenueView,
 } from '@qrpay/shared';
 import { Router } from 'express';
 import { notFound } from '../../lib/errors';
@@ -41,12 +42,32 @@ const payLimit = rateLimit({
 export const publicRouter = Router();
 
 publicRouter.post('/sessions', sessionLimit, async (req, res) => {
-  const { token } = startTableSessionSchema.parse(req.body);
-  ok(res, toTableSessionView(await startTableSession(req, res, token)));
+  const scan = startTableSessionSchema.parse(req.body);
+  ok(res, toTableSessionView(await startTableSession(req, res, scan)));
 });
 
 publicRouter.get('/session', requireTableSession, (req, res) => {
   ok(res, toTableSessionView(tableSession(req)));
+});
+
+/** The venue's public site: its contact details and hours. */
+publicRouter.get('/venues/:slug', async (req, res) => {
+  const venue = await Venue.findOne({ slug: req.params.slug, status: { $ne: 'suspended' } });
+  if (!venue) throw notFound('Venue not found');
+  const view: PublicVenueView = {
+    name: venue.name,
+    slug: venue.slug,
+    logoUrl: venue.logoUrl ?? null,
+    address: venue.address ?? null,
+    phone: venue.phone ?? null,
+    email: venue.email ?? null,
+    instagram: venue.instagram ?? null,
+    about: venue.about ?? null,
+    currency: venue.currency,
+    status: venue.status,
+    workingHours: venue.workingHours.map(({ day, open, close }) => ({ day, open, close })),
+  };
+  ok(res, view);
 });
 
 publicRouter.get('/venues/:slug/menu', async (req, res) => {

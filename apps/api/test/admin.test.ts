@@ -5,12 +5,14 @@ import {
   type MenuView,
   type PlatformStatsView,
   type ReportView,
+  type TableView,
 } from '@qrpay/shared';
 import sharp from 'sharp';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { localDate } from '../src/lib/opening-hours';
 import { MenuItem, Order, Payment, Table, User, Venue } from '../src/models';
+import { backfillTableAddresses } from '../src/migrations';
 import { csvCell } from '../src/modules/reports/routes';
 import {
   PASSWORD,
@@ -188,6 +190,54 @@ describe('tables', () => {
     expect(token).not.toBe(a.table.qrToken);
     expect((await phone.get('/api/v1/public/session')).status).toBe(401);
     await sitDown(token);
+  });
+
+  it('opens a table by its number and code, and the new code after a rotation', async () => {
+    const table = (await Table.findOne({ _id: a.table._id, venueId: a.venueId }))!;
+    // "Masa 1" takes the number in its name.
+    expect(table.number).toBe(1);
+    expect(table.code).toMatch(/^[a-hj-km-np-z2-9]{6}$/);
+    const scan = (body: object) => request(app).post('/api/v1/public/sessions').send(body);
+    expect((await scan({ number: 1, code: table.code })).status).toBe(200);
+    expect((await scan({ number: 2, code: table.code })).body.error.code).toBe('INVALID_QR');
+    expect((await scan({ number: 1, code: 'aaaaaa' })).body.error.code).toBe('INVALID_QR');
+    expect((await scan({ number: 1, code: 'AAAA' })).status).toBe(400);
+
+    const path = `/admin/tables/${a.table._id.toString()}/rotate`;
+    const rotated = (await call(manager, 'post', path)).body.data as TableView;
+    expect(rotated).toMatchObject({ number: 1 });
+    expect(rotated.code).not.toBe(table.code);
+    expect((await scan({ number: 1, code: table.code })).body.error.code).toBe('INVALID_QR');
+    expect((await scan({ number: 1, code: rotated.code })).status).toBe(200);
+
+    // A name without a free number takes the next one.
+    const vip = await call(manager, 'post', '/admin/tables', {
+      name: 'VIP',
+      zone: null,
+      isActive: true,
+    });
+    expect(vip.body.data).toMatchObject({ number: 2 });
+  });
+
+  it('gives tables from before numbers a number and a code', async () => {
+    await Table.collection.updateMany({}, { $unset: { number: '', code: '' } });
+    await Table.collection.insertOne({
+      venueId: a.venueId,
+      name: 'Terras 7',
+      qrToken: 'x'.repeat(32),
+      isActive: true,
+    });
+    expect(await backfillTableAddresses()).toBeGreaterThanOrEqual(2);
+    const tables = await Table.collection
+      .find({ venueId: a.venueId })
+      .sort({ number: 1 })
+      .toArray();
+    expect(tables.map((t): unknown[] => [t.name, t.number])).toEqual([
+      ['Masa 1', 1],
+      ['Terras 7', 7],
+    ]);
+    expect(tables.every((t) => typeof t.code === 'string' && t.code.length === 6)).toBe(true);
+    expect(await backfillTableAddresses()).toBe(0);
   });
 
   it('refuses a second table with the same name', async () => {
