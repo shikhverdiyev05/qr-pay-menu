@@ -1,12 +1,30 @@
-import { createVenueSchema, objectIdSchema, venueStatusSchema } from '@qrpay/shared';
+import {
+  createVenueSchema,
+  objectIdSchema,
+  reportQuerySchema,
+  venueStatusSchema,
+  type PaymentType,
+  type PlatformStatsView,
+} from '@qrpay/shared';
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { audit } from '../../lib/audit';
 import { notFound } from '../../lib/errors';
 import { hashPassword } from '../../lib/password';
 import { ok } from '../../lib/respond';
+import {
+  STOPPED,
+  fillDays,
+  paidOnly,
+  paymentTypes,
+  periodTotals,
+  previousRange,
+  rangeStages,
+  sums,
+  toTotals,
+} from '../../lib/sales';
 import { authorize } from '../../middleware/auth';
-import { User, Venue } from '../../models';
+import { Order, User, Venue } from '../../models';
 
 /** Works across venues, so it is limited to super_admin by the venue:create permission. */
 export const platformRouter = Router();
@@ -72,4 +90,77 @@ platformRouter.patch('/venues/:id', async (req, res) => {
     changes: { status },
   });
   ok(res, { id: venue._id.toString(), name: venue.name, slug: venue.slug, status: venue.status });
+});
+
+/** The platform counts days in Baku time, where every venue is today. */
+const PLATFORM_TIMEZONE = 'Asia/Baku';
+
+interface Total {
+  revenue: number;
+  orders: number;
+}
+interface PlatformFacets {
+  days: (Total & { _id: string })[];
+  types: (Total & { _id: PaymentType })[];
+  venues: (Total & { _id: mongoose.Types.ObjectId; name?: string })[];
+  stopped: { count: number }[];
+}
+
+platformRouter.get('/stats', async (req, res) => {
+  const { from, to } = reportQuerySchema.parse(req.query);
+  const before = previousRange(from, to);
+  // Naming every venue keeps the tenant guard and the venue index in use.
+  const venueIds = (await Venue.find({}, { _id: 1 })).map((v) => v._id);
+  const all = { venueId: { $in: venueIds } };
+  const [[facets], previous, statuses] = await Promise.all([
+    Order.aggregate<PlatformFacets>([
+      ...rangeStages(all, from, to, PLATFORM_TIMEZONE),
+      {
+        $facet: {
+          days: [paidOnly, { $group: { _id: '$day', ...sums } }],
+          types: [
+            paidOnly,
+            { $group: { _id: '$paymentType', ...sums } },
+            { $sort: { revenue: -1 } },
+          ],
+          venues: [
+            paidOnly,
+            { $group: { _id: '$venueId', ...sums } },
+            { $sort: { revenue: -1 } },
+            { $limit: 10 },
+            { $lookup: { from: 'venues', localField: '_id', foreignField: '_id', as: 'venue' } },
+            { $set: { name: { $arrayElemAt: ['$venue.name', 0] } } },
+            { $project: { venue: 0 } },
+          ],
+          stopped: [{ $match: { status: { $in: STOPPED } } }, { $count: 'count' }],
+        },
+      },
+    ]),
+    periodTotals(rangeStages(all, before.from, before.to, PLATFORM_TIMEZONE)),
+    Venue.aggregate<{ _id: 'active' | 'closed' | 'suspended'; count: number }>([
+      { $group: { _id: '$status', count: { $sum: 1 } } },
+    ]),
+  ]);
+  const days = fillDays(from, to, facets?.days);
+  const revenue = days.reduce((sum, d) => sum + d.revenue, 0);
+  const paidOrders = days.reduce((sum, d) => sum + d.orders, 0);
+  const count = (status: string) => statuses.find((s) => s._id === status)?.count ?? 0;
+  ok<PlatformStatsView>(res, {
+    ...toTotals(revenue, paidOrders, facets?.stopped[0]?.count ?? 0),
+    previous,
+    venues: {
+      total: statuses.reduce((sum, s) => sum + s.count, 0),
+      active: count('active'),
+      closed: count('closed'),
+      suspended: count('suspended'),
+    },
+    days,
+    topVenues: (facets?.venues ?? []).map((v) => ({
+      id: v._id.toString(),
+      name: v.name ?? '—',
+      revenue: v.revenue,
+      orders: v.orders,
+    })),
+    byPaymentType: paymentTypes(facets?.types),
+  });
 });

@@ -121,6 +121,10 @@ export const OPERATIONS: Operation[] = [
     permission: 'venue:create',
     body: venueStatusSchema,
   }),
+  op('get', '/api/v1/platform/stats', 'Platform', 'staff', 'Sales of all venues, by Baku days', {
+    permission: 'venue:create',
+    query: reportQuerySchema,
+  }),
 
   op('get', `${ADMIN}/venue`, 'Venue', 'staff', 'Settings of the venue', {
     permission: 'venue:read',

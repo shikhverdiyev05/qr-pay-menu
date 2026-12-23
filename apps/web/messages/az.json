@@ -217,11 +217,12 @@
       "menu": "Menyu",
       "tables": "Masalar və QR",
       "payments": "Ödənişlər",
-      "reports": "Hesabatlar",
+      "reports": "Statistika",
       "staff": "İşçilər",
       "settings": "Ayarlar",
       "audit": "Audit",
-      "venues": "Məkanlar"
+      "venues": "Məkanlar",
+      "platform": "Platforma"
     },
     "venues": {
       "title": "Məkanlar",
@@ -311,12 +312,13 @@
       "refundHintOnline": "Pul müştərinin kartına bank vasitəsilə qaytarılacaq."
     },
     "reports": {
-      "title": "Hesabatlar",
+      "title": "Statistika",
       "export": "CSV (Excel)",
       "preset": {
         "1": "Bu gün",
         "7": "7 gün",
-        "30": "30 gün"
+        "30": "30 gün",
+        "90": "90 gün"
       },
       "from": "Başlanğıc",
       "to": "Son",
@@ -335,7 +337,14 @@
       "topItems": "Ən çox satılanlar",
       "byPayment": "Ödəniş üsulları",
       "noSales": "Bu müddətdə satış yoxdur",
-      "note": "Satış qaytarılan məbləğlər çıxılmaqla göstərilir. Məhsulların məbləğinə xidmət haqqı daxil deyil."
+      "note": "Satış qaytarılan məbləğlər çıxılmaqla göstərilir. Məhsulların məbləğinə xidmət haqqı daxil deyil.",
+      "period": "Müddət",
+      "noChange": "Əvvəlki dövrdə də yox idi",
+      "new": "Əvvəlki dövrdə yox idi",
+      "vsPrevious": "əvvəlki dövrə görə",
+      "byHour": "Saatlar üzrə sifariş",
+      "busiest": "Ən sıx saat: {hour}",
+      "topTables": "Ən çox qazandıran masalar"
     },
     "staff": {
       "title": "İşçilər",
@@ -418,6 +427,21 @@
         "user_2fa_reset": "2FA sıfırlandı",
         "report_exported": "Hesabat yükləndi"
       }
+    },
+    "groupPlatform": "Platforma",
+    "groupVenue": "Məkan",
+    "platformName": "Platforma",
+    "platform": {
+      "title": "Platforma statistikası",
+      "venues": "Məkanlar",
+      "venueStates": "Məkanların vəziyyəti",
+      "status": {
+        "active": "Aktiv",
+        "closed": "Bağlı",
+        "suspended": "Dayandırılıb"
+      },
+      "topVenues": "Ən çox satan məkanlar",
+      "note": "Bütün məkanların satışı Bakı vaxtı ilə günlərə bölünür. Qaytarılan məbləğlər çıxılıb. Məkanın adına basaraq onun statistikasını açın."
     }
   },
   "system": {
@@ -468,5 +492,9 @@
     "testFailed": "Uğursuz ödəniş",
     "testDone": "Bu ödəniş artıq tamamlanıb.",
     "testUnknown": "Test ödənişi tapılmadı"
+  },
+  "theme": {
+    "toDark": "Tünd rejim",
+    "toLight": "Açıq rejim"
   }
 }
