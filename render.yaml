@@ -11,7 +11,9 @@ services:
     # Indexes are created before the server starts: the free plan has no pre-deploy step.
     dockerCommand: sh -c "node dist/db-indexes.js && exec node --enable-source-maps dist/server.js"
     healthCheckPath: /readyz
-    autoDeployTrigger: commit
+    branch: main
+    # Deploys only after every GitHub check of the commit (CI, e2e, Docker image) has passed.
+    autoDeployTrigger: checksPass
     buildFilter:
       paths: [apps/api/**, packages/shared/**, pnpm-lock.yaml, render.yaml]
     envVars:
