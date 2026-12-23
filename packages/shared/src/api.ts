@@ -6,6 +6,7 @@ import type {
   PaymentMethod,
   PaymentStatus,
   PaymentType,
+  ReservationStatus,
   Role,
 } from './constants';
 
@@ -277,6 +278,29 @@ export interface PaymentRow {
   refunds: { amount: number; reason: string; at: string }[];
   createdAt: string;
 }
+
+export interface ReservationView {
+  id: string;
+  /** Short and readable, for the guest to quote on the phone. */
+  code: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  partySize: number;
+  date: string;
+  time: string;
+  note: string | null;
+  status: ReservationStatus;
+  /** Booked on the site, or entered by the staff. */
+  source: 'site' | 'staff';
+  createdAt: string;
+}
+
+/** What the guest sees after booking. */
+export type ReservationReceipt = Pick<
+  ReservationView,
+  'code' | 'name' | 'partySize' | 'date' | 'time' | 'status'
+>;
 
 export interface AuditRow {
   id: string;

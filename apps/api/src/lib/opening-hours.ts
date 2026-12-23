@@ -39,3 +39,27 @@ export function isWithinHours({ timezone, workingHours }: Hours, at = new Date()
     return (d === day && time >= open) || (d === yesterday && time < close);
   });
 }
+
+/** The moment a local date ("2026-12-24") and time ("19:30") mean in a time zone. */
+export function zonedInstant(timezone: string, date: string, time: string): Date {
+  const [year = 0, month = 1, day = 1] = date.split('-').map(Number);
+  const [hour = 0, minute = 0] = time.split(':').map(Number);
+  const wanted = Date.UTC(year, month - 1, day, hour, minute);
+  // How far the zone's clock is ahead of UTC at a moment.
+  const offset = (at: number) => {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: timezone,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).formatToParts(new Date(at));
+    const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+    return Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute')) - at;
+  };
+  // A second pass settles a guess that crossed a clock change.
+  const first = wanted - offset(wanted);
+  return new Date(wanted - offset(first));
+}

@@ -32,6 +32,7 @@ import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { LEGAL_SLUGS } from '@/lib/legal/slugs';
 import { groupHours, isAlwaysOpen, isOpenNow } from './hours';
+import { ReservationForm } from './reservation-form';
 
 const SECTIONS = ['menu', 'about', 'reserve', 'visit'] as const;
 const shell = 'mx-auto w-full max-w-6xl px-4 sm:px-6';
@@ -67,7 +68,7 @@ export function CoffeeSite({ slug, fallbackName }: { slug: string; fallbackName:
           itemCount={items.length}
           categoryCount={menu.data?.categories.length ?? 0}
         />
-        <Reserve venue={venue.data} />
+        <Reserve slug={slug} venue={venue.data} />
         <Visit venue={venue.data} />
       </main>
       <SiteFooter name={name} venue={venue.data} />
@@ -508,18 +509,19 @@ function About({
   );
 }
 
-function Reserve({ venue }: { venue: PublicVenueView | undefined }) {
+function Reserve({ slug, venue }: { slug: string; venue: PublicVenueView | undefined }) {
   const t = useTranslations('site');
-  const button = 'inline-flex min-h-12 items-center gap-2 rounded-xl px-6 font-semibold transition';
+  const button =
+    'inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 px-4 text-sm font-semibold transition hover:bg-white/10';
   return (
     <section id="reserve" className={`${shell} scroll-mt-28 pb-16 sm:pb-24`}>
-      <div className="relative isolate overflow-hidden rounded-3xl bg-[#2c1810] px-6 py-12 text-[#fffdf9] sm:px-12 sm:py-16">
+      <div className="relative isolate grid gap-10 overflow-hidden rounded-3xl bg-[#2c1810] px-5 py-10 text-[#fffdf9] sm:px-10 sm:py-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center">
         <Coffee
           aria-hidden
           size={260}
-          className="absolute -right-10 -bottom-16 -z-10 rotate-12 text-white/5"
+          className="absolute -bottom-16 -left-10 -z-10 -rotate-12 text-white/5"
         />
-        <div className="grid max-w-2xl gap-4">
+        <div className="grid content-start gap-4">
           <p className="text-xs font-bold tracking-[0.2em] text-[#d4a373] uppercase">
             {t('reserveEyebrow')}
           </p>
@@ -527,30 +529,25 @@ function Reserve({ venue }: { venue: PublicVenueView | undefined }) {
             {t('reserveTitle')}
           </h2>
           <p className="text-lg text-[#f4ede4]/80">{t('reserveText')}</p>
-          <div className="flex flex-wrap gap-3 pt-2">
-            {venue?.phone && (
-              <a
-                href={`tel:${venue.phone.replace(/[^\d+]/g, '')}`}
-                className={`${button} bg-[#d4a373] text-[#2c1810] hover:bg-[#e2b88c]`}
-              >
-                <Phone size={18} aria-hidden /> {t('reserveCall')} · {venue.phone}
-              </a>
-            )}
-            {venue?.email && (
-              <a
-                href={`mailto:${venue.email}`}
-                className={`${button} border border-white/30 hover:bg-white/10`}
-              >
-                <Mail size={18} aria-hidden /> {t('reserveWrite')}
-              </a>
-            )}
-            {!venue?.phone && !venue?.email && (
-              <a href="#visit" className={`${button} bg-[#d4a373] text-[#2c1810]`}>
-                <MapPin size={18} aria-hidden /> {t('nav.visit')}
-              </a>
-            )}
-          </div>
+          {(venue?.phone ?? venue?.email) && (
+            <div className="grid gap-3 pt-2">
+              <p className="text-sm text-[#f4ede4]/70">{t('reserveOr')}</p>
+              <div className="flex flex-wrap gap-2">
+                {venue.phone && (
+                  <a href={`tel:${venue.phone.replace(/[^\d+]/g, '')}`} className={button}>
+                    <Phone size={16} aria-hidden /> {venue.phone}
+                  </a>
+                )}
+                {venue.email && (
+                  <a href={`mailto:${venue.email}`} className={button}>
+                    <Mail size={16} aria-hidden /> {t('reserveWrite')}
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
         </div>
+        {venue ? <ReservationForm slug={slug} venue={venue} /> : <Skeleton />}
       </div>
     </section>
   );

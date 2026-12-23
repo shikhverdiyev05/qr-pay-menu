@@ -40,7 +40,12 @@
     "UNAUTHORIZED": "Yenidən daxil olun.",
     "PAYMENT_IN_PROGRESS": "Ödəniş artıq emal olunur. Bir az gözləyin.",
     "PAYMENT_PROVIDER_ERROR": "Ödəniş səhifəsi açılmadı. Bir az sonra yenidən cəhd edin.",
-    "REFUND_FAILED": "Bank geri qaytarmanı qəbul etmədi. Bir az sonra yenidən cəhd edin."
+    "REFUND_FAILED": "Bank geri qaytarmanı qəbul etmədi. Bir az sonra yenidən cəhd edin.",
+    "RESERVATION_TOO_SOON": "Bu vaxt çox yaxındır. Ən azı 30 dəqiqə sonrasını seçin.",
+    "RESERVATION_TOO_FAR": "Rezervasiya ən çox 60 gün əvvəldən edilə bilər.",
+    "RESERVATION_CLOSED": "Seçdiyiniz saatda bağlıyıq. İş saatlarına uyğun vaxt seçin.",
+    "RESERVATION_LIMIT": "Bu nömrə ilə artıq bir neçə aktiv rezervasiya var. Zəhmət olmasa bizə zəng edin.",
+    "RESERVATION_CHANGED": "Rezervasiyanın statusu artıq dəyişib. Siyahını yeniləyin."
   },
   "customer": {
     "scanTitle": "QR kodu skan edin",
@@ -218,7 +223,9 @@
       "settings": "Ayarlar",
       "audit": "Audit",
       "venues": "Məkanlar",
-      "platform": "Platforma"
+      "platform": "Platforma",
+      "reservations": "Rezervasiyalar",
+      "waiting": "{count} cavab gözləyir"
     },
     "venues": {
       "title": "Məkanlar",
@@ -443,6 +450,49 @@
       },
       "topVenues": "Ən çox satan məkanlar",
       "note": "Bütün məkanların satışı Bakı vaxtı ilə günlərə bölünür. Qaytarılan məbləğlər çıxılıb. Məkanın adına basaraq onun statistikasını açın."
+    },
+    "reservations": {
+      "title": "Rezervasiyalar",
+      "add": "Yeni rezervasiya",
+      "range": "Dövr",
+      "statusFilter": "Status",
+      "ranges": {
+        "today": "Bu gün",
+        "tomorrow": "Sabah",
+        "week": "7 gün",
+        "month": "30 gün"
+      },
+      "status": {
+        "all": "Hamısı",
+        "pending": "Gözləyir",
+        "confirmed": "Təsdiqlənib",
+        "declined": "Rədd edilib",
+        "cancelled": "Ləğv edilib",
+        "arrived": "Gəlib",
+        "no_show": "Gəlməyib"
+      },
+      "actions": {
+        "confirmed": "Təsdiqlə",
+        "declined": "Rədd et",
+        "cancelled": "Ləğv et",
+        "arrived": "Gəldi",
+        "no_show": "Gəlmədi"
+      },
+      "sources": {
+        "site": "Saytdan",
+        "staff": "Telefonla"
+      },
+      "summary": "{count} rezervasiya, {guests} qonaq",
+      "people": "{count} nəfər",
+      "empty": "Rezervasiya yoxdur",
+      "emptyText": "Saytdan gələn və ya telefonla yazılan rezervasiyalar burada görünəcək.",
+      "name": "Ad",
+      "phone": "Telefon",
+      "date": "Tarix",
+      "time": "Saat",
+      "guests": "Qonaq",
+      "note": "Qeyd",
+      "source": "Mənbə"
     }
   },
   "system": {
@@ -541,8 +591,7 @@
     "statFresh": "hər gün təzə bişir",
     "reserveEyebrow": "Rezervasiya",
     "reserveTitle": "Masanızı əvvəlcədən ayırın",
-    "reserveText": "Ad günü, iş görüşü və ya sadəcə sakit bir axşam — bizə zəng edin, sizin üçün uyğun masanı hazırlayaq.",
-    "reserveCall": "Zəng et",
+    "reserveText": "Ad günü, iş görüşü və ya sakit bir axşam — formu doldurun, rezervasiyanı təsdiqləmək üçün sizinlə əlaqə saxlayaq.",
     "reserveWrite": "Yazın",
     "visitEyebrow": "Bizi ziyarət edin",
     "visitTitle": "Ünvan və iş saatları",
@@ -567,6 +616,28 @@
       "4": "Cümə axşamı",
       "5": "Cümə",
       "6": "Şənbə"
+    },
+    "reserveOr": "Və ya birbaşa əlaqə saxlayın:",
+    "form": {
+      "title": "Masa rezervasiyası",
+      "name": "Ad, soyad",
+      "phone": "Telefon",
+      "email": "E-poçt (istəyə görə)",
+      "date": "Tarix",
+      "time": "Saat",
+      "guests": "Qonaq sayı",
+      "people": "{count, plural, one {# nəfər} other {# nəfər}}",
+      "note": "Qeyd (istəyə görə)",
+      "notePlaceholder": "Məsələn: pəncərə kənarı, uşaq oturacağı, ad günü",
+      "noSlots": "Bu gün üçün boş vaxt yoxdur",
+      "submit": "Rezervasiya et",
+      "sending": "Göndərilir…",
+      "privacy": "Məlumatlarınız yalnız rezervasiyanı təsdiqləmək üçün istifadə olunur.",
+      "sentTitle": "Təşəkkürlər, {name}!",
+      "sentText": "Sorğunuz qəbul edildi. Rezervasiyanı təsdiqləmək üçün qısa zamanda sizə zəng edəcəyik.",
+      "code": "Kod",
+      "when": "Vaxt",
+      "another": "Başqa rezervasiya et"
     }
   }
 }

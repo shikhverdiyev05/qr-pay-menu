@@ -6,6 +6,9 @@ import {
   forgotPasswordSchema,
   loginSchema,
   menuItemSchema,
+  reservationQuerySchema,
+  reservationSchema,
+  reservationStatusSchema,
   pageQuerySchema,
   paymentQuerySchema,
   refundSchema,
@@ -88,6 +91,10 @@ export const OPERATIONS: Operation[] = [
   }),
   op('get', `${PUB}/session`, 'Customer', 'table', 'The current table and venue'),
   op('get', `${PUB}/venues/:slug`, 'Customer', 'public', 'Contact details and hours of a venue'),
+  op('post', `${PUB}/venues/:slug/reservations`, 'Customer', 'public', 'Book a table', {
+    body: reservationSchema,
+    status: 201,
+  }),
   op('get', `${PUB}/venues/:slug/menu`, 'Customer', 'public', 'Active menu of a venue'),
   op('get', `${PUB}/images/:name`, 'Customer', 'public', 'A menu picture or logo (WebP)'),
   op('post', `${PUB}/orders`, 'Customer', 'table', 'Place an order. Prices come from the server', {
@@ -154,6 +161,7 @@ export const OPERATIONS: Operation[] = [
   op('post', `${ADMIN}/tables/:id/rotate`, 'Tables', 'staff', 'New QR token, old one stops', {
     permission: 'table:manage',
   }),
+  ...reservationOperations(),
 
   op('get', `${ADMIN}/orders`, 'Orders', 'staff', 'Open orders of the panel', {
     permission: 'order:read',
@@ -215,6 +223,41 @@ export const OPERATIONS: Operation[] = [
     permission: 'user:manage',
   }),
 ];
+
+function reservationOperations(): Operation[] {
+  const path = `${ADMIN}/reservations`;
+  const manage = { permission: 'reservation:manage' } as const;
+  return [
+    op('get', path, 'Reservations', 'staff', 'Bookings of a date range', {
+      ...manage,
+      query: reservationQuerySchema,
+    }),
+    op(
+      'get',
+      `${path}/pending-count`,
+      'Reservations',
+      'staff',
+      'Bookings waiting for an answer',
+      manage,
+    ),
+    op('post', path, 'Reservations', 'staff', 'A booking taken on the phone, confirmed', {
+      ...manage,
+      body: reservationSchema,
+      status: 201,
+    }),
+    op(
+      'patch',
+      `${path}/:id/status`,
+      'Reservations',
+      'staff',
+      'Confirm, decline or mark a booking',
+      {
+        ...manage,
+        body: reservationStatusSchema,
+      },
+    ),
+  ];
+}
 
 function menuOperations(): Operation[] {
   const menu = `${ADMIN}/menu`;

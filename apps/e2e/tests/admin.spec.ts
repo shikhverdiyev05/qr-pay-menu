@@ -50,11 +50,12 @@ test('the owner manages the menu and tables, and the guest sees it', async ({
   });
 });
 
-test('staff see only the order panel', async ({ page }) => {
+test('staff see only the order panel and the bookings', async ({ page }) => {
   await signIn(page, 'staff@demo.test');
   await expect(page.getByText('Canlı', { exact: true })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Bölmələr' }).getByRole('link')).toHaveText([
     'Sifarişlər',
+    /^Rezervasiyalar/,
   ]);
   await page.goto('/admin/reports');
   await expect(page.getByText('Bu bölməyə icazəniz yoxdur')).toBeVisible();

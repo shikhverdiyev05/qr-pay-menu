@@ -47,6 +47,30 @@ export type OfflinePaymentType = (typeof OFFLINE_PAYMENT_TYPES)[number];
 export const PAYMENT_METHODS = ['card', 'apple_pay', 'google_pay', 'pos', 'cash'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
+/**
+ * A guest's booking starts as pending. The venue confirms or declines it, and on the day marks
+ * whether the guest came. Either side can cancel.
+ */
+export const RESERVATION_STATUSES = [
+  'pending',
+  'confirmed',
+  'declined',
+  'cancelled',
+  'arrived',
+  'no_show',
+] as const;
+export type ReservationStatus = (typeof RESERVATION_STATUSES)[number];
+
+/** The statuses a booking may move to from each one. */
+export const RESERVATION_TRANSITIONS: Record<ReservationStatus, readonly ReservationStatus[]> = {
+  pending: ['confirmed', 'declined', 'cancelled'],
+  confirmed: ['arrived', 'no_show', 'cancelled'],
+  declined: [],
+  cancelled: [],
+  arrived: [],
+  no_show: [],
+};
+
 export const ALLERGENS = [
   'gluten',
   'crustaceans',

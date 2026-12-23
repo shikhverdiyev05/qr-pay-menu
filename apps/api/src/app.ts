@@ -23,6 +23,7 @@ import { testCheckoutRouter, webhooksRouter } from './modules/payments/webhooks'
 import { platformRouter } from './modules/platform/routes';
 import { publicRouter } from './modules/public/routes';
 import { reportsRouter } from './modules/reports/routes';
+import { reservationsRouter } from './modules/reservations/routes';
 import { tablesRouter } from './modules/tables/routes';
 import { usersRouter } from './modules/users/routes';
 import { docsPage } from './openapi/docs';
@@ -49,6 +50,7 @@ export const MOUNTS: { path: string; guards: RequestHandler[]; router: Router }[
   { path: `${ADMIN}/reports`, guards: tenant, router: reportsRouter },
   { path: `${ADMIN}/audit`, guards: tenant, router: auditRouter },
   { path: `${ADMIN}/orders`, guards: tenant, router: ordersRouter },
+  { path: `${ADMIN}/reservations`, guards: tenant, router: reservationsRouter },
   { path: `${ADMIN}/users`, guards: tenant, router: usersRouter },
 ];
 

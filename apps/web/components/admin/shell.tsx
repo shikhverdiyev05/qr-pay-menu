@@ -4,6 +4,7 @@ import { hasPermission, type Permission, type SessionUser, type VenueView } from
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   BarChart3,
+  CalendarDays,
   ClipboardList,
   Coffee,
   CreditCard,
@@ -41,6 +42,12 @@ const PLATFORM_NAV: NavItem[] = [
 ];
 const VENUE_NAV: NavItem[] = [
   { href: '/admin', key: 'orders', permission: 'order:read', icon: ClipboardList },
+  {
+    href: '/admin/reservations',
+    key: 'reservations',
+    permission: 'reservation:manage',
+    icon: CalendarDays,
+  },
   { href: '/admin/reports', key: 'reports', permission: 'report:read', icon: BarChart3 },
   { href: '/admin/menu', key: 'menu', permission: 'menu:manage', icon: UtensilsCrossed },
   { href: '/admin/tables', key: 'tables', permission: 'table:manage', icon: QrCode },
@@ -110,6 +117,18 @@ function Frame({ user, children }: { user: SessionUser; children: ReactNode }) {
     },
   });
 
+  // Guests waiting for an answer, shown on the bookings link.
+  const canBook = hasVenue && hasPermission(user.role, 'reservation:manage');
+  const pendingBookings = useQuery({
+    queryKey: ['reservations', 'pending-count'],
+    queryFn: () => authed<{ count: number }>('GET', '/admin/reservations/pending-count'),
+    enabled: canBook,
+    refetchInterval: 60_000,
+  });
+  const badges: Record<string, number> = {
+    reservations: pendingBookings.data?.count ?? 0,
+  };
+
   const allowed = (items: NavItem[]) =>
     items.filter((item) => hasPermission(user.role, item.permission));
   const groups = [
@@ -161,6 +180,16 @@ function Frame({ user, children }: { user: SessionUser; children: ReactNode }) {
                   >
                     <Icon size={18} aria-hidden className="hidden shrink-0 sm:block" />
                     {t(`nav.${key}`)}
+                    {(badges[key] ?? 0) > 0 && (
+                      <span
+                        aria-label={t('nav.waiting', { count: badges[key] ?? 0 })}
+                        className={`ml-auto grid min-w-6 place-items-center rounded-full px-1.5 text-xs font-bold ${
+                          active ? 'bg-on-accent text-accent' : 'bg-brand text-white'
+                        }`}
+                      >
+                        {badges[key]}
+                      </span>
+                    )}
                   </Link>
                 );
               })}
