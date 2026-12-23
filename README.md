@@ -27,7 +27,7 @@ istənilən sayda məkana xidmət edir və hər məkanın məlumatı digərləri
 
 **Müştəri (qeydiyyatsız, telefonda)**
 
-- QR skan edən kimi həmin masanın menyusu açılır: kateqoriyalar, şəkillər, allergenlər, seçimlər
+- QR skan edən kimi həmin masanın menyusu açılır: kateqoriyalar və alt kateqoriyalar, şəkillər, allergenlər, seçimlər
   (ölçü, əlavələr və onların qiymətləri).
 - Səbət, xidmət haqqı ilə yekun məbləğ, ödəniş üsulunun seçimi (onlayn, POS terminal, nağd).
 - Sifarişin statusu canlı yenilənir: qəbul edildi, hazırlanır, hazırdır, verildi.
@@ -221,6 +221,8 @@ qr-pay-menu/
 │   │   │   ├── openapi/           API sənədi (OpenAPI) və Swagger UI
 │   │   │   ├── lib/               şifrələmə, parol, şəkil emalı, loq, audit, Sentry
 │   │   │   ├── seed.ts            demo məkan və istifadəçilər
+│   │   │   ├── demo-menu.ts       demo menyu: 5 kateqoriya, 10 alt kateqoriya, 50 məhsul
+│   │   │   ├── demo-images.ts     demo şəkillərin linkləri və müəllif məlumatı
 │   │   │   ├── qr.ts              masaların QR kodlarını fayla yazır
 │   │   │   ├── import-menu.ts     menyunu başqa bazadan idxal edir (pnpm menu:import)
 │   │   │   └── db-indexes.ts      baza indekslərini yaradır (deploy addımı)
@@ -276,6 +278,8 @@ pnpm qr                 # masaların QR kodları: qr-codes/demo-coffee/index.htm
 - **Demo istifadəçilər:** `admin@demo.test`, `owner@demo.test`, `manager@demo.test`, `staff@demo.test`.
 - `pnpm seed --reset` demo məkanı **bütün məlumatı ilə birgə** silib yenidən yaradır, QR kodlar da
   dəyişir. Baza lokal deyilsə, `seed` yalnız `--remote` ilə işləyir.
+- Seed demo şəkilləri internetdən endirib WebP-yə çevirir və bazada saxlayır. `--no-images` ilə
+  şəkilsiz yaradır (E2E testləri belə işləyir).
 
 ## Əmrlər
 

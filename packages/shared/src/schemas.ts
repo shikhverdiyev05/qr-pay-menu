@@ -99,7 +99,12 @@ const text = (max: number) =>
 /** 10 000 AZN. Catches a price typed without the decimal point. */
 const price = z.int().min(0).max(1_000_000);
 
-export const categorySchema = z.strictObject({ name: text(80), isActive: z.boolean() });
+export const categorySchema = z.strictObject({
+  name: text(80),
+  isActive: z.boolean(),
+  /** A subcategory names its category. Only one level: a subcategory has no subcategories. */
+  parentId: objectIdSchema.nullish().transform((v) => v ?? null),
+});
 export type CategoryInput = z.infer<typeof categorySchema>;
 
 const modifierGroupSchema = z

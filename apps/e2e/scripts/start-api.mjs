@@ -20,7 +20,7 @@ function run(args, extraEnv = {}) {
 
 run(['dist/db-indexes.js']);
 // The seed refuses to run in production, where it would create demo accounts.
-run(['--import', 'tsx', 'src/seed.ts', '--reset'], { NODE_ENV: 'development' });
+run(['--import', 'tsx', 'src/seed.ts', '--reset', '--no-images'], { NODE_ENV: 'development' });
 
 const mongoose = createRequire(apiDir + 'package.json')('mongoose');
 await mongoose.connect(process.env.MONGODB_URI);

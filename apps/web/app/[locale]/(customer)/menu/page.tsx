@@ -34,12 +34,17 @@ function Menu({ session }: { session: TableSessionView }) {
 
   const lower = (text: string) => text.toLocaleLowerCase(locale);
   const term = lower(search.trim());
+  const matching = (items: MenuItemView[]) =>
+    items.filter((i) => lower(pickText(i.name, locale)).includes(term));
   const categories = (data?.categories ?? [])
     .map((c) => ({
       ...c,
-      items: c.items.filter((i) => lower(pickText(i.name, locale)).includes(term)),
+      items: matching(c.items),
+      subcategories: c.subcategories
+        .map((sub) => ({ ...sub, items: matching(sub.items) }))
+        .filter((sub) => sub.items.length > 0),
     }))
-    .filter((c) => c.items.length > 0);
+    .filter((c) => c.items.length > 0 || c.subcategories.length > 0);
 
   return (
     <>
@@ -90,38 +95,13 @@ function Menu({ session }: { session: TableSessionView }) {
         {categories.map((category) => (
           <section key={category.id} id={`c-${category.id}`} className="scroll-mt-16">
             <h2 className="mb-3 text-lg font-semibold">{pickText(category.name, locale)}</h2>
-            <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
-              {category.items.map((i) => (
-                <li key={i.id}>
-                  <button
-                    type="button"
-                    onClick={() => setItem(i)}
-                    disabled={!i.inStock}
-                    className="flex min-h-16 w-full items-center justify-between gap-4 px-4 py-3 text-left hover:bg-bg disabled:opacity-50"
-                  >
-                    {i.imageUrl && (
-                      <img
-                        src={i.imageUrl}
-                        alt=""
-                        loading="lazy"
-                        className="size-16 shrink-0 rounded-xl object-cover"
-                      />
-                    )}
-                    <span className="mr-auto">
-                      <span className="block font-medium">{pickText(i.name, locale)}</span>
-                      {i.description && (
-                        <span className="line-clamp-2 text-sm text-muted">
-                          {pickText(i.description, locale)}
-                        </span>
-                      )}
-                    </span>
-                    <span className="shrink-0 font-semibold tabular-nums">
-                      {i.inStock ? formatMoney(i.price) : t('soldOut')}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            {category.items.length > 0 && <ItemList items={category.items} onPick={setItem} />}
+            {category.subcategories.map((sub) => (
+              <div key={sub.id} className="mt-5">
+                <h3 className="mb-2 font-semibold text-muted">{pickText(sub.name, locale)}</h3>
+                <ItemList items={sub.items} onPick={setItem} />
+              </div>
+            ))}
           </section>
         ))}
       </main>
@@ -138,6 +118,51 @@ function Menu({ session }: { session: TableSessionView }) {
       <LegalLinks />
       {item && <ItemSheet item={item} onClose={() => setItem(null)} />}
     </>
+  );
+}
+
+function ItemList({
+  items,
+  onPick,
+}: {
+  items: MenuItemView[];
+  onPick: (item: MenuItemView) => void;
+}) {
+  const t = useTranslations('customer');
+  const locale = useLocale();
+  return (
+    <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+      {items.map((i) => (
+        <li key={i.id}>
+          <button
+            type="button"
+            onClick={() => onPick(i)}
+            disabled={!i.inStock}
+            className="flex min-h-16 w-full items-center justify-between gap-4 px-4 py-3 text-left hover:bg-bg disabled:opacity-50"
+          >
+            {i.imageUrl && (
+              <img
+                src={i.imageUrl}
+                alt=""
+                loading="lazy"
+                className="size-16 shrink-0 rounded-xl object-cover"
+              />
+            )}
+            <span className="mr-auto">
+              <span className="block font-medium">{pickText(i.name, locale)}</span>
+              {i.description && (
+                <span className="line-clamp-2 text-sm text-muted">
+                  {pickText(i.description, locale)}
+                </span>
+              )}
+            </span>
+            <span className="shrink-0 font-semibold tabular-nums">
+              {i.inStock ? formatMoney(i.price) : t('soldOut')}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 

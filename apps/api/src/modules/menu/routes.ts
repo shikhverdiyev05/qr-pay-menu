@@ -13,7 +13,7 @@ import { conflict, notFound } from '../../lib/errors';
 import { deleteImage, imageBody, saveImage } from '../../lib/images';
 import { ok } from '../../lib/respond';
 import { authorize, tenantId } from '../../middleware/auth';
-import { Category, MenuItem, type MenuItemDoc } from '../../models';
+import { Category, MenuItem, type CategoryDoc, type MenuItemDoc } from '../../models';
 import { forVenue } from '../../models/tenant-repository';
 import { toMenuItemView, toText } from '../public/menu';
 
@@ -29,20 +29,41 @@ menuRouter.get('/', async (req, res) => {
     categories(req).find().sort({ sortOrder: 1 }),
     items(req).find().sort({ sortOrder: 1 }),
   ]);
+  const view = (c: CategoryDoc): AdminCategoryView => ({
+    id: c._id.toString(),
+    name: toText(c.name),
+    isActive: c.isActive,
+    parentId: c.parentId?.toString() ?? null,
+    items: allItems.filter((i) => i.categoryId.equals(c._id)).map(toMenuItemView),
+  });
+  const known = new Set(allCategories.map((c) => c._id.toString()));
+  // A subcategory whose parent is gone is listed as a category, so nothing gets lost.
+  const top = allCategories.filter((c) => !c.parentId || !known.has(c.parentId.toString()));
   ok<AdminCategoryView[]>(
     res,
-    allCategories.map((c) => ({
-      id: c._id.toString(),
-      name: toText(c.name),
-      isActive: c.isActive,
-      items: allItems.filter((i) => i.categoryId.equals(c._id)).map(toMenuItemView),
-    })),
+    top.flatMap((c) => [
+      view(c),
+      ...allCategories.filter((sub) => sub.parentId?.equals(c._id)).map(view),
+    ]),
   );
 });
 
+/** The parent must be a category of this venue that is not itself a subcategory. */
+async function assertParent(req: Request, parentId: string | null, selfId?: string) {
+  if (!parentId) return;
+  const parent = await categories(req).findOne({ _id: parentId });
+  if (!parent || parent.parentId || parentId === selfId) {
+    throw conflict('INVALID_PARENT', 'A subcategory can only belong to a top-level category');
+  }
+  if (selfId && (await categories(req).count({ parentId: selfId })) > 0) {
+    throw conflict('INVALID_PARENT', 'A category with subcategories cannot become one');
+  }
+}
+
 menuRouter.post('/categories', async (req, res) => {
   const input = categorySchema.parse(req.body);
-  const sortOrder = await categories(req).count();
+  await assertParent(req, input.parentId);
+  const sortOrder = await categories(req).count({ parentId: input.parentId });
   const category = await Category.create({ ...input, venueId: tenantId(req), sortOrder });
   ok(res, { id: category._id.toString() }, 201);
 });
@@ -71,6 +92,7 @@ menuRouter.put('/items/order', async (req, res) => {
 
 menuRouter.put('/categories/:id', async (req, res) => {
   const input = categorySchema.parse(req.body);
+  await assertParent(req, input.parentId, idOf(req));
   const category = await categories(req).findOneAndUpdate({ _id: idOf(req) }, { $set: input });
   if (!category) throw notFound('Category not found');
   ok(res, null);
@@ -80,6 +102,9 @@ menuRouter.delete('/categories/:id', async (req, res) => {
   const id = idOf(req);
   if ((await items(req).count({ categoryId: id })) > 0) {
     throw conflict('CATEGORY_NOT_EMPTY', 'Move or delete the items of this category first');
+  }
+  if ((await categories(req).count({ parentId: id })) > 0) {
+    throw conflict('CATEGORY_NOT_EMPTY', 'Move or delete the subcategories first');
   }
   const { deletedCount } = await categories(req).deleteOne({ _id: id });
   if (deletedCount === 0) throw notFound('Category not found');

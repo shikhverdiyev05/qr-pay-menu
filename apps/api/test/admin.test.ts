@@ -1,4 +1,10 @@
-import type { AdminCategoryView, MenuItemView, ReportView } from '@qrpay/shared';
+import {
+  menuItemsOf,
+  type AdminCategoryView,
+  type MenuItemView,
+  type MenuView,
+  type ReportView,
+} from '@qrpay/shared';
 import sharp from 'sharp';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -89,6 +95,62 @@ describe('menu management', () => {
     expect((await call(manager, 'delete', path)).body.error.code).toBe('CATEGORY_NOT_EMPTY');
     await MenuItem.deleteMany({ venueId: a.venueId });
     expect((await call(manager, 'delete', path)).status).toBe(200);
+  });
+
+  it('nests subcategories one level deep, inside the venue', async () => {
+    const add = (c: Client, body: object) => call(c, 'post', '/admin/menu/categories', body);
+    const idOf = (res: { body: { data: { id: string } } }) => res.body.data.id;
+    const coffee = a.category._id.toString();
+    const hot = idOf(
+      await add(manager, { name: { az: 'İsti' }, isActive: true, parentId: coffee }),
+    );
+    const cold = await add(manager, { name: { az: 'Soyuq' }, isActive: true, parentId: coffee });
+    expect(cold.status).toBe(201);
+
+    // No second level, no parent from another venue, no loop.
+    const deeper = await add(manager, { name: { az: 'X' }, isActive: true, parentId: hot });
+    expect(deeper.body.error.code).toBe('INVALID_PARENT');
+    expect(
+      (await add(foreign, { name: { az: 'X' }, isActive: true, parentId: coffee })).status,
+    ).toBe(409);
+    const self = { name: { az: 'İsti' }, isActive: true, parentId: hot };
+    expect((await call(manager, 'put', `/admin/menu/categories/${hot}`, self)).status).toBe(409);
+    const under = { name: { az: 'Qəhvə' }, isActive: true, parentId: hot };
+    expect((await call(manager, 'put', `/admin/menu/categories/${coffee}`, under)).status).toBe(
+      409,
+    );
+
+    await MenuItem.updateOne({ venueId: a.venueId, _id: a.tea._id }, { categoryId: hot });
+    const menu = (await manager.agent.get(`${ADMIN}/menu`)).body.data as AdminCategoryView[];
+    expect(menu.map((c) => [c.name.az, c.parentId])).toEqual([
+      ['Qəhvə', null],
+      ['İsti', coffee],
+      ['Soyuq', coffee],
+    ]);
+
+    // Customers see the subcategory with its items; the empty one is left out.
+    const phone = await sitDown(a.table.qrToken);
+    const pub = (await phone.get(`/api/v1/public/venues/${a.venue.slug}/menu`)).body
+      .data as MenuView;
+    expect(pub.categories).toHaveLength(1);
+    expect(pub.categories[0]?.items.map((i) => i.name.az)).toEqual(['Latte']);
+    expect(pub.categories[0]?.subcategories.map((s) => [s.name.az, s.items.length])).toEqual([
+      ['İsti', 1],
+    ]);
+    expect(menuItemsOf(pub).map((i) => i.name.az)).toEqual(['Latte', 'Çay']);
+
+    // A hidden category hides its subcategories.
+    await call(manager, 'put', `/admin/menu/categories/${coffee}`, {
+      name: { az: 'Qəhvə' },
+      isActive: false,
+    });
+    const hidden = (await phone.get(`/api/v1/public/venues/${a.venue.slug}/menu`)).body
+      .data as MenuView;
+    expect(hidden.categories).toEqual([]);
+
+    await MenuItem.deleteMany({ venueId: a.venueId });
+    const path = `/admin/menu/categories/${coffee}`;
+    expect((await call(manager, 'delete', path)).body.error.code).toBe('CATEGORY_NOT_EMPTY');
   });
 
   it('re-encodes pictures, drops metadata and refuses anything else', async () => {

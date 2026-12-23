@@ -62,9 +62,20 @@ export interface MenuItemView {
   inStock: boolean;
 }
 
-export interface MenuView {
-  categories: { id: string; name: LocalizedText; items: MenuItemView[] }[];
+export interface MenuSubcategoryView {
+  id: string;
+  name: LocalizedText;
+  items: MenuItemView[];
 }
+
+export interface MenuView {
+  /** Items straight in a category come before those of its subcategories. */
+  categories: (MenuSubcategoryView & { subcategories: MenuSubcategoryView[] })[];
+}
+
+/** Every item of the menu, in menu order. */
+export const menuItemsOf = (menu: MenuView): MenuItemView[] =>
+  menu.categories.flatMap((c) => [...c.items, ...c.subcategories.flatMap((s) => s.items)]);
 
 export interface OrderView {
   id: string;
@@ -134,10 +145,12 @@ export interface ServerEvents {
 export const shortOrderNumber = (orderNumber: string): string =>
   orderNumber.split('-')[1] ?? orderNumber;
 
+/** Listed in menu order: each category is followed by its subcategories. */
 export interface AdminCategoryView {
   id: string;
   name: LocalizedText;
   isActive: boolean;
+  parentId: string | null;
   items: MenuItemView[];
 }
 

@@ -4,6 +4,7 @@ import {
   calculateTotals,
   formatMoney,
   lineTotal,
+  menuItemsOf,
   pickText,
   type MenuView,
   type OrderView,
@@ -27,7 +28,7 @@ export default function CartPage() {
 
 /** Joins a cart line with the current menu. Null when the item or an option is gone. */
 function resolve(line: CartLine, menu: MenuView) {
-  const item = menu.categories.flatMap((c) => c.items).find((i) => i.id === line.menuItemId);
+  const item = menuItemsOf(menu).find((i) => i.id === line.menuItemId);
   const options = item?.modifierGroups
     .flatMap((g) => g.options)
     .filter((o) => line.optionIds.includes(o.id) && o.isAvailable);
