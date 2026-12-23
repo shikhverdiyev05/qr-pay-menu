@@ -344,6 +344,10 @@ başlanğıcda silinən hostinqlərdə də itmir.
 3. **Apply.** Build bitəndən sonra `https://<servis>.onrender.com/readyz` `"status":"ready"` qaytarmalıdır.
 4. `ENCRYPTION_KEY`-in dəyərini (Environment bölməsi) etibarlı yerdə saxlayın.
 
+**Avtomatik deploy (CD):** `main`-ə hər birləşmədən sonra GitHub Actions yoxlamaları (`check`,
+`e2e`, `docker`) işləyir. Render API-ni yalnız hamısı keçəndə yenidən qurur
+(`autoDeployTrigger: checksPass`). Yoxlama uğursuz olsa, köhnə versiya işləməyə davam edir.
+
 Pulsuz plan 15 dəqiqə sorğu gəlməyəndə yatır, ilk sorğu ~1 dəqiqə gecikə bilər.
 
 **E-poçt:** Render-in pulsuz veb servisləri SMTP portlarına (25, 465, 587) çıxa bilmir. Gmail SMTP

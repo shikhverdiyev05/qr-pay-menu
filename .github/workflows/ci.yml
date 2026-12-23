@@ -24,6 +24,14 @@ jobs:
       - run: pnpm build
       - run: pnpm audit --prod --audit-level high
 
+  # The image Render builds for the API. Render deploys only when this passes too.
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --file apps/api/Dockerfile --tag qrpay-api .
+
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 30
