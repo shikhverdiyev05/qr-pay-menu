@@ -8,6 +8,7 @@
     "build": "tsup",
     "start": "node dist/server.js",
     "qr": "tsx --env-file-if-exists=../../.env src/qr.ts",
+    "menu:descriptions": "tsx --env-file-if-exists=../../.env src/menu-descriptions.ts",
     "seed": "tsx --env-file-if-exists=../../.env src/seed.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

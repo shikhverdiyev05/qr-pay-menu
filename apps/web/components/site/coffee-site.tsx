@@ -444,9 +444,7 @@ function PriceList({ items }: { items: MenuItemView[] }) {
               </span>
             </span>
             {item.description && (
-              <span className="line-clamp-2 text-sm text-muted">
-                {pickText(item.description, locale)}
-              </span>
+              <span className="text-sm text-muted">{pickText(item.description, locale)}</span>
             )}
           </span>
         </li>
