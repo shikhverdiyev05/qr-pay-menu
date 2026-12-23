@@ -14,6 +14,7 @@ import { useMenu } from '@/components/customer/hooks';
 import { ItemSheet } from '@/components/customer/item-sheet';
 import { CustomerShell } from '@/components/customer/shell';
 import { LanguageSwitch } from '@/components/language-switch';
+import { ThemeSwitch } from '@/components/theme-switch';
 import { LegalLinks } from '@/components/legal-links';
 import { Button, Notice, Skeleton, useErrorText } from '@/components/ui';
 import { Link } from '@/i18n/navigation';
@@ -49,7 +50,7 @@ function Menu({ session }: { session: TableSessionView }) {
   return (
     <>
       <header className="sticky top-0 z-20 border-b border-line bg-header/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:gap-3">
           {session.venue.logoUrl ? (
             <img
               src={session.venue.logoUrl}
@@ -66,10 +67,11 @@ function Menu({ session }: { session: TableSessionView }) {
             <p className="text-sm text-muted">{session.table.name}</p>
           </div>
           <LanguageSwitch />
+          <ThemeSwitch />
           <Link
             href="/orders"
             aria-label={t('myOrders')}
-            className="grid size-11 place-items-center rounded-xl border border-line bg-surface"
+            className="grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-surface hover:border-ink"
           >
             <ReceiptText size={20} />
           </Link>

@@ -17,7 +17,7 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      # mongodb+srv://<user>:<password>@<cluster>/qrpay?retryWrites=true&w=majority
+      # mongodb+srv://<user>:<password>@<cluster>/qrpaymenu_db?retryWrites=true&w=majority
       - key: MONGODB_URI
         sync: false
       # https://<project>.vercel.app, comma-separated if there are several.
@@ -39,6 +39,16 @@ services:
       - key: ENCRYPTION_KEY
         generateValue: true
       - key: SENTRY_DSN
+        sync: false
+      # The test bank is refused in production. Online payments stay hidden until Epoint is added.
+      - key: PAYMENT_PROVIDER
+        value: none
+      # smtps://<user>:<app password>@smtp.gmail.com:465. Free web services cannot reach SMTP
+      # ports: leave it empty there (links go to the log) or use a paid instance.
+      - key: SMTP_URL
+        sync: false
+      # e.g. QR Pay Menu <name@gmail.com>
+      - key: MAIL_FROM
         sync: false
 
   - type: keyvalue

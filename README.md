@@ -319,18 +319,18 @@ Sistem iki hissədən ibarətdir və onların tələbləri fərqlidir:
 | `apps/web` | Vercel                                   | Adi Next.js tətbiqidir                                                                       |
 | `apps/api` | Render (Docker)                          | Daim işləyən server lazımdır: Socket.IO və Redis bağlantısı. Vercel funksiyaları uyğun deyil |
 | Redis      | Render Key Value (API ilə birgə yaranır) | Yalnız Render-in daxili şəbəkəsindən açıqdır                                                 |
-| MongoDB    | MongoDB Atlas, ayrıca `qrpay` bazası     | Başqa tətbiqlərin bazası ilə qarışmır                                                        |
+| MongoDB    | MongoDB Atlas, ayrıca `qrpaymenu_db`     | Başqa tətbiqlərin bazası ilə qarışmır                                                        |
 
 Şəkillər MongoDB-də saxlanılır (`images` kolleksiyası), ona görə diski olmayan və ya diski hər
 başlanğıcda silinən hostinqlərdə də itmir.
 
 ### 1. MongoDB Atlas
 
-1. **Database Access:** bu sistem üçün ayrıca istifadəçi yaradın, hüququ yalnız `qrpay` bazasına
+1. **Database Access:** bu sistem üçün ayrıca istifadəçi yaradın, hüququ yalnız `qrpaymenu_db` bazasına
    `readWrite` olsun. Menyu başqa bazadan idxal olunursa (aşağıda), həmin baza üçün `read` əlavə edin.
 2. **Network Access:** Render-in pulsuz planının sabit IP-si yoxdur, ona görə `0.0.0.0/0` əlavə
    etmək lazımdır. Bu halda bazanı yalnız güclü parol qoruyur.
-3. Bağlantı sətri baza adı ilə: `mongodb+srv://<user>:<parol>@<klaster>/qrpay?retryWrites=true&w=majority`.
+3. Bağlantı sətri baza adı ilə: `mongodb+srv://<user>:<parol>@<klaster>/qrpaymenu_db?retryWrites=true&w=majority`.
 
 ### 2. Render (API və Redis)
 
@@ -339,11 +339,19 @@ başlanğıcda silinən hostinqlərdə də itmir.
 
 1. Render → **New → Blueprint** → GitHub repozitoriyasını seçin. Render `render.yaml`-ı oxuyur.
 2. Soruşulan dəyərlər: `MONGODB_URI` (yuxarıdakı sətir), `WEB_ORIGINS` (hələ bilinmirsə,
-   `https://example.com` yazın, Vercel-dən sonra dəyişəcəksiniz), `SENTRY_DSN` (boş qala bilər).
+   `https://example.com` yazın, Vercel-dən sonra dəyişəcəksiniz), `SENTRY_DSN` (boş qala bilər),
+   `SMTP_URL` və `MAIL_FROM` (e-poçt üçün, aşağıdakı qeydə baxın).
 3. **Apply.** Build bitəndən sonra `https://<servis>.onrender.com/readyz` `"status":"ready"` qaytarmalıdır.
 4. `ENCRYPTION_KEY`-in dəyərini (Environment bölməsi) etibarlı yerdə saxlayın.
 
 Pulsuz plan 15 dəqiqə sorğu gəlməyəndə yatır, ilk sorğu ~1 dəqiqə gecikə bilər.
+
+**E-poçt:** Render-in pulsuz veb servisləri SMTP portlarına (25, 465, 587) çıxa bilmir. Gmail SMTP
+yalnız ödənişli instansda (Starter və yuxarı) işləyir. Pulsuz planda `SMTP_URL`-i boş saxlayın:
+parol bərpası linkləri onda Render loqlarına yazılır.
+
+`PAYMENT_PROVIDER` istehsalda `none`-dır: test bankı (`mock`) orada qəbul olunmur, onlayn ödəniş
+Epoint qoşulana qədər görünmür. Nağd və POS terminal işləyir.
 
 ### 3. Vercel (web)
 
@@ -357,7 +365,7 @@ Pulsuz plan 15 dəqiqə sorğu gəlməyəndə yatır, ilk sorğu ~1 dəqiqə gec
 
 ### 4. Məlumat
 
-Bu əmrlər kompüterinizdən, `MONGODB_URI` Atlas-dakı `qrpay` bazasını göstərəndə işlədilir:
+Bu əmrlər kompüterinizdən, `MONGODB_URI` Atlas-dakı `qrpaymenu_db` bazasını göstərəndə işlədilir:
 
 ```bash
 pnpm seed --remote                                          # demo məkan, işçilər, 10 masa
