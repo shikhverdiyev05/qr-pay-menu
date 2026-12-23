@@ -120,9 +120,9 @@ function Frame({ user, children }: { user: SessionUser; children: ReactNode }) {
   const venueName = venue.data?.name ?? (hasVenue ? '' : t('platformName'));
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
       <aside className="sticky top-0 z-30 flex flex-wrap items-center gap-2 border-b border-line bg-header px-3 pt-2 print:hidden lg:h-dvh lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-0 lg:border-r lg:border-b-0 lg:p-0">
-        <div className="mr-auto flex min-w-0 items-center gap-3 lg:mr-0 lg:border-b lg:border-line lg:px-5 lg:py-5">
+        <div className="mr-auto flex min-w-0 items-center gap-3 lg:mr-0 lg:border-b lg:border-line lg:px-4 lg:py-4">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-on-accent">
             <Coffee size={20} aria-hidden />
           </span>
@@ -134,10 +134,10 @@ function Frame({ user, children }: { user: SessionUser; children: ReactNode }) {
 
         <nav
           aria-label={t('sections')}
-          className="order-last -mx-3 flex w-[calc(100%+1.5rem)] gap-1 overflow-x-auto px-3 pt-1 pb-2 lg:order-none lg:mx-0 lg:w-auto lg:flex-1 lg:flex-col lg:gap-5 lg:overflow-y-auto lg:p-3"
+          className="no-scrollbar order-last -mx-3 flex w-[calc(100%+1.5rem)] gap-1 overflow-x-auto px-3 pt-1 pb-2 lg:order-none lg:mx-0 lg:w-auto lg:flex-1 lg:flex-col lg:gap-4 lg:overflow-y-auto lg:p-3"
         >
           {groups.map((group) => (
-            <div key={group.key} className="flex shrink-0 gap-1 lg:flex-col">
+            <div key={group.key} className="flex shrink-0 gap-1 lg:flex-col lg:gap-0.5">
               {showGroups && (
                 <p
                   aria-hidden
@@ -153,7 +153,7 @@ function Frame({ user, children }: { user: SessionUser; children: ReactNode }) {
                     key={href}
                     href={href}
                     aria-current={active ? 'page' : undefined}
-                    className={`flex min-h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-sm font-semibold ${
+                    className={`flex min-h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-sm font-semibold lg:min-h-10 ${
                       active
                         ? 'bg-accent text-on-accent'
                         : 'text-muted hover:bg-surface hover:text-ink'

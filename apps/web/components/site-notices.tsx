@@ -1,5 +1,6 @@
 'use client';
 
+import { Cookie } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useSyncExternalStore } from 'react';
 import { Link } from '@/i18n/navigation';
@@ -38,16 +39,21 @@ export function SiteNotices() {
       {!seen && (
         <aside
           aria-label={t('cookieTitle')}
-          className="mx-auto flex max-w-2xl flex-wrap items-center gap-3 border-t border-line bg-surface p-4 text-sm print:hidden"
+          className="notice-pop fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 grid gap-3 rounded-2xl border border-line bg-surface p-4 text-sm shadow-xl shadow-ink/10 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-96 print:hidden"
         >
-          <p className="flex-1 basis-60">
-            {t('cookieText')}{' '}
-            <Link href="/legal/cookies" className="underline">
-              {t('cookieMore')}
-            </Link>
-          </p>
+          <div className="flex gap-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-header text-brand">
+              <Cookie size={18} aria-hidden />
+            </span>
+            <p className="leading-relaxed">
+              {t('cookieText')}{' '}
+              <Link href="/legal/cookies" className="font-semibold underline underline-offset-2">
+                {t('cookieMore')}
+              </Link>
+            </p>
+          </div>
           <Button
-            variant="secondary"
+            className="w-full"
             onClick={() => {
               localStorage.setItem(COOKIE_KEY, '1');
               window.dispatchEvent(new Event('storage'));

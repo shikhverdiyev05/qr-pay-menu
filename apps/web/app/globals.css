@@ -78,6 +78,18 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
+/* Thin scroll bars in the colours of the page, so they do not draw the eye. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+/* Still scrolls by wheel, touch and keyboard, without a visible bar. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
 button:not(:disabled) {
   cursor: pointer;
 }
@@ -89,6 +101,9 @@ button:not(:disabled) {
   background: rgb(0 0 0 / 0.5);
 }
 @media (prefers-reduced-motion: no-preference) {
+  .notice-pop {
+    animation: rise 0.3s ease-out;
+  }
   .sheet[open] {
     animation: rise 0.22s ease-out;
   }
