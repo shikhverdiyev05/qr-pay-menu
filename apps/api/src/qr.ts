@@ -1,9 +1,11 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { networkInterfaces } from 'node:os';
 import { join } from 'node:path';
+import { tableQrPath } from '@qrpay/shared';
 import mongoose from 'mongoose';
 import QRCode from 'qrcode';
 import { connectDb } from './config/db';
+import { backfillTableAddresses } from './migrations';
 import { Table, Venue } from './models';
 
 // Usage: pnpm qr [--venue=demo-coffee] [--url=https://menu.example.com]
@@ -31,14 +33,16 @@ await connectDb();
 try {
   const venue = await Venue.findOne({ slug });
   if (!venue) throw new Error(`Venue "${slug}" not found. Run "pnpm seed" first`);
+  // Tables from before the /masa/<number>/<code> address get theirs first.
+  await backfillTableAddresses();
   const tables = await Table.find({ venueId: venue._id, isActive: true })
-    .sort({ name: 1 })
+    .sort({ number: 1, name: 1 })
     .collation({ locale: 'en', numericOrdering: true });
 
   await mkdir(folder, { recursive: true });
   const cards: string[] = [];
   for (const table of tables) {
-    const url = `${baseUrl}/t/${table.qrToken}`;
+    const url = `${baseUrl}${tableQrPath({ number: table.number ?? 0, code: table.code ?? '' })}`;
     const file = `${table.name.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}.png`;
     await QRCode.toFile(join(folder, file), url, { width: 800, errorCorrectionLevel: 'M' });
     cards.push(

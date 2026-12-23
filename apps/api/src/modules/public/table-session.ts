@@ -1,5 +1,6 @@
-import type { TableSessionView } from '@qrpay/shared';
+import type { TableSessionView, startTableSessionSchema } from '@qrpay/shared';
 import type { CookieOptions, Request, RequestHandler, Response } from 'express';
+import type { z } from 'zod';
 import { isProduction } from '../../config/env';
 import { readCookie } from '../../lib/cookies';
 import { hashToken, randomToken } from '../../lib/crypto';
@@ -7,6 +8,8 @@ import { AppError, unauthorized } from '../../lib/errors';
 import { isWithinHours } from '../../lib/opening-hours';
 import { acceptedPaymentTypes } from '../orders/payment-types';
 import { Table, TableSession, Venue, type VenueDoc } from '../../models';
+
+type TableScan = z.infer<typeof startTableSessionSchema>;
 
 export const TABLE_COOKIE = 'qp_table';
 const SESSION_TTL_MS = 4 * 60 * 60 * 1000;
@@ -39,8 +42,10 @@ export async function findTableSession(token: string | undefined) {
 export type TableSessionContext = NonNullable<Awaited<ReturnType<typeof findTableSession>>>;
 
 /** Scanning the same table again keeps the session, so the customer's orders stay visible. */
-export async function startTableSession(req: Request, res: Response, qrToken: string) {
-  const table = await Table.findOne({ qrToken, isActive: true }).setOptions(CROSS_TENANT);
+export async function startTableSession(req: Request, res: Response, scan: TableScan) {
+  const filter =
+    'token' in scan ? { qrToken: scan.token } : { number: scan.number, code: scan.code };
+  const table = await Table.findOne({ ...filter, isActive: true }).setOptions(CROSS_TENANT);
   const venue =
     table && (await Venue.findOne({ _id: table.venueId, status: { $ne: 'suspended' } }));
   if (!table || !venue) {

@@ -1,19 +1,24 @@
 import type { Locale } from '@qrpay/shared';
-import { LegalLinks } from '@/components/legal-links';
+import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { CoffeeSite } from '@/components/site/coffee-site';
+
+/** The venue whose site the home page is. Each sold copy sets its own. */
+const SITE_VENUE = process.env.NEXT_PUBLIC_SITE_VENUE ?? 'demo-coffee';
+const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME ?? 'Demo Coffee';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const t = await getTranslations({ locale: (await params).locale as Locale, namespace: 'site' });
+  return { title: `${SITE_NAME} — ${t('nav.menu')}`, description: t('heroText') };
+}
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   // The layout answers 404 for any other value.
   const locale = (await params).locale as Locale;
   setRequestLocale(locale);
-  const t = await getTranslations('home');
-  return (
-    <div className="grid min-h-dvh grid-rows-[1fr_auto]">
-      <main className="mx-auto max-w-md place-content-center p-8 text-center">
-        <h1 className="text-2xl font-semibold">{t('title')}</h1>
-        <p className="mt-2">{t('description')}</p>
-      </main>
-      <LegalLinks />
-    </div>
-  );
+  return <CoffeeSite slug={SITE_VENUE} fallbackName={SITE_NAME} />;
 }

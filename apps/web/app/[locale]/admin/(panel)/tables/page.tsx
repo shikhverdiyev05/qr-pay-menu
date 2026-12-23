@@ -1,6 +1,6 @@
 'use client';
 
-import type { TableView } from '@qrpay/shared';
+import { tableQrPath, type TableView } from '@qrpay/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Pencil, Plus, Printer, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -43,14 +43,17 @@ function Tables() {
   const ready = /^https?:\/\/[^/\s]+$/.test(site.replace(/\/+$/, ''));
   const active = tables.data?.filter((table) => table.isActive) ?? [];
   const codes = useQuery({
-    queryKey: ['qr', site, venue.data?.logoUrl, active.map((a) => a.qrToken)],
+    queryKey: ['qr', site, venue.data?.logoUrl, active.map((a) => tableQrPath(a))],
     enabled: ready && venue.isSuccess && active.length > 0,
     staleTime: Infinity,
     queryFn: async () => {
       const base = site.replace(/\/+$/, '');
       const images: Record<string, string> = {};
-      for (const { id, qrToken } of active) {
-        images[id] = await drawTableQr(`${base}/t/${qrToken}`, venue.data?.logoUrl ?? null);
+      for (const table of active) {
+        images[table.id] = await drawTableQr(
+          `${base}${tableQrPath(table)}`,
+          venue.data?.logoUrl ?? null,
+        );
       }
       return images;
     },
@@ -93,6 +96,7 @@ function Tables() {
                 <h2 className="text-lg font-semibold">{table.name}</h2>
                 <span className="text-sm text-muted">{table.zone}</span>
               </div>
+              <p className="font-mono text-xs text-muted">{tableQrPath(table)}</p>
               {table.isActive ? (
                 image ? (
                   <img

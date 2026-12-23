@@ -9,13 +9,22 @@ import {
 import { Secret, TOTP } from 'otpauth';
 import { PASSWORD } from '../settings';
 
-/** QR tokens of the demo tables, written by scripts/start-api.mjs. */
-export const tableToken = (name: string): string => {
-  const tokens = JSON.parse(readFileSync('.e2e/tables.json', 'utf8')) as Record<string, string>;
-  const token = tokens[name];
-  if (!token) throw new Error(`No demo table called ${name}`);
-  return token;
+/** A demo table's QR addresses, written by scripts/start-api.mjs. */
+const demoTable = (name: string): { token: string; path: string } => {
+  const tables = JSON.parse(readFileSync('.e2e/tables.json', 'utf8')) as Record<
+    string,
+    { token: string; path: string }
+  >;
+  const table = tables[name];
+  if (!table) throw new Error(`No demo table called ${name}`);
+  return table;
 };
+
+/** The address printed on a table's QR code: /masa/<number>/<code>. */
+export const tableUrl = (name: string): string => demoTable(name).path;
+
+/** The first QR address, /t/<token>, which printed codes still carry. */
+export const tableToken = (name: string): string => demoTable(name).token;
 
 /**
  * Fails the test on a script error, anything the Content-Security-Policy blocked or a missing

@@ -66,6 +66,9 @@ async function seed(): Promise<void> {
     name: 'Demo Coffee',
     slug: SLUG,
     address: 'Bakı, Azərbaycan',
+    phone: '+994 50 000 00 00',
+    email: 'hello@demo.test',
+    instagram: 'democoffee',
     serviceFeeBps: 1000,
     workingHours: [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, open: '00:00', close: '00:00' })),
   });

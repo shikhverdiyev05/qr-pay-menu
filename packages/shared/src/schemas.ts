@@ -44,7 +44,14 @@ export type CreateUserInput = z.infer<typeof createUserSchema>;
 export const MAX_ITEM_QUANTITY = 50;
 export const MAX_NOTE_LENGTH = 200;
 
-export const startTableSessionSchema = z.strictObject({ token: z.string().min(16).max(64) });
+/** The table code of /masa/<number>/<code>: letters and digits that are not easily confused. */
+export const tableCodeSchema = z.string().regex(/^[a-hj-km-np-z2-9]{6}$/);
+
+/** A scanned QR code: the address /masa/<number>/<code>, or the older /t/<token>. */
+export const startTableSessionSchema = z.union([
+  z.strictObject({ token: z.string().min(16).max(64) }),
+  z.strictObject({ number: z.coerce.number().int().min(1).max(999), code: tableCodeSchema }),
+]);
 
 /** Carries no prices: the server reads them from the menu. */
 export const createOrderSchema = z.strictObject({
@@ -154,6 +161,22 @@ const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 export const venueSettingsSchema = z.strictObject({
   name: z.string().trim().min(1).max(120),
   address: z.string().trim().max(300).nullable(),
+  /** The public site's contact details; left out, they stay as they are. */
+  phone: z
+    .string()
+    .trim()
+    .regex(/^\+?[\d\s()-]{5,30}$/)
+    .nullable()
+    .optional(),
+  email: emailSchema.nullable().optional(),
+  /** The account name, without the @. */
+  instagram: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9._]{1,30}$/i)
+    .nullable()
+    .optional(),
+  about: z.string().trim().max(1000).nullable().optional(),
   primaryColor: z
     .string()
     .regex(/^#[0-9a-f]{6}$/i)

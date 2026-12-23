@@ -2,15 +2,17 @@ import mongoose from 'mongoose';
 import { connectDb } from './config/db';
 import { redis } from './config/redis';
 import { logger } from './lib/logger';
+import { backfillTableAddresses } from './migrations';
 import './models';
 
 /**
- * Builds the indexes of every model. Production instances do not build them at start (autoIndex
- * is off), so this runs once per deploy, before the new version takes traffic.
+ * Fills fields that older documents lack, then builds the indexes of every model. Production
+ * instances do not build indexes at start (autoIndex is off), so this runs before the server.
  * It never drops anything: indexes the code no longer declares are only listed.
  */
 await connectDb();
 try {
+  await backfillTableAddresses();
   for (const model of Object.values(mongoose.models)) {
     await model.createCollection().catch(() => undefined);
     await model.createIndexes();

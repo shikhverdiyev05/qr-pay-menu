@@ -52,6 +52,10 @@ function SettingsForm({ venue, onSaved }: { venue: VenueView; onSaved: () => voi
   const payment = useTranslations('payment');
   const [name, setName] = useState(venue.name);
   const [address, setAddress] = useState(venue.address ?? '');
+  const [phone, setPhone] = useState(venue.phone ?? '');
+  const [email, setEmail] = useState(venue.email ?? '');
+  const [instagram, setInstagram] = useState(venue.instagram ?? '');
+  const [about, setAbout] = useState(venue.about ?? '');
   const [color, setColor] = useState(venue.primaryColor);
   // Basis points and "10,50" percent differ by the same factor as qəpik and manat.
   const [fee, setFee] = useState(moneyInput(venue.serviceFeeBps));
@@ -71,6 +75,10 @@ function SettingsForm({ venue, onSaved }: { venue: VenueView; onSaved: () => voi
     save.mutate({
       name,
       address: address.trim() || null,
+      phone: phone.trim() || null,
+      email: email.trim() || null,
+      instagram: instagram.trim().replace(/^@/, '') || null,
+      about: about.trim() || null,
       primaryColor: color,
       serviceFeeBps: feeBps,
       paymentTypes: types,
@@ -106,6 +114,42 @@ function SettingsForm({ venue, onSaved }: { venue: VenueView; onSaved: () => voi
           required={false}
           onChange={(e) => setAddress(e.target.value)}
         />
+        <Field
+          label={t('phone')}
+          type="tel"
+          value={phone}
+          maxLength={30}
+          pattern="\+?[\d\s()\-]{5,30}"
+          required={false}
+          onChange={(e) => setPhone(e.target.value)}
+        />
+        <Field
+          label={t('email')}
+          type="email"
+          value={email}
+          maxLength={254}
+          required={false}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <Field
+          label={t('instagram')}
+          value={instagram}
+          maxLength={31}
+          pattern="@?[A-Za-z0-9._]{1,30}"
+          required={false}
+          onChange={(e) => setInstagram(e.target.value)}
+        />
+        <label className="grid gap-2 font-semibold">
+          {t('about')}
+          <textarea
+            value={about}
+            maxLength={1000}
+            rows={4}
+            onChange={(e) => setAbout(e.target.value)}
+            className="w-full rounded-xl border border-line bg-bg px-3 py-2 font-normal text-ink"
+          />
+          <span className="text-sm font-normal text-muted">{t('aboutHint')}</span>
+        </label>
         <Field
           label={t('serviceFee')}
           inputMode="decimal"
