@@ -49,7 +49,10 @@
     "SHIFT_NOT_OPEN": "Əvvəlcə kassa növbəsini açın.",
     "SHIFT_ALREADY_OPEN": "Növbə artıq açıqdır. Səhifəni yeniləyin.",
     "NOT_ENOUGH_CASH": "Kassada bu qədər nağd pul yoxdur.",
-    "CASH_TOO_SMALL": "Müştəridən alınan məbləğ yekundan azdır."
+    "CASH_TOO_SMALL": "Müştəridən alınan məbləğ yekundan azdır.",
+    "DISCOUNT_TOO_LARGE": "Endirim sifarişin məbləğindən az olmalıdır.",
+    "DISCOUNT_NOT_ALLOWED": "Endirim yalnız təsdiqlənmiş və ödənilməmiş sifarişə edilə bilər.",
+    "INVALID_SPLIT": "Nağd hissə yekundan az olmalıdır."
   },
   "customer": {
     "scanTitle": "QR kodu skan edin",
@@ -98,7 +101,8 @@
     "refundedOnStop": "Ödədiyiniz pul kartınıza qaytarıldı. Bankdan asılı olaraq hesabınıza bir neçə günə düşə bilər.",
     "legalNote": "Sifariş göndərməklə istifadə şərtləri ilə razılaşırsınız.",
     "readTerms": "Şərtləri oxu",
-    "toPayment": "Ödənişə keç"
+    "toPayment": "Ödənişə keç",
+    "discount": "Endirim"
   },
   "payment": {
     "online": "Onlayn ödəniş",
@@ -119,7 +123,8 @@
       "failed": "Alınmadı",
       "partially_refunded": "Qismən qaytarılıb",
       "refunded": "Qaytarılıb"
-    }
+    },
+    "split": "Nağd + kart"
   },
   "status": {
     "awaiting_payment": "Ödəniş gözlənilir",
@@ -456,7 +461,9 @@
         "shift_closed": "Kassa növbəsi bağlandı",
         "shift_cash_in": "Kassaya pul qoyuldu",
         "shift_cash_out": "Kassadan pul götürüldü",
-        "pos_sale": "Kassada satış"
+        "pos_sale": "Kassada satış",
+        "order_discounted": "Endirim edildi",
+        "order_discount_removed": "Endirim silindi"
       }
     },
     "groupPlatform": "Platforma",
@@ -595,7 +602,23 @@
       "cashGiven": "Alındı",
       "refunded": "Qaytarılıb",
       "print": "Çap et",
-      "startCash": "Növbənin əvvəlində"
+      "startCash": "Növbənin əvvəlində",
+      "discount": "Endirim",
+      "discountAdd": "Endirim et",
+      "discountChange": "Endirimi dəyiş",
+      "discountRemove": "Endirimi sil",
+      "discountType": "Endirimin növü",
+      "discountTypes": {
+        "percent": "Faiz (%)",
+        "amount": "Məbləğ (₼)"
+      },
+      "discountPercent": "Endirim, %",
+      "discountReasonHint": "Məsələn, daimi müştəri",
+      "split": "Nağd + kart",
+      "splitText": "Nağd hissəni yazın, qalanını POS terminaldan çəkin.",
+      "splitCash": "Nağd hissə (₼)",
+      "splitCard": "Kartdan çəkiləcək",
+      "splitDone": "Ödəniş alındı"
     }
   },
   "system": {

@@ -22,7 +22,7 @@ test('the cashier opens a shift, sells, prints a receipt and counts the drawer',
     await page.getByRole('button', { name: 'Satış', exact: true }).click();
     // Takeaway carries no service fee.
     await expect(ticket.getByText('Xidmət haqqı')).toHaveCount(0);
-    await ticket.getByRole('button', { name: 'Nağd' }).click();
+    await ticket.getByRole('button', { name: 'Nağd', exact: true }).click();
     const sheet = page.locator('dialog');
     await sheet.getByLabel('Müştəridən alındı (₼)').fill('4');
     await expect(sheet.getByRole('button', { name: 'Satışı tamamla' })).toBeDisabled();
@@ -63,12 +63,24 @@ test('the cashier opens a shift, sells, prints a receipt and counts the drawer',
     await expect(page.getByRole('listitem').filter({ hasText: 'Bağlı' })).toContainText('−0,50 ₼');
   });
 
-  await test.step('the unpaid order waits on the board', async () => {
+  await test.step('the unpaid order gets a discount and is paid in two ways', async () => {
     await page.getByRole('link', { name: 'Sifarişlər', exact: true }).click();
     const card = page
       .getByRole('listitem')
       .filter({ has: page.getByRole('heading', { name: 'Masa 4' }) });
-    await expect(card.getByRole('button', { name: 'Ödəniş al' })).toBeVisible();
+    // 5,50 less 10% is 4,95; with the 10% service fee 5,45.
+    await card.getByRole('button', { name: 'Endirim et' }).click();
+    const sheet = page.locator('dialog');
+    await sheet.getByRole('button', { name: '10%' }).click();
+    await sheet.getByLabel('Səbəb').fill('Daimi müştəri');
+    await sheet.getByRole('button', { name: 'Təsdiqlə' }).click();
+    await expect(card.getByText('5,45 ₼')).toBeVisible();
+    await card.getByRole('button', { name: 'Ödəniş al' }).click();
+    await sheet.getByRole('button', { name: 'Nağd + kart' }).click();
+    await sheet.getByLabel('Nağd hissə (₼)').fill('2');
+    await expect(sheet.getByText('3,45 ₼')).toBeVisible();
+    await sheet.getByRole('button', { name: 'Ödəniş alındı' }).click();
+    await expect(card).toContainText('Nağd + kart · Ödənilib');
     await expect(
       page
         .getByRole('listitem')

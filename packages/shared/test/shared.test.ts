@@ -6,6 +6,7 @@ import {
   assertPaymentTransition,
   assignableRoles,
   calculateTotals,
+  discountAmount,
   canSettleOffline,
   canStartPayment,
   canTransitionOrder,
@@ -115,6 +116,15 @@ describe('money', () => {
     expect(calculateTotals(line(105), 1000)).toEqual({ subtotal: 105, serviceFee: 11, total: 116 });
     expect(calculateTotals(line(104), 1000).serviceFee).toBe(10);
     expect(calculateTotals([], 1000).total).toBe(0);
+    // The fee is counted after the discount, which cannot exceed the subtotal.
+    expect(calculateTotals(line(1000), 1000, 250)).toEqual({
+      subtotal: 1000,
+      serviceFee: 75,
+      total: 825,
+    });
+    expect(() => calculateTotals(line(100), 0, 101)).toThrow(RangeError);
+    expect(discountAmount(105, { type: 'percent', value: 10 })).toBe(11);
+    expect(discountAmount(105, { type: 'amount', value: 10 })).toBe(10);
   });
 
   it('rejects fractional, negative and zero-quantity input', () => {

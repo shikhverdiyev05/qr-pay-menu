@@ -1,8 +1,10 @@
 import {
   hasPermission,
   objectIdSchema,
+  orderDiscountSchema,
   settlePaymentSchema,
   updateOrderStatusSchema,
+  type DiscountInput,
 } from '@qrpay/shared';
 import { Router } from 'express';
 import { audit } from '../../lib/audit';
@@ -12,9 +14,11 @@ import { authorize, currentUser, tenantId } from '../../middleware/auth';
 import { Order } from '../../models';
 import { forVenue } from '../../models/tenant-repository';
 import { refundBeforeStop } from '../payments/online';
-import { changeOrderStatus, settleOffline, toOrderView } from './service';
+import { changeOrderStatus, setDiscount, settleOffline, toOrderView } from './service';
 
 export const ordersRouter = Router();
+
+const discountChange = (d: DiscountInput) => (d.type === 'percent' ? { percent: d.value } : {});
 
 /** The live board: everything that still needs work, oldest first. */
 ordersRouter.get('/', authorize('order:read'), async (req, res) => {
@@ -59,15 +63,33 @@ ordersRouter.patch('/:id/status', authorize('order:update_status'), async (req, 
   ok(res, toOrderView(order));
 });
 
+ordersRouter.put('/:id/discount', authorize('order:discount'), async (req, res) => {
+  const id = objectIdSchema.parse(req.params.id);
+  const { discount } = orderDiscountSchema.parse(req.body);
+  const order = await setDiscount(tenantId(req), id, discount, currentUser(req)._id);
+  await audit(req, {
+    action: discount ? 'order.discounted' : 'order.discount_removed',
+    targetType: 'Order',
+    targetId: id,
+    changes: {
+      orderNumber: order.orderNumber,
+      ...(discount
+        ? { ...discountChange(discount), amount: order.discount?.amount, reason: discount.reason }
+        : {}),
+    },
+  });
+  ok(res, toOrderView(order));
+});
+
 ordersRouter.post('/:id/settle', authorize('payment:settle'), async (req, res) => {
   const id = objectIdSchema.parse(req.params.id);
-  const { method } = settlePaymentSchema.parse(req.body);
-  const order = await settleOffline(tenantId(req), id, method, currentUser(req)._id);
+  const tender = settlePaymentSchema.parse(req.body);
+  const order = await settleOffline(tenantId(req), id, tender, currentUser(req)._id);
   await audit(req, {
     action: 'payment.settled',
     targetType: 'Order',
     targetId: id,
-    changes: { method, amount: order.total },
+    changes: { ...tender, amount: order.total },
   });
   ok(res, toOrderView(order));
 });

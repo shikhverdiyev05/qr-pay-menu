@@ -4,7 +4,9 @@ import {
   canSettleOffline,
   lineTotal,
   type CreateOrderInput,
-  type OfflinePaymentType,
+  discountAmount,
+  type DiscountInput,
+  type PosOrderInput,
   type OrderView,
   type UpdateOrderStatusInput,
 } from '@qrpay/shared';
@@ -45,7 +47,15 @@ export const toOrderView = (order: OrderDoc): OrderView => ({
     note: item.note ?? null,
     lineTotal: item.lineTotal,
   })),
+  split: Boolean(order.split),
   subtotal: order.subtotal,
+  // The reason stays in the audit log: guests see this view too.
+  discount: order.discount
+    ? {
+        amount: order.discount.amount,
+        percent: order.discount.type === 'percent' ? order.discount.value : null,
+      }
+    : null,
   serviceFee: order.serviceFee,
   total: order.total,
   note: order.customerNote ?? null,
@@ -196,44 +206,103 @@ export async function changeOrderStatus(
   return { order, from };
 }
 
-interface ManualPayment {
-  method: OfflinePaymentType;
-  receivedBy: Types.ObjectId;
-  shiftId?: Types.ObjectId;
-  cashReceived?: number;
+export type Tender = NonNullable<PosOrderInput['payment']>;
+
+/** The payments a tender makes. Their sum is always the whole order. */
+function partsOf(total: number, tender: Tender) {
+  if (tender.method !== 'split') return [{ ...tender, amount: total }];
+  if (tender.cashAmount >= total) {
+    throw new AppError(400, 'INVALID_SPLIT', 'The cash part must be less than the total');
+  }
+  return [
+    { method: 'cash' as const, amount: tender.cashAmount },
+    { method: 'pos' as const, amount: total - tender.cashAmount },
+  ];
 }
 
-/** Writes a manual payment for the whole order. Runs inside the caller's transaction. */
+/** Writes the manual payments of a whole order. Runs inside the caller's transaction. */
 export async function payInFull(
   order: OrderDoc,
-  payment: ManualPayment,
+  tender: Tender,
+  { receivedBy, shiftId }: { receivedBy: Types.ObjectId; shiftId?: Types.ObjectId },
   session: ClientSession,
 ): Promise<void> {
+  const parts = partsOf(order.total, tender);
   await Payment.create(
-    [
-      {
-        venueId: order.venueId,
-        orderId: order._id,
-        provider: 'manual' as const,
-        amount: order.total,
-        currency: order.currency,
-        status: 'paid' as const,
-        ...payment,
-      },
-    ],
-    { session },
+    parts.map((part) => ({
+      venueId: order.venueId,
+      orderId: order._id,
+      provider: 'manual' as const,
+      currency: order.currency,
+      status: 'paid' as const,
+      receivedBy,
+      shiftId,
+      ...part,
+    })),
+    { session, ordered: true },
   );
-  order.paymentType = payment.method;
+  if (tender.method === 'split') {
+    const cash = tender.cashAmount;
+    const pos = order.total - cash;
+    order.split = { cash, pos };
+    order.paymentType = cash > pos ? 'cash' : 'pos';
+  } else {
+    order.paymentType = tender.method;
+  }
   order.paymentStatus = 'paid';
   order.paidAmount = order.total;
   await order.save({ session });
+}
+
+/** What the order costs with a discount, or without one. */
+export function discountedTotals(
+  lines: Parameters<typeof calculateTotals>[0],
+  serviceFeeBps: number,
+  input: DiscountInput | null | undefined,
+  byUserId: Types.ObjectId,
+) {
+  if (!input) return { discount: undefined, ...calculateTotals(lines, serviceFeeBps) };
+  const { subtotal } = calculateTotals(lines, 0);
+  const amount = discountAmount(subtotal, input);
+  // A free order would leave nothing to pay, so nothing could close it.
+  if (amount >= subtotal) {
+    throw new AppError(400, 'DISCOUNT_TOO_LARGE', 'The discount must be less than the order');
+  }
+  return {
+    discount: { ...input, amount, byUserId },
+    ...calculateTotals(lines, serviceFeeBps, amount),
+  };
+}
+
+/** Gives, changes or removes the discount of an accepted order that is not paid yet. */
+export async function setDiscount(
+  venueId: Types.ObjectId,
+  orderId: string,
+  input: DiscountInput | null,
+  byUserId: Types.ObjectId,
+): Promise<OrderDoc> {
+  const order = await forVenue(Order, venueId).findOne({ _id: orderId });
+  if (!order) throw notFound('Order not found');
+  if (!canSettleOffline(order.status, order.paymentStatus, order.paymentType)) {
+    throw conflict('DISCOUNT_NOT_ALLOWED', 'Only an accepted, unpaid order can be discounted');
+  }
+  const lines = order.items.map((item) => ({
+    unitPrice: item.unitPrice,
+    modifierPrices: item.modifiers.map((m) => m.price),
+    quantity: item.quantity,
+  }));
+  order.set(discountedTotals(lines, order.serviceFeeBps, input, byUserId));
+  // Fails with 409 if the order was paid or changed in the meantime.
+  await order.save();
+  announceOrder(order);
+  return order;
 }
 
 /** Records cash or a card-terminal payment for the full amount of the order. */
 export async function settleOffline(
   venueId: Types.ObjectId,
   orderId: string,
-  method: OfflinePaymentType,
+  tender: Tender,
   receivedBy: Types.ObjectId,
 ): Promise<OrderDoc> {
   // The payment record and the order change together or not at all.
@@ -245,7 +314,7 @@ export async function settleOffline(
       throw conflict('PAYMENT_NOT_ALLOWED', 'This order cannot be paid at the table right now');
     }
     const shift = await touchOpenShift(venueId, session);
-    await payInFull(doc, { method, receivedBy, shiftId: shift?._id }, session);
+    await payInFull(doc, tender, { receivedBy, shiftId: shift?._id }, session);
     return doc;
   });
   announceOrder(order);

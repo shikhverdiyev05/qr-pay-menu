@@ -49,7 +49,10 @@
     "SHIFT_NOT_OPEN": "Open a register shift first.",
     "SHIFT_ALREADY_OPEN": "A shift is already open. Refresh the page.",
     "NOT_ENOUGH_CASH": "There is not that much cash in the drawer.",
-    "CASH_TOO_SMALL": "The cash received is less than the total."
+    "CASH_TOO_SMALL": "The cash received is less than the total.",
+    "DISCOUNT_TOO_LARGE": "The discount must be less than the order.",
+    "DISCOUNT_NOT_ALLOWED": "Only an accepted, unpaid order can be discounted.",
+    "INVALID_SPLIT": "The cash part must be less than the total."
   },
   "customer": {
     "scanTitle": "Scan the QR code",
@@ -98,7 +101,8 @@
     "refundedOnStop": "Your payment was refunded to your card. Depending on your bank it may take a few days to appear.",
     "legalNote": "By sending the order you accept the terms of service.",
     "readTerms": "Read the terms",
-    "toPayment": "Continue to payment"
+    "toPayment": "Continue to payment",
+    "discount": "Discount"
   },
   "payment": {
     "online": "Online payment",
@@ -119,7 +123,8 @@
       "failed": "Failed",
       "partially_refunded": "Partly refunded",
       "refunded": "Refunded"
-    }
+    },
+    "split": "Cash + card"
   },
   "status": {
     "awaiting_payment": "Waiting for payment",
@@ -456,7 +461,9 @@
         "shift_closed": "Register shift closed",
         "shift_cash_in": "Cash put in the drawer",
         "shift_cash_out": "Cash taken from the drawer",
-        "pos_sale": "Sale at the register"
+        "pos_sale": "Sale at the register",
+        "order_discounted": "Discount given",
+        "order_discount_removed": "Discount removed"
       }
     },
     "groupPlatform": "Platform",
@@ -595,7 +602,23 @@
       "cashGiven": "Received",
       "refunded": "Refunded",
       "print": "Print",
-      "startCash": "At the start"
+      "startCash": "At the start",
+      "discount": "Discount",
+      "discountAdd": "Add discount",
+      "discountChange": "Change discount",
+      "discountRemove": "Remove discount",
+      "discountType": "Kind of discount",
+      "discountTypes": {
+        "percent": "Percent (%)",
+        "amount": "Amount (₼)"
+      },
+      "discountPercent": "Discount, %",
+      "discountReasonHint": "For example, a regular guest",
+      "split": "Cash + card",
+      "splitText": "Enter the cash part and charge the rest on the card terminal.",
+      "splitCash": "Cash part (₼)",
+      "splitCard": "To charge on the card",
+      "splitDone": "Payment taken"
     }
   },
   "system": {

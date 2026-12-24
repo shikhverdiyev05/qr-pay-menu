@@ -1,6 +1,7 @@
 import {
   cashMovementSchema,
   closeShiftSchema,
+  hasPermission,
   objectIdSchema,
   openShiftSchema,
   pageQuerySchema,
@@ -10,6 +11,7 @@ import {
 } from '@qrpay/shared';
 import { Router } from 'express';
 import { audit } from '../../lib/audit';
+import { forbidden } from '../../lib/errors';
 import { ok } from '../../lib/respond';
 import { authorize, currentUser, tenantId } from '../../middleware/auth';
 import { CashShift } from '../../models';
@@ -88,6 +90,7 @@ posRouter.get('/shifts', authorize('report:read'), async (req, res) => {
 
 posRouter.post('/orders', authorize('pos:use'), async (req, res) => {
   const input = posOrderSchema.parse(req.body);
+  if (input.discount && !hasPermission(currentUser(req).role, 'order:discount')) throw forbidden();
   const { order, created } = await createPosOrder(tenantId(req), input, currentUser(req)._id);
   if (created) {
     await audit(req, {
@@ -98,6 +101,9 @@ posRouter.post('/orders', authorize('pos:use'), async (req, res) => {
         orderNumber: order.orderNumber,
         amount: order.total,
         method: input.payment?.method ?? 'unpaid',
+        ...(order.discount
+          ? { discount: order.discount.amount, reason: order.discount.reason }
+          : {}),
       },
     });
   }

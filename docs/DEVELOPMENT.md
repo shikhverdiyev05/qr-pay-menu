@@ -83,6 +83,11 @@ Layihənin təqdimatı və deploy bələdçisi [README](../README.md)-dədir. Bu
   anında edilən satış itmir.
 - Kassa sifarişi `source: 'pos'` ilə yaranır, dərhal `confirmed` olur və iş saatlarından asılı deyil.
   Özünlə (`tableName` boşdur) xidmət haqqı tutulmur. Qiyməti yenə server hesablayır.
+- Endirim (`order:discount`: menecer, sahib) faiz və ya məbləğdir, səbəbi yazılır və audit jurnalına
+  düşür. Xidmət haqqı endirimdən sonrakı məbləğdən hesablanır. Yalnız ödənilməmiş sifarişə edilir və
+  sifarişin tam məbləğinə çata bilməz.
+- Bölünmüş ödəniş (`method: 'split'`) bir tranzaksiyada iki ödəniş yazır: nağd və POS. Hər hissə
+  ayrıca qaytarılır, hesabatda hər üsul öz məbləği ilə sayılır (`order.split`).
 - Çap olunan çek **fiskal sənəd deyil**: vergi üçün e-kassa inteqrasiyası ayrıca iş tələb edir.
 
 ### Sifarişin həyat dövrü
