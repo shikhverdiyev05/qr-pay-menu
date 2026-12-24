@@ -50,6 +50,10 @@ export type OfflinePaymentType = (typeof OFFLINE_PAYMENT_TYPES)[number];
 export const PAYMENT_METHODS = ['card', 'apple_pay', 'google_pay', 'pos', 'cash'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
+/** Cash put into or taken out of the drawer apart from sales: change, a supplier, the bank. */
+export const CASH_MOVEMENT_TYPES = ['in', 'out'] as const;
+export type CashMovementType = (typeof CASH_MOVEMENT_TYPES)[number];
+
 /**
  * A guest's booking starts as pending. The venue confirms or declines it, and on the day marks
  * whether the guest came. Either side can cancel.

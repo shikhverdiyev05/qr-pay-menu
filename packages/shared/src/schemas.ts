@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   ALLERGENS,
+  CASH_MOVEMENT_TYPES,
   LOCALES,
   OFFLINE_PAYMENT_TYPES,
   ORDER_STATUSES,
@@ -54,22 +55,24 @@ export const startTableSessionSchema = z.union([
   z.strictObject({ number: z.coerce.number().int().min(1).max(999), code: tableCodeSchema }),
 ]);
 
+const orderItems = z
+  .array(
+    z.strictObject({
+      menuItemId: objectIdSchema,
+      quantity: z.int().min(1).max(MAX_ITEM_QUANTITY),
+      optionIds: z.array(objectIdSchema).max(30),
+      note: z.string().trim().max(MAX_NOTE_LENGTH).optional(),
+    }),
+  )
+  .min(1)
+  .max(50);
+
 /** Carries no prices: the server reads them from the menu. */
 export const createOrderSchema = z.strictObject({
   /** Created once per checkout, so a repeated request returns the same order. */
   clientRequestId: z.uuid(),
   paymentType: z.enum(PAYMENT_TYPES),
-  items: z
-    .array(
-      z.strictObject({
-        menuItemId: objectIdSchema,
-        quantity: z.int().min(1).max(MAX_ITEM_QUANTITY),
-        optionIds: z.array(objectIdSchema).max(30),
-        note: z.string().trim().max(MAX_NOTE_LENGTH).optional(),
-      }),
-    )
-    .min(1)
-    .max(50),
+  items: orderItems,
   note: z.string().trim().max(500).optional(),
 });
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
@@ -285,3 +288,41 @@ export const refundSchema = z.strictObject({
   amount: z.int().min(1),
   reason: z.string().trim().min(3).max(300),
 });
+
+/** 100 000 AZN. Catches an amount typed without the decimal point. */
+const cash = z.int().min(0).max(10_000_000);
+
+export const openShiftSchema = z.strictObject({ openingCash: cash });
+export const cashMovementSchema = z.strictObject({
+  type: z.enum(CASH_MOVEMENT_TYPES),
+  amount: cash.min(1),
+  reason: z.string().trim().min(3).max(200),
+});
+export const closeShiftSchema = z.strictObject({
+  /** What the cashier counted in the drawer. */
+  countedCash: cash,
+  note: z.string().trim().max(300).optional(),
+});
+
+/** A sale entered by the staff. Carries no prices, like a guest's order. */
+export const posOrderSchema = z
+  .strictObject({
+    clientRequestId: z.uuid(),
+    /** Null for takeaway. */
+    tableId: objectIdSchema.nullable(),
+    items: orderItems,
+    note: z.string().trim().max(500).optional(),
+    /** Null when the guest pays later. */
+    payment: z
+      .strictObject({
+        method: z.enum(OFFLINE_PAYMENT_TYPES),
+        /** What the guest handed over, to print the change. Cash only. */
+        cashReceived: cash.optional(),
+      })
+      .nullable(),
+  })
+  .refine((v) => v.payment?.method !== 'pos' || v.payment.cashReceived === undefined, {
+    path: ['payment'],
+    message: 'Only a cash payment has cash received',
+  });
+export type PosOrderInput = z.infer<typeof posOrderSchema>;

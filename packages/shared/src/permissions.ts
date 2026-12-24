@@ -19,6 +19,8 @@ export const PERMISSIONS = [
   'audit:read',
   /** See the table bookings and confirm, decline or mark them. */
   'reservation:manage',
+  /** Work the cash register: open and close a shift, sell at the counter, print receipts. */
+  'pos:use',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -37,6 +39,7 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     'payment:read',
     'report:read',
     'reservation:manage',
+    'pos:use',
   ]),
   staff: new Set<Permission>([
     'venue:read',
@@ -44,6 +47,7 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     'order:update_status',
     'payment:settle',
     'reservation:manage',
+    'pos:use',
   ]),
 };
 

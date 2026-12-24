@@ -8,7 +8,7 @@ import {
   type OrderView,
   type UpdateOrderStatusInput,
 } from '@qrpay/shared';
-import mongoose, { type Types } from 'mongoose';
+import mongoose, { type ClientSession, type Types } from 'mongoose';
 import { AppError, conflict, notFound } from '../../lib/errors';
 import { localDate } from '../../lib/opening-hours';
 import {
@@ -23,6 +23,7 @@ import {
 import { forVenue } from '../../models/tenant-repository';
 import { emitOrder } from '../../realtime/bus';
 import { toText } from '../public/menu';
+import { touchOpenShift } from '../pos/shifts';
 import { acceptedPaymentTypes } from './payment-types';
 import { isVenueOpen, type TableSessionContext } from '../public/table-session';
 
@@ -32,7 +33,7 @@ const MAX_PENDING_PER_SESSION = 5;
 export const toOrderView = (order: OrderDoc): OrderView => ({
   id: order._id.toString(),
   orderNumber: order.orderNumber,
-  tableName: order.tableName,
+  tableName: order.tableName ?? null,
   status: order.status,
   paymentType: order.paymentType,
   paymentStatus: order.paymentStatus,
@@ -53,9 +54,9 @@ export const toOrderView = (order: OrderDoc): OrderView => ({
   createdAt: order.createdAt.toISOString(),
 });
 
-const targetOf = (order: OrderDoc) => ({
+export const targetOf = (order: OrderDoc) => ({
   venueId: order.venueId.toString(),
-  tableSessionId: order.sessionId.toString(),
+  tableSessionId: order.sessionId?.toString() ?? null,
 });
 
 /** Sends the current state of an order to the panel and to the customer's phone. */
@@ -63,7 +64,7 @@ export const announceOrder = (order: OrderDoc): void =>
   emitOrder('order:status_changed', targetOf(order), toOrderView(order));
 
 /** Turns the customer's choice into priced lines, using only prices from the database. */
-async function priceItems(venueId: Types.ObjectId, input: CreateOrderInput['items']) {
+export async function priceItems(venueId: Types.ObjectId, input: CreateOrderInput['items']) {
   const [menuItems, categories] = await Promise.all([
     forVenue(MenuItem, venueId).find({ _id: { $in: input.map((i) => i.menuItemId) } }),
     forVenue(Category, venueId).find({ isActive: true }),
@@ -110,7 +111,7 @@ async function priceItems(venueId: Types.ObjectId, input: CreateOrderInput['item
   });
 }
 
-async function nextOrderNumber(venue: VenueDoc): Promise<string> {
+export async function nextOrderNumber(venue: VenueDoc): Promise<string> {
   const day = localDate(venue.timezone);
   const counter = await OrderCounter.findOneAndUpdate(
     { venueId: venue._id, day },
@@ -195,6 +196,39 @@ export async function changeOrderStatus(
   return { order, from };
 }
 
+interface ManualPayment {
+  method: OfflinePaymentType;
+  receivedBy: Types.ObjectId;
+  shiftId?: Types.ObjectId;
+  cashReceived?: number;
+}
+
+/** Writes a manual payment for the whole order. Runs inside the caller's transaction. */
+export async function payInFull(
+  order: OrderDoc,
+  payment: ManualPayment,
+  session: ClientSession,
+): Promise<void> {
+  await Payment.create(
+    [
+      {
+        venueId: order.venueId,
+        orderId: order._id,
+        provider: 'manual' as const,
+        amount: order.total,
+        currency: order.currency,
+        status: 'paid' as const,
+        ...payment,
+      },
+    ],
+    { session },
+  );
+  order.paymentType = payment.method;
+  order.paymentStatus = 'paid';
+  order.paidAmount = order.total;
+  await order.save({ session });
+}
+
 /** Records cash or a card-terminal payment for the full amount of the order. */
 export async function settleOffline(
   venueId: Types.ObjectId,
@@ -210,25 +244,8 @@ export async function settleOffline(
     if (!canSettleOffline(doc.status, doc.paymentStatus, doc.paymentType)) {
       throw conflict('PAYMENT_NOT_ALLOWED', 'This order cannot be paid at the table right now');
     }
-    await Payment.create(
-      [
-        {
-          venueId,
-          orderId: doc._id,
-          provider: 'manual' as const,
-          method,
-          amount: doc.total,
-          currency: doc.currency,
-          status: 'paid' as const,
-          receivedBy,
-        },
-      ],
-      { session },
-    );
-    doc.paymentType = method;
-    doc.paymentStatus = 'paid';
-    doc.paidAmount = doc.total;
-    await doc.save({ session });
+    const shift = await touchOpenShift(venueId, session);
+    await payInFull(doc, { method, receivedBy, shiftId: shift?._id }, session);
     return doc;
   });
   announceOrder(order);

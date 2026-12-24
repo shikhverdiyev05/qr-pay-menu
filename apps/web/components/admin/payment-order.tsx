@@ -49,7 +49,7 @@ export function PaymentOrder({ payment, onClose }: { payment: PaymentRow; onClos
     })),
   ].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 
-  const title = `${payment.tableName} · № ${shortOrderNumber(payment.orderNumber)}`;
+  const title = `${payment.tableName ?? common('takeaway')} · № ${shortOrderNumber(payment.orderNumber)}`;
   return (
     <Sheet title={title} onClose={onClose}>
       <div className="grid gap-5 p-5">

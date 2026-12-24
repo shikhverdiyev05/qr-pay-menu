@@ -19,7 +19,8 @@ export const setRealtimeServer = (server: RealtimeServer | undefined): void => v
 
 interface OrderTarget {
   venueId: string;
-  tableSessionId: string;
+  /** Null for orders from the register: no phone follows them. */
+  tableSessionId: string | null;
 }
 
 export function emitOrder(
@@ -28,7 +29,7 @@ export function emitOrder(
   order: OrderView,
 ): void {
   io?.of(ADMIN).to(rooms.venue(venueId)).emit(event, order);
-  io?.of(CUSTOMER).to(rooms.tableSession(tableSessionId)).emit(event, order);
+  if (tableSessionId) io?.of(CUSTOMER).to(rooms.tableSession(tableSessionId)).emit(event, order);
 }
 
 export function emitPayment(
@@ -36,6 +37,7 @@ export function emitPayment(
   payment: PaymentStatusView,
 ): void {
   io?.of(ADMIN).to(rooms.venue(venueId)).emit('payment:status_changed', payment);
+  if (!tableSessionId) return;
   io?.of(CUSTOMER).to(rooms.tableSession(tableSessionId)).emit('payment:status_changed', payment);
 }
 

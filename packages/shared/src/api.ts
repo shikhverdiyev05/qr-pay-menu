@@ -1,5 +1,6 @@
 import type {
   Allergen,
+  CashMovementType,
   Currency,
   Locale,
   OrderStatus,
@@ -81,7 +82,8 @@ export const menuItemsOf = (menu: MenuView): MenuItemView[] =>
 export interface OrderView {
   id: string;
   orderNumber: string;
-  tableName: string;
+  /** Null for takeaway sold at the counter. */
+  tableName: string | null;
   status: OrderStatus;
   paymentType: PaymentType;
   paymentStatus: PaymentStatus;
@@ -268,7 +270,8 @@ export interface Page<T> {
 export interface PaymentRow {
   id: string;
   orderNumber: string;
-  tableName: string;
+  /** Null for takeaway. */
+  tableName: string | null;
   amount: number;
   refunded: number;
   method: PaymentMethod | null;
@@ -317,4 +320,63 @@ export interface AuditRow {
   changes: Record<string, unknown> | null;
   ip: string;
   createdAt: string;
+}
+
+/** What the register needs to sell. */
+export interface PosCatalogView {
+  menu: MenuView;
+  tables: { id: string; name: string; zone: string | null }[];
+  /** Added to orders at a table. Takeaway has no service fee. */
+  serviceFeeBps: number;
+}
+
+interface MethodTotals {
+  cash: number;
+  pos: number;
+}
+
+/** One cashier shift: the X report while it is open, the Z report once it is closed. */
+export interface ShiftView {
+  id: string;
+  number: number;
+  status: 'open' | 'closed';
+  openedAt: string;
+  openedBy: string | null;
+  closedAt: string | null;
+  closedBy: string | null;
+  openingCash: number;
+  /** Payments taken by the staff in this shift. Online payments never pass the drawer. */
+  sales: MethodTotals;
+  payments: number;
+  refunds: MethodTotals;
+  cashIn: number;
+  cashOut: number;
+  /** Opening cash + cash sales - cash refunds + put in - taken out. */
+  expectedCash: number;
+  countedCash: number | null;
+  /** Counted minus expected: negative means money is missing. */
+  difference: number | null;
+  note: string | null;
+  movements: {
+    type: CashMovementType;
+    amount: number;
+    reason: string;
+    by: string | null;
+    at: string;
+  }[];
+}
+
+/** A receipt for the guest. It is not a fiscal document. */
+export interface ReceiptView {
+  venue: { name: string; address: string | null; phone: string | null };
+  order: OrderView;
+  payments: {
+    method: PaymentMethod | null;
+    amount: number;
+    refunded: number;
+    /** Cash handed over by the guest, when the cashier entered it. */
+    cashReceived: number | null;
+    receivedBy: string | null;
+    at: string;
+  }[];
 }

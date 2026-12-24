@@ -89,6 +89,8 @@ reportsRouter.get('/', async (req, res) => {
           ],
           tables: [
             paidOnly,
+            // Takeaway has no table.
+            { $match: { tableName: { $type: 'string' } } },
             { $group: { _id: '$tableName', ...sums } },
             { $sort: { revenue: -1 } },
             { $limit: 5 },
@@ -136,7 +138,7 @@ const decimal = (amount: number) =>
 interface OrderRow {
   orderNumber: string;
   createdAt: Date;
-  tableName: string;
+  tableName?: string;
   status: string;
   paymentType: string;
   paymentStatus: string;
@@ -166,7 +168,7 @@ reportsRouter.get('/orders.csv', async (req, res) => {
   const lines = rows.map((o) => [
     o.orderNumber,
     time.format(o.createdAt),
-    o.tableName,
+    o.tableName ?? 'Özünlə',
     o.status,
     o.paymentType,
     o.paymentStatus,

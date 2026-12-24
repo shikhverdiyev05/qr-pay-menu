@@ -31,6 +31,7 @@ export default function PaymentsPage() {
 const METHODS = ['cash', 'pos', 'card', 'apple_pay', 'google_pay'] as const;
 
 function Payments() {
+  const common = useTranslations('admin');
   const t = useTranslations('admin.payments');
   const payment = useTranslations('payment');
   const dates = useDates();
@@ -80,7 +81,7 @@ function Payments() {
           <li key={p.id} className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4">
             <div className="mr-auto">
               <p className="font-semibold">
-                {p.tableName} · № {shortOrderNumber(p.orderNumber)}
+                {p.tableName ?? common('takeaway')} · № {shortOrderNumber(p.orderNumber)}
               </p>
               <p className="text-sm text-muted">
                 {dates.dateTime(p.createdAt)}

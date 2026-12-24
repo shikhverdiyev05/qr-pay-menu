@@ -132,6 +132,10 @@ satılan məhsullar və ən gəlirli masalar. CSV ilə Excel-ə ixrac.
   </tr>
 </table>
 
+**Kassa:** piştaxtada satış, qalığın hesablanması, çek çapı, növbənin açılması və bağlanması.
+
+<img src="docs/screenshots/admin-pos.jpg" alt="Kassa">
+
 **Rezervasiyalar:** günlərə görə siyahı, cavab gözləyənlərin sayı menyuda, bir kliklə təsdiq,
 "gəldi" və "gəlmədi". Telefonla alınan rezervasiya da buradan yazılır.
 
@@ -172,6 +176,8 @@ satılan məhsullar və ən gəlirli masalar. CSV ilə Excel-ə ixrac.
 
 - Canlı sifariş lövhəsi, səs siqnalı
 - Nağd və POS ödənişinin qeydi
+- Kassa: masa və ya özünlə satış, qalıq, çek çapı
+- Kassa növbəsi: X və Z hesabatı, artıq və əskik pul
 - Menyu redaktoru, şəkil yükləmə
 - Masalar və çap üçün QR kodlar (loqo ilə)
 - Rezervasiyalar: təsdiq, rədd, gəldi/gəlmədi
@@ -185,12 +191,12 @@ satılan məhsullar və ən gəlirli masalar. CSV ilə Excel-ə ixrac.
 
 **Rollar**
 
-| Rol              | Nə edə bilər                                                                                      |
-| ---------------- | ------------------------------------------------------------------------------------------------- |
-| İşçi             | Sifarişləri görür, statusunu dəyişir, nağd və POS ödənişini qeyd edir, rezervasiyaları idarə edir |
-| Menecer          | Üstəlik menyu, masalar və QR kodlar, sifariş ləğvi, statistika                                    |
-| Sahib            | Üstəlik işçilər, məkan və saytın ayarları, ödəniş, pulun qaytarılması, audit jurnalı              |
-| Platforma admini | Məkan yaradır, bütün məkanların statistikasına baxır                                              |
+| Rol              | Nə edə bilər                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------ |
+| İşçi             | Sifarişləri görür, statusunu dəyişir, nağd və POS ödənişini qeyd edir, kassada işləyir, rezervasiyaları idarə edir |
+| Menecer          | Üstəlik menyu, masalar və QR kodlar, sifariş ləğvi, statistika, növbə tarixçəsi                                    |
+| Sahib            | Üstəlik işçilər, məkan və saytın ayarları, ödəniş, pulun qaytarılması, audit jurnalı                               |
+| Platforma admini | Məkan yaradır, bütün məkanların statistikasına baxır                                                               |
 
 ## 🔒 Təhlükəsizlik
 
@@ -366,6 +372,8 @@ Fayl strukturu, əmrlər, testlər və kod qaydaları: **[docs/DEVELOPMENT.md](d
 - [x] Kafenin rəsmi saytı: ana səhifə, menyu və qiymətlər, ünvan, xəritə, əlaqə
 - [x] Onlayn masa rezervasiyası və paneldə idarəetmə
 - [x] Yeni QR ünvanı `/masa/<nömrə>/<kod>`, köhnə linklər də işləyir
+- [x] Kassa: piştaxtada satış, çek, növbə hesabatı
+- [ ] Fiskal kassa (e-kassa) inteqrasiyası
 - [ ] Epoint ilə real onlayn ödəniş, Apple Pay və Google Pay
 - [ ] E-poçt və SMS bildirişləri: yeni rezervasiya, təsdiq (HTTP API ilə)
 
