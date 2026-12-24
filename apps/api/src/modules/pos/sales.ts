@@ -1,15 +1,17 @@
-import {
-  calculateTotals,
-  type PosCatalogView,
-  type PosOrderInput,
-  type ReceiptView,
-} from '@qrpay/shared';
+import { type PosCatalogView, type PosOrderInput, type ReceiptView } from '@qrpay/shared';
 import mongoose, { type Types } from 'mongoose';
 import { AppError, notFound } from '../../lib/errors';
 import { Order, Payment, Table, User, Venue, type OrderDoc } from '../../models';
 import { forVenue } from '../../models/tenant-repository';
 import { emitOrder } from '../../realtime/bus';
-import { nextOrderNumber, payInFull, priceItems, targetOf, toOrderView } from '../orders/service';
+import {
+  discountedTotals,
+  nextOrderNumber,
+  payInFull,
+  priceItems,
+  targetOf,
+  toOrderView,
+} from '../orders/service';
 import { loadMenu } from '../public/menu';
 import { requireOpenShift } from './shifts';
 
@@ -56,11 +58,13 @@ export async function createPosOrder(
   const lines = await priceItems(venueId, input.items);
   // The service fee is for being served at a table.
   const serviceFeeBps = table ? venue.serviceFeeBps : 0;
-  const totals = calculateTotals(
+  const totals = discountedTotals(
     lines.map((l) => l.priced),
     serviceFeeBps,
+    input.discount,
+    byUserId,
   );
-  const cashReceived = input.payment?.cashReceived;
+  const cashReceived = input.payment?.method === 'cash' ? input.payment.cashReceived : undefined;
   if (cashReceived !== undefined && cashReceived < totals.total) {
     throw new AppError(400, 'CASH_TOO_SMALL', 'The cash received is less than the total');
   }
@@ -77,7 +81,7 @@ export async function createPosOrder(
         orderNumber,
         items: lines.map((l) => l.snapshot),
         currency: venue.currency,
-        paymentType: input.payment?.method ?? 'cash',
+        paymentType: input.payment?.method === 'pos' ? 'pos' : 'cash',
         serviceFeeBps,
         ...totals,
         status: 'confirmed',
@@ -86,11 +90,7 @@ export async function createPosOrder(
       });
       await doc.save({ session });
       if (input.payment) {
-        await payInFull(
-          doc,
-          { ...input.payment, receivedBy: byUserId, shiftId: shift._id },
-          session,
-        );
+        await payInFull(doc, input.payment, { receivedBy: byUserId, shiftId: shift._id }, session);
       }
       return doc;
     });

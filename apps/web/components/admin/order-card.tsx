@@ -7,10 +7,11 @@ import {
   hasPermission,
   pickText,
   shortOrderNumber,
-  type OfflinePaymentType,
+  type DiscountInput,
   type OrderStatus,
   type OrderView,
   type Role,
+  type SettlePaymentInput,
 } from '@qrpay/shared';
 import { useMutation } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
@@ -19,6 +20,8 @@ import { Button, ErrorText, Sheet } from '@/components/ui';
 import { Link } from '@/i18n/navigation';
 import { ApiError, authed } from '@/lib/api';
 import { Field } from './auth-form';
+import { DiscountSheet } from './pos/discount-sheet';
+import { SplitSheet } from './pos/split-sheet';
 
 const NEXT = {
   awaiting_payment: null,
@@ -32,7 +35,10 @@ const NEXT = {
   cancelled: null,
 } as const satisfies Record<OrderStatus, OrderStatus | null>;
 
-type Action = { status: OrderStatus; reason?: string } | { method: OfflinePaymentType };
+type Action =
+  | { status: OrderStatus; reason?: string }
+  | SettlePaymentInput
+  | { discount: DiscountInput | null };
 
 interface Props {
   order: OrderView;
@@ -46,16 +52,25 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
   const t = useTranslations('admin');
   const locale = useLocale();
   const payment = useTranslations('payment');
+  const pos = useTranslations('admin.pos');
   const [stopping, setStopping] = useState(false);
   const [settling, setSettling] = useState(false);
+  const [splitting, setSplitting] = useState(false);
+  const [discounting, setDiscounting] = useState(false);
   const change = useMutation({
-    mutationFn: (action: Action) =>
-      'method' in action
+    mutationFn: (action: Action) => {
+      if ('discount' in action) {
+        return authed<OrderView>('PUT', `/admin/orders/${order.id}/discount`, action);
+      }
+      return 'method' in action
         ? authed<OrderView>('POST', `/admin/orders/${order.id}/settle`, action)
-        : authed<OrderView>('PATCH', `/admin/orders/${order.id}/status`, action),
+        : authed<OrderView>('PATCH', `/admin/orders/${order.id}/status`, action);
+    },
     onSuccess: (updated) => {
       setStopping(false);
       setSettling(false);
+      setSplitting(false);
+      setDiscounting(false);
       onChanged(updated);
     },
     onError: (err) => {
@@ -101,11 +116,17 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
       {order.note && <p className="rounded-lg bg-bg p-2 break-words">{order.note}</p>}
       <p className="grid gap-0.5">
         <span className="text-lg font-bold tabular-nums">{formatMoney(order.total)}</span>
+        {order.discount && (
+          <span className="text-sm">
+            {pos('discount')}: −{formatMoney(order.discount.amount)}
+          </span>
+        )}
         <span className={`text-sm ${paid ? 'font-semibold' : 'text-muted'}`}>
-          {payment(order.paymentType)} · {payment(`state.${order.paymentStatus}`)}
+          {order.split ? payment('split') : payment(order.paymentType)} ·{' '}
+          {payment(`state.${order.paymentStatus}`)}
         </span>
       </p>
-      {!stopping && !settling && <ErrorText error={change.error} />}
+      {!stopping && !settling && !splitting && !discounting && <ErrorText error={change.error} />}
       <div className="grid gap-2">
         {canAdvance && (
           <Button
@@ -124,6 +145,19 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
             onClick={() => setSettling(true)}
           >
             {t('takePayment')}
+          </Button>
+        )}
+        {canSettle && hasPermission(role, 'order:discount') && (
+          <Button
+            variant="secondary"
+            className="w-full whitespace-nowrap"
+            disabled={change.isPending}
+            onClick={() => {
+              change.reset();
+              setDiscounting(true);
+            }}
+          >
+            {pos(order.discount ? 'discountChange' : 'discountAdd')}
           </Button>
         )}
         {paid && (
@@ -164,11 +198,41 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
                 {t(`received.${method}`)}
               </Button>
             ))}
+            <Button
+              variant="secondary"
+              disabled={change.isPending}
+              onClick={() => {
+                change.reset();
+                setSettling(false);
+                setSplitting(true);
+              }}
+            >
+              {pos('split')}
+            </Button>
             <Button variant="secondary" onClick={() => setSettling(false)}>
               {t('back')}
             </Button>
           </div>
         </Sheet>
+      )}
+      {splitting && (
+        <SplitSheet
+          total={order.total}
+          pending={change.isPending}
+          error={change.error}
+          onPay={(cashAmount) => change.mutate({ method: 'split', cashAmount })}
+          onClose={() => setSplitting(false)}
+        />
+      )}
+      {discounting && (
+        <DiscountSheet
+          subtotal={order.subtotal}
+          hasDiscount={order.discount !== null}
+          pending={change.isPending}
+          error={change.error}
+          onSave={(discount) => change.mutate({ discount })}
+          onClose={() => setDiscounting(false)}
+        />
       )}
       {stopping && (
         <Sheet title={stopLabel} onClose={() => setStopping(false)}>

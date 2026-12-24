@@ -12,6 +12,7 @@ import {
   reservationSchema,
   reservationStatusSchema,
   openShiftSchema,
+  orderDiscountSchema,
   pageQuerySchema,
   paymentQuerySchema,
   posOrderSchema,
@@ -167,6 +168,10 @@ export const OPERATIONS: Operation[] = [
   }),
   ...reservationOperations(),
   paymentOrderOperation(),
+  op('put', `${ADMIN}/orders/:id/discount`, 'Orders', 'staff', 'Set or remove a discount', {
+    permission: 'order:discount',
+    body: orderDiscountSchema,
+  }),
   ...posOperations(),
 
   op('get', `${ADMIN}/orders`, 'Orders', 'staff', 'Open orders of the panel', {

@@ -128,8 +128,10 @@ paymentsRouter.post('/:id/refund', authorize('payment:refund'), async (req, res)
     const shift = await touchOpenShift(venueId, session);
     payment.refunds.push({ amount, reason, byUserId, status: 'succeeded', shiftId: shift?._id });
     payment.status = status;
-    doc.paymentStatus = status;
     doc.paidAmount -= amount;
+    // The other half of a split bill may still be paid.
+    doc.paymentStatus = doc.paidAmount === 0 ? 'refunded' : 'partially_refunded';
+    if (doc.split) doc.split[payment.method === 'cash' ? 'cash' : 'pos'] -= amount;
     await payment.save({ session });
     await doc.save({ session });
     return doc;

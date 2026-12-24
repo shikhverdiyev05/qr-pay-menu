@@ -89,19 +89,29 @@ function Receipt() {
             ))}
           </ul>
           <dl className="grid gap-1 border-t border-dashed border-black pt-2">
+            {(order.serviceFee > 0 || order.discount) && (
+              <Line label={t('subtotal')} value={formatMoney(order.subtotal)} />
+            )}
+            {order.discount && (
+              <Line
+                label={
+                  order.discount.percent === null
+                    ? t('discount')
+                    : `${t('discount')} ${order.discount.percent}%`
+                }
+                value={`−${formatMoney(order.discount.amount)}`}
+              />
+            )}
             {order.serviceFee > 0 && (
-              <>
-                <Line label={t('subtotal')} value={formatMoney(order.subtotal)} />
-                <Line label={t('serviceFee')} value={formatMoney(order.serviceFee)} />
-              </>
+              <Line label={t('serviceFee')} value={formatMoney(order.serviceFee)} />
             )}
             <div className="flex justify-between text-base font-bold">
               <dt>{t('total')}</dt>
               <dd className="tabular-nums">{formatMoney(order.total)}</dd>
             </div>
             {data.payments.length === 0 && <p className="font-bold">{t('unpaid')}</p>}
-            {data.payments.map((p) => (
-              <div key={p.at} className="grid gap-1">
+            {data.payments.map((p, i) => (
+              <div key={i} className="grid gap-1">
                 <Line label={p.method ? method(p.method) : ''} value={formatMoney(p.amount)} />
                 {p.cashReceived !== null && p.cashReceived > p.amount && (
                   <>

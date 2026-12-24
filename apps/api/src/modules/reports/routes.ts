@@ -10,6 +10,7 @@ import { notFound } from '../../lib/errors';
 import { ok } from '../../lib/respond';
 import {
   STOPPED,
+  byPaymentType,
   fillDays,
   paidOnly,
   paymentTypes,
@@ -68,11 +69,7 @@ reportsRouter.get('/', async (req, res) => {
               },
             },
           ],
-          types: [
-            paidOnly,
-            { $group: { _id: '$paymentType', ...sums } },
-            { $sort: { revenue: -1 } },
-          ],
+          types: byPaymentType,
           items: [
             paidOnly,
             { $unwind: '$items' },
@@ -143,12 +140,14 @@ interface OrderRow {
   paymentType: string;
   paymentStatus: string;
   subtotal: number;
+  discount?: { amount: number };
+  split?: object;
   serviceFee: number;
   total: number;
   paidAmount: number;
 }
 const HEADER =
-  'Sifariş,Tarix,Masa,Status,Ödəniş üsulu,Ödəniş statusu,Ara cəm,Xidmət haqqı,Cəm,Ödənilib'.split(
+  'Sifariş,Tarix,Masa,Status,Ödəniş üsulu,Ödəniş statusu,Ara cəm,Endirim,Xidmət haqqı,Cəm,Ödənilib'.split(
     ',',
   );
 
@@ -170,9 +169,9 @@ reportsRouter.get('/orders.csv', async (req, res) => {
     time.format(o.createdAt),
     o.tableName ?? 'Özünlə',
     o.status,
-    o.paymentType,
+    o.split ? 'cash+pos' : o.paymentType,
     o.paymentStatus,
-    ...[o.subtotal, o.serviceFee, o.total, o.paidAmount].map(decimal),
+    ...[o.subtotal, o.discount?.amount ?? 0, o.serviceFee, o.total, o.paidAmount].map(decimal),
   ]);
   await audit(req, { action: 'report.exported', changes: { from, to, rows: rows.length } });
   res.attachment(`${venue.slug}-${from}-${to}.csv`).type('text/csv; charset=utf-8');

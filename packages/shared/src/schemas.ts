@@ -97,7 +97,32 @@ export type StartPaymentInput = z.infer<typeof startPaymentSchema>;
 /** The buttons of the fake bank's page in development. */
 export const testCheckoutSchema = z.strictObject({ outcome: z.enum(['paid', 'failed']) });
 
-export const settlePaymentSchema = z.strictObject({ method: z.enum(OFFLINE_PAYMENT_TYPES) });
+/** Part in cash and the rest on the card terminal. */
+const splitPayment = z.strictObject({
+  method: z.literal('split'),
+  /** Qəpik in cash. The server works out the card part. */
+  cashAmount: z.int().min(1),
+});
+export const settlePaymentSchema = z.union([
+  z.strictObject({ method: z.enum(OFFLINE_PAYMENT_TYPES) }),
+  splitPayment,
+]);
+export type SettlePaymentInput = z.infer<typeof settlePaymentSchema>;
+
+export const discountSchema = z
+  .strictObject({
+    type: z.enum(['percent', 'amount']),
+    /** Whole percent, or qəpik. */
+    value: z.int().min(1).max(1_000_000),
+    reason: z.string().trim().min(3).max(200),
+  })
+  .refine((v) => v.type !== 'percent' || v.value < 100, {
+    path: ['value'],
+    message: 'A discount is under 100%',
+  });
+export type DiscountInput = z.infer<typeof discountSchema>;
+/** Null removes the discount. */
+export const orderDiscountSchema = z.strictObject({ discount: discountSchema.nullable() });
 
 export type UpdateOrderStatusInput = z.infer<typeof updateOrderStatusSchema>;
 
@@ -305,24 +330,25 @@ export const closeShiftSchema = z.strictObject({
 });
 
 /** A sale entered by the staff. Carries no prices, like a guest's order. */
-export const posOrderSchema = z
-  .strictObject({
-    clientRequestId: z.uuid(),
-    /** Null for takeaway. */
-    tableId: objectIdSchema.nullable(),
-    items: orderItems,
-    note: z.string().trim().max(500).optional(),
-    /** Null when the guest pays later. */
-    payment: z
-      .strictObject({
-        method: z.enum(OFFLINE_PAYMENT_TYPES),
-        /** What the guest handed over, to print the change. Cash only. */
+export const posOrderSchema = z.strictObject({
+  clientRequestId: z.uuid(),
+  /** Null for takeaway. */
+  tableId: objectIdSchema.nullable(),
+  items: orderItems,
+  note: z.string().trim().max(500).optional(),
+  /** Null when the guest pays later. */
+  payment: z
+    .union([
+      z.strictObject({
+        method: z.literal('cash'),
+        /** What the guest handed over, to print the change. */
         cashReceived: cash.optional(),
-      })
-      .nullable(),
-  })
-  .refine((v) => v.payment?.method !== 'pos' || v.payment.cashReceived === undefined, {
-    path: ['payment'],
-    message: 'Only a cash payment has cash received',
-  });
+      }),
+      z.strictObject({ method: z.literal('pos') }),
+      splitPayment,
+    ])
+    .nullable(),
+  /** Needs the permission order:discount. */
+  discount: discountSchema.nullable().optional(),
+});
 export type PosOrderInput = z.infer<typeof posOrderSchema>;

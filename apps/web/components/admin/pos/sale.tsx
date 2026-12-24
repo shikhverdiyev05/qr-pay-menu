@@ -3,19 +3,22 @@
 import {
   MAX_ITEM_QUANTITY,
   calculateTotals,
+  discountAmount,
   formatMoney,
+  hasPermission,
   lineTotal,
   menuItemsOf,
   moneyInput,
   pickText,
   shortOrderNumber,
+  type DiscountInput,
   type MenuItemView,
-  type OfflinePaymentType,
   type OrderView,
   type PosCatalogView,
+  type PosOrderInput,
 } from '@qrpay/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Banknote, CreditCard, Printer, Search } from 'lucide-react';
+import { Banknote, CreditCard, Percent, Printer, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { ItemSheet } from '@/components/customer/item-sheet';
@@ -24,18 +27,27 @@ import { Button, ErrorText, Sheet, Skeleton } from '@/components/ui';
 import { useRouter } from '@/i18n/navigation';
 import { authed } from '@/lib/api';
 import { lineKey, uuid, type CartLine } from '@/stores/cart';
-import { cardClass } from '../shell';
+import { cardClass, useUser } from '../shell';
+import { DiscountSheet } from './discount-sheet';
 import { MoneyField, useMoney } from './money-field';
+import { SplitSheet } from './split-sheet';
 
-type Payment = { method: OfflinePaymentType; cashReceived?: number } | null;
+type Payment = PosOrderInput['payment'];
 interface Ticket {
   /** Changes with the ticket, so sending the same one again cannot sell it twice. */
   requestId: string;
   tableId: string;
   lines: CartLine[];
   note: string;
+  discount: DiscountInput | null;
 }
-const emptyTicket = (): Ticket => ({ requestId: uuid(), tableId: '', lines: [], note: '' });
+const emptyTicket = (): Ticket => ({
+  requestId: uuid(),
+  tableId: '',
+  lines: [],
+  note: '',
+  discount: null,
+});
 
 export function Sale({ onSold }: { onSold: () => void }) {
   const catalog = useQuery({
@@ -50,13 +62,16 @@ export function Sale({ onSold }: { onSold: () => void }) {
 function Till({ catalog, onSold }: { catalog: PosCatalogView; onSold: () => void }) {
   const t = useTranslations('admin.pos');
   const common = useTranslations('admin');
+  const errors = useTranslations('errors');
   const locale = useLocale();
   const router = useRouter();
   const [ticket, setTicket] = useState(emptyTicket);
   const [category, setCategory] = useState('');
   const [search, setSearch] = useState('');
   const [choosing, setChoosing] = useState<MenuItemView | null>(null);
-  const [paying, setPaying] = useState<OfflinePaymentType | null>(null);
+  const user = useUser();
+  const [paying, setPaying] = useState<NonNullable<Payment>['method'] | null>(null);
+  const [discounting, setDiscounting] = useState(false);
   const [sold, setSold] = useState<{ order: OrderView; change: number } | null>(null);
 
   const change = (part: Partial<Ticket>) =>
@@ -97,10 +112,14 @@ function Till({ catalog, onSold }: { catalog: PosCatalogView; onSold: () => void
     };
     return [{ line, item, options, priced }];
   });
-  const totals = calculateTotals(
-    lines.map((l) => l.priced),
-    ticket.tableId ? catalog.serviceFeeBps : 0,
-  );
+  const priced = lines.map((l) => l.priced);
+  const { subtotal } = calculateTotals(priced, 0);
+  const wantedDiscount = ticket.discount ? discountAmount(subtotal, ticket.discount) : 0;
+  // Items were removed after the discount was given, and it no longer fits.
+  const discountTooLarge = wantedDiscount > 0 && wantedDiscount >= subtotal;
+  const discount = discountTooLarge ? 0 : wantedDiscount;
+  const totals = calculateTotals(priced, ticket.tableId ? catalog.serviceFeeBps : 0, discount);
+  const blocked = lines.length === 0 || discountTooLarge;
 
   const sell = useMutation({
     mutationFn: (payment: Payment) =>
@@ -115,13 +134,17 @@ function Till({ catalog, onSold }: { catalog: PosCatalogView; onSold: () => void
         })),
         ...(ticket.note.trim() ? { note: ticket.note.trim() } : {}),
         payment,
+        discount: ticket.discount,
       }),
     onSuccess: (order, payment) => {
       setPaying(null);
       setTicket(emptyTicket());
       setSold({
         order,
-        change: payment?.cashReceived ? Math.max(0, payment.cashReceived - order.total) : 0,
+        change:
+          payment?.method === 'cash' && payment.cashReceived
+            ? Math.max(0, payment.cashReceived - order.total)
+            : 0,
       });
       onSold();
     },
@@ -260,23 +283,34 @@ function Till({ catalog, onSold }: { catalog: PosCatalogView; onSold: () => void
           className="min-h-11 rounded-xl border border-line bg-bg px-3"
         />
         <dl className="grid gap-1">
+          {(totals.serviceFee > 0 || discount > 0) && (
+            <Row label={t('subtotal')} value={formatMoney(totals.subtotal)} />
+          )}
+          {discount > 0 && <Row label={t('discount')} value={`−${formatMoney(discount)}`} />}
           {totals.serviceFee > 0 && (
-            <>
-              <Row label={t('subtotal')} value={formatMoney(totals.subtotal)} />
-              <Row label={t('serviceFee')} value={formatMoney(totals.serviceFee)} />
-            </>
+            <Row label={t('serviceFee')} value={formatMoney(totals.serviceFee)} />
           )}
           <div className="flex justify-between text-xl font-bold">
             <dt>{t('total')}</dt>
             <dd className="tabular-nums">{formatMoney(totals.total)}</dd>
           </div>
         </dl>
+        {hasPermission(user.role, 'order:discount') && lines.length > 0 && (
+          <Button variant="secondary" onClick={() => setDiscounting(true)}>
+            <Percent size={18} /> {t(ticket.discount ? 'discountChange' : 'discountAdd')}
+          </Button>
+        )}
+        {discountTooLarge && (
+          <p role="alert" className="text-sm font-medium text-danger">
+            {errors('DISCOUNT_TOO_LARGE')}
+          </p>
+        )}
         {!paying && <ErrorText error={sell.error} />}
         <div className="grid grid-cols-2 gap-2">
           {(['cash', 'pos'] as const).map((method) => (
             <Button
               key={method}
-              disabled={lines.length === 0 || sell.isPending}
+              disabled={blocked || sell.isPending}
               onClick={() => {
                 sell.reset();
                 setPaying(method);
@@ -286,11 +320,22 @@ function Till({ catalog, onSold }: { catalog: PosCatalogView; onSold: () => void
               {t(method === 'cash' ? 'payCash' : 'payCard')}
             </Button>
           ))}
+          <Button
+            variant="secondary"
+            className="col-span-2"
+            disabled={blocked || sell.isPending}
+            onClick={() => {
+              sell.reset();
+              setPaying('split');
+            }}
+          >
+            {t('split')}
+          </Button>
           {ticket.tableId && (
             <Button
               variant="secondary"
               className="col-span-2"
-              disabled={lines.length === 0 || sell.isPending}
+              disabled={blocked || sell.isPending}
               onClick={() => sell.mutate(null)}
             >
               {t('payLater')}
@@ -307,6 +352,26 @@ function Till({ catalog, onSold }: { catalog: PosCatalogView; onSold: () => void
           error={sell.error}
           onClose={() => setPaying(null)}
           onPay={(cashReceived) => sell.mutate({ method: 'cash', cashReceived })}
+        />
+      )}
+      {discounting && (
+        <DiscountSheet
+          subtotal={subtotal}
+          hasDiscount={ticket.discount !== null}
+          onSave={(next) => {
+            change({ discount: next });
+            setDiscounting(false);
+          }}
+          onClose={() => setDiscounting(false)}
+        />
+      )}
+      {paying === 'split' && (
+        <SplitSheet
+          total={totals.total}
+          pending={sell.isPending}
+          error={sell.error}
+          onClose={() => setPaying(null)}
+          onPay={(cashAmount) => sell.mutate({ method: 'split', cashAmount })}
         />
       )}
       {paying === 'pos' && (

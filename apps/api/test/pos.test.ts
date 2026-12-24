@@ -81,8 +81,7 @@ describe('cash register', () => {
     ]);
     expect((await foreign.agent.get(`${POS}/orders/${id}/receipt`)).status).toBe(404);
 
-    const today = new Date().toISOString().slice(0, 10);
-    const report = (await owner.agent.get(`${ADMIN}/reports?from=${today}&to=${today}`)).body
+    const report = (await owner.agent.get(`${ADMIN}/reports?from=${today()}&to=${today()}`)).body
       .data as ReportView;
     expect(report.topTables).toEqual([]);
   });
@@ -177,5 +176,103 @@ describe('cash register', () => {
     expect(sales.every((r) => r.status === 201 || r.status === 409)).toBe(true);
     expect((closed.body.data as ShiftView).expectedCash).toBe(sold * 600);
     expect(await Payment.countDocuments({ venueId: cafe.venueId })).toBe(sold);
+  });
+
+  const today = () =>
+    new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Baku' }).format(new Date());
+
+  it('lets managers discount a sale, before the service fee, and staff not', async () => {
+    await open();
+    const discount = { type: 'percent', value: 15, reason: 'Daimi müştəri' };
+    const tableId = cafe.table._id.toString();
+    expect((await sell({ discount })).status).toBe(403);
+    // 6,00 - 0,90 = 5,10, and 10% of that is 0,51.
+    const sold = await sell({ discount, tableId }, owner);
+    expect(sold.body.data as OrderView).toMatchObject({
+      subtotal: 600,
+      discount: { amount: 90, percent: 15 },
+      serviceFee: 51,
+      total: 561,
+    });
+    // Guests see the same view, so the reason stays inside.
+    expect(JSON.stringify(sold.body.data)).not.toContain('Daimi');
+    for (const [type, value] of [
+      ['amount', 600],
+      ['amount', 700],
+    ]) {
+      const res = await sell({ discount: { type, value, reason: 'Test' } }, owner);
+      expect(res.body.error.code).toBe('DISCOUNT_TOO_LARGE');
+    }
+    expect((await sell({ discount: { ...discount, value: 100 } }, owner)).status).toBe(400);
+    expect((await sell({ discount: { ...discount, reason: '' } }, owner)).status).toBe(400);
+  });
+
+  it('discounts an unpaid order from the board and takes the discount back', async () => {
+    await open();
+    const put = (c: Client, id: string, discount: object | null) =>
+      c.agent.put(`${ADMIN}/orders/${id}/discount`).set('x-csrf-token', c.csrf).send({ discount });
+    const order = (await sell({ tableId: cafe.table._id.toString(), payment: null })).body
+      .data as OrderView;
+    const given = { type: 'amount', value: 100, reason: 'Gecikmə' };
+    expect((await put(staff, order.id, given)).status).toBe(403);
+    expect((await put(foreign, order.id, given)).status).toBe(404);
+    expect((await put(owner, order.id, given)).body.data).toMatchObject({
+      discount: { amount: 100, percent: null },
+      total: 550,
+    });
+    expect((await put(owner, order.id, null)).body.data).toMatchObject({
+      discount: null,
+      total: 660,
+    });
+    await post(staff, `${ADMIN}/orders/${order.id}/settle`, { method: 'cash' }).expect(200);
+    expect((await put(owner, order.id, given)).body.error.code).toBe('DISCOUNT_NOT_ALLOWED');
+  });
+
+  it('splits a bill between cash and card, and refunds each part on its own', async () => {
+    await open(0);
+    expect((await sell({ payment: { method: 'split', cashAmount: 600 } })).body.error.code).toBe(
+      'INVALID_SPLIT',
+    );
+    expect(await Order.countDocuments({ venueId: cafe.venueId })).toBe(0);
+    const order = (await sell({ payment: { method: 'split', cashAmount: 250 } })).body
+      .data as OrderView;
+    expect(order).toMatchObject({ split: true, paymentStatus: 'paid', paymentType: 'pos' });
+    expect(await current()).toMatchObject({
+      sales: { cash: 250, pos: 350 },
+      expectedCash: 250,
+      payments: 2,
+    });
+
+    const refund = async (method: 'cash' | 'pos', amount: number) => {
+      const payment = await Payment.findOne({ venueId: cafe.venueId, orderId: order.id, method });
+      const path = `${ADMIN}/payments/${payment?._id.toString()}/refund`;
+      await post(owner, path, { amount, reason: 'Səhv sifariş' }).expect(200);
+      return Order.findOne({ _id: order.id, venueId: cafe.venueId });
+    };
+    const types = async () => {
+      const res = await owner.agent.get(`${ADMIN}/reports?from=${today()}&to=${today()}`);
+      return (res.body.data as ReportView).byPaymentType;
+    };
+    expect(await types()).toEqual([
+      { type: 'pos', revenue: 350, orders: 1 },
+      { type: 'cash', revenue: 250, orders: 1 },
+    ]);
+    // The whole cash part goes back, but the card part is still paid.
+    expect(await refund('cash', 250)).toMatchObject({
+      paymentStatus: 'partially_refunded',
+      paidAmount: 350,
+    });
+    expect((await types()).find((t) => t.type === 'cash')?.revenue).toBe(0);
+    expect((await current())?.expectedCash).toBe(0);
+    expect(await refund('pos', 350)).toMatchObject({ paymentStatus: 'refunded', paidAmount: 0 });
+  });
+
+  it('splits an order settled at the board', async () => {
+    await open(0);
+    const order = (await sell({ tableId: cafe.table._id.toString(), payment: null })).body
+      .data as OrderView;
+    const path = `${ADMIN}/orders/${order.id}/settle`;
+    await post(staff, path, { method: 'split', cashAmount: 100 }).expect(200);
+    expect((await current())?.sales).toEqual({ cash: 100, pos: 560 });
   });
 });

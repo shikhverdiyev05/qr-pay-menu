@@ -14,6 +14,7 @@ import { hashPassword } from '../../lib/password';
 import { ok } from '../../lib/respond';
 import {
   STOPPED,
+  byPaymentType,
   fillDays,
   paidOnly,
   paymentTypes,
@@ -118,11 +119,7 @@ platformRouter.get('/stats', async (req, res) => {
       {
         $facet: {
           days: [paidOnly, { $group: { _id: '$day', ...sums } }],
-          types: [
-            paidOnly,
-            { $group: { _id: '$paymentType', ...sums } },
-            { $sort: { revenue: -1 } },
-          ],
+          types: byPaymentType,
           venues: [
             paidOnly,
             { $group: { _id: '$venueId', ...sums } },

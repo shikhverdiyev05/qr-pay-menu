@@ -11,6 +11,27 @@ export const STOPPED = ['rejected', 'cancelled'];
 export const paidOnly: PipelineStage.FacetPipelineStage = {
   $match: { paymentStatus: { $in: PAID } },
 };
+/** Money by payment type. A bill paid in two ways counts in both, each with its own part. */
+export const byPaymentType: PipelineStage.FacetPipelineStage[] = [
+  paidOnly,
+  {
+    $project: {
+      parts: {
+        $cond: [
+          { $ne: [{ $type: '$split' }, 'missing'] },
+          [
+            { type: 'cash', amount: '$split.cash' },
+            { type: 'pos', amount: '$split.pos' },
+          ],
+          [{ type: '$paymentType', amount: '$paidAmount' }],
+        ],
+      },
+    },
+  },
+  { $unwind: '$parts' },
+  { $group: { _id: '$parts.type', revenue: { $sum: '$parts.amount' }, orders: { $sum: 1 } } },
+  { $sort: { revenue: -1 } },
+];
 export const sums = { revenue: { $sum: '$paidAmount' }, orders: { $sum: 1 } };
 
 /**

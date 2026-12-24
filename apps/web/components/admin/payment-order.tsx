@@ -81,6 +81,12 @@ export function PaymentOrder({ payment, onClose }: { payment: PaymentRow; onClos
                 ))}
               </ul>
               <dl className="grid gap-1 border-t border-line pt-3">
+                {order.discount && (
+                  <div className="flex justify-between text-sm text-muted">
+                    <dt>{common('pos.discount')}</dt>
+                    <dd className="tabular-nums">−{formatMoney(order.discount.amount)}</dd>
+                  </div>
+                )}
                 {order.serviceFee > 0 && (
                   <div className="flex justify-between text-sm text-muted">
                     <dt>{t('serviceFee')}</dt>

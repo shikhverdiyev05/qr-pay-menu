@@ -11,6 +11,8 @@ export const PERMISSIONS = [
   'order:read',
   'order:update_status',
   'order:cancel',
+  /** Lower the price of an order that is not paid yet. */
+  'order:discount',
   'payment:read',
   /** Record cash and card-terminal payments. */
   'payment:settle',
@@ -35,6 +37,7 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     'order:read',
     'order:update_status',
     'order:cancel',
+    'order:discount',
     'payment:settle',
     'payment:read',
     'report:read',

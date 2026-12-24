@@ -50,11 +50,26 @@ const orderSchema = new Schema(
     },
     currency: { type: String, enum: CURRENCIES, required: true },
     subtotal: money,
+    discount: {
+      type: new Schema(
+        {
+          type: { type: String, enum: ['percent', 'amount'], required: true },
+          value: money,
+          /** Qəpik taken off the subtotal. */
+          amount: money,
+          reason: { type: String, required: true, trim: true, maxlength: 200 },
+          byUserId: ref('User'),
+        },
+        { _id: false },
+      ),
+    },
     serviceFeeBps: { type: Number, required: true, min: 0, max: 10_000 },
     serviceFee: money,
     total: money,
     /** Sum of successful payments. With several payments per order this allows splitting the bill. */
     paidAmount: { ...money, default: 0 },
+    /** What is left of each part of a bill paid in two ways. Its sum is paidAmount. */
+    split: { type: new Schema({ cash: money, pos: money }, { _id: false }) },
     status: { type: String, enum: ORDER_STATUSES, required: true, default: 'pending' },
     paymentType: { type: String, enum: PAYMENT_TYPES, required: true },
     paymentStatus: { type: String, enum: PAYMENT_STATUSES, required: true, default: 'unpaid' },

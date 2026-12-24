@@ -95,7 +95,11 @@ export interface OrderView {
     note: string | null;
     lineTotal: number;
   }[];
+  /** Paid partly in cash and partly by card terminal. */
+  split: boolean;
   subtotal: number;
+  /** `percent` is null for a discount given as an amount. */
+  discount: { amount: number; percent: number | null } | null;
   serviceFee: number;
   total: number;
   note: string | null;

@@ -96,6 +96,12 @@ function OrderDetails({ order }: { order: OrderView }) {
             </li>
           ))}
         </ul>
+        {order.discount && (
+          <p className="mt-3 flex justify-between text-muted tabular-nums">
+            <span>{t('discount')}</span>
+            <span>−{formatMoney(order.discount.amount)}</span>
+          </p>
+        )}
         {order.serviceFee > 0 && (
           <p className="mt-3 flex justify-between text-muted tabular-nums">
             <span>{t('service')}</span>
@@ -108,7 +114,9 @@ function OrderDetails({ order }: { order: OrderView }) {
         </p>
         {!stopped && (
           <p className="mt-2 flex justify-between gap-4">
-            <span className="text-muted">{payment(order.paymentType)}</span>
+            <span className="text-muted">
+              {order.split ? payment('split') : payment(order.paymentType)}
+            </span>
             <span className="text-right font-medium">
               {order.paymentStatus === 'unpaid'
                 ? payment('payAfter')
