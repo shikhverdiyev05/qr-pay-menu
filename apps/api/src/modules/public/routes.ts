@@ -68,6 +68,7 @@ publicRouter.get('/venues/:slug', async (req, res) => {
     email: venue.email ?? null,
     instagram: venue.instagram ?? null,
     about: venue.about ?? null,
+    mapUrl: venue.mapUrl ?? null,
     currency: venue.currency,
     status: venue.status,
     workingHours: venue.workingHours.map(({ day, open, close }) => ({ day, open, close })),

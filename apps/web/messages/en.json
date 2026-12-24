@@ -396,6 +396,9 @@
       "instagram": "Instagram account",
       "about": "About",
       "aboutHint": "Shown in the site's About section. Left empty, a standard text is shown.",
+      "mapUrl": "Google Maps link",
+      "mapUrlHint": "Open your venue in Google Maps, tap \"Share\" and paste the link here. \"Open in maps\" on the site goes to it; left empty, it searches for the address.",
+      "mapUrlCheck": "Check the link →",
       "day": {
         "0": "Sunday",
         "1": "Monday",
