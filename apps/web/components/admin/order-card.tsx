@@ -80,7 +80,7 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="text-lg font-bold">{order.tableName}</h3>
         <span className="text-sm text-muted">
-          № {shortOrderNumber(order.orderNumber)} · {t('minutes', { minutes })}
+          № {shortOrderNumber(order.orderNumber)} · {t(...orderAge(minutes))}
         </span>
       </div>
       <ul className="grid gap-1.5">
@@ -198,4 +198,14 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
       )}
     </li>
   );
+}
+
+/** How long ago: minutes under an hour, then hours, days, and months from 30 days. */
+export function orderAge(
+  minutes: number,
+): ['minutes' | 'hours' | 'days' | 'months', { count: number }] {
+  if (minutes < 60) return ['minutes', { count: minutes }];
+  if (minutes < 24 * 60) return ['hours', { count: Math.floor(minutes / 60) }];
+  if (minutes < 30 * 24 * 60) return ['days', { count: Math.floor(minutes / (24 * 60)) }];
+  return ['months', { count: Math.floor(minutes / (30 * 24 * 60)) }];
 }

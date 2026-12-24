@@ -173,7 +173,10 @@
     "soundOn": "Sound is on",
     "turnSoundOn": "Turn sound on",
     "retry": "Try again",
-    "minutes": "{minutes} min",
+    "minutes": "{count} min",
+    "hours": "{count} h",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "months": "{count, plural, one {# month} other {# months}}",
     "action": {
       "confirmed": "Confirm",
       "preparing": "Start preparing",
@@ -312,7 +315,14 @@
       "refunded": "{amount} refunded",
       "refundHint": "Return the money yourself, in cash or on the terminal. This only records it.",
       "amount": "Amount, ₼ (up to {max})",
-      "refundHintOnline": "The money goes back to the customer’s card through the bank."
+      "refundHintOnline": "The money goes back to the customer’s card through the bank.",
+      "viewOrder": "View order",
+      "items": "Order",
+      "serviceFee": "Service fee",
+      "total": "Total",
+      "history": "History",
+      "paidEvent": "{amount} paid · {method}",
+      "stopReason": "Reason: {reason}"
     },
     "reports": {
       "title": "Statistics",

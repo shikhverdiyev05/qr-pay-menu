@@ -139,6 +139,19 @@ describe('sessions', () => {
 });
 
 describe('two-factor authentication', () => {
+  it('requires 2FA from every role, staff included', async () => {
+    const venueId = (await User.findOne({ email: EMAIL }))?.venueId;
+    if (!venueId) throw new Error('No venue');
+    await createUser('manager', venueId, 'manager@test.dev');
+    for (const email of ['manager@test.dev', EMAIL]) {
+      const client = await signIn(email, false);
+      const blocked = await client.agent.get('/api/v1/admin/orders');
+      expect(blocked.body.error.code).toBe('TWO_FACTOR_SETUP_REQUIRED');
+      await enableTwoFactor(client);
+      expect((await client.agent.get('/api/v1/admin/orders')).status).toBe(200);
+    }
+  });
+
   it('blocks the panel for an owner until 2FA is on', async () => {
     const client = await signIn('owner@test.dev', false);
     const blocked = await client.agent.get('/api/v1/admin/venue');

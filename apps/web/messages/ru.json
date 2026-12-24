@@ -173,7 +173,10 @@
     "soundOn": "Звук включён",
     "turnSoundOn": "Включить звук",
     "retry": "Повторить",
-    "minutes": "{minutes} мин",
+    "minutes": "{count} мин",
+    "hours": "{count} ч",
+    "days": "{count, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
+    "months": "{count, plural, one {# месяц} few {# месяца} many {# месяцев} other {# месяца}}",
     "action": {
       "confirmed": "Подтвердить",
       "preparing": "Начать готовить",
@@ -312,7 +315,14 @@
       "refunded": "Возвращено {amount}",
       "refundHint": "Верните деньги сами, наличными или через терминал. Здесь это только записывается.",
       "amount": "Сумма, ₼ (до {max})",
-      "refundHintOnline": "Деньги вернутся на карту клиента через банк."
+      "refundHintOnline": "Деньги вернутся на карту клиента через банк.",
+      "viewOrder": "Смотреть заказ",
+      "items": "Заказ",
+      "serviceFee": "Сервисный сбор",
+      "total": "Итого",
+      "history": "История",
+      "paidEvent": "Оплачено {amount} · {method}",
+      "stopReason": "Причина: {reason}"
     },
     "reports": {
       "title": "Статистика",

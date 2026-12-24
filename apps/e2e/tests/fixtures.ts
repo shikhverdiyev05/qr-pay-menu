@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import {
   test as base,
   expect,
@@ -76,19 +76,51 @@ export const test = base.extend<{ problems: string[]; openPhone: () => Promise<P
 });
 export { expect };
 
+const PERIOD_MS = 30_000;
+/** Each account's authenticator, kept between tests: scripts/start-api.mjs clears it per run. */
+const TOTP_FILE = '.e2e/totp.json';
+type TotpStore = Record<string, { secret: string; step: number }>;
+const readTotp = (): TotpStore =>
+  existsSync(TOTP_FILE) ? (JSON.parse(readFileSync(TOTP_FILE, 'utf8')) as TotpStore) : {};
+const saveTotp = (email: string, secret: string, step: number) =>
+  writeFileSync(TOTP_FILE, JSON.stringify({ ...readTotp(), [email]: { secret, step } }));
+const codeAt = (secret: string, step: number) =>
+  new TOTP({ secret: Secret.fromBase32(secret) }).generate({ timestamp: step * PERIOD_MS });
+
+/**
+ * Signs in to the panel. Every role needs 2FA: the first sign-in sets it up and remembers the
+ * secret, later ones type the code. A code works once per 30-second step, so a quick second
+ * sign-in uses the next step, or waits for it.
+ */
 export async function signIn(page: Page, email: string): Promise<void> {
   await page.goto('/admin/login');
   await page.getByLabel('E-poçt').fill(email);
   await page.getByLabel('Parol').fill(PASSWORD);
   await page.getByRole('button', { name: 'Daxil ol' }).click();
+  const codeField = page.getByLabel('6 rəqəmli kod');
+  const next = await Promise.race([
+    page.waitForURL('**/admin/two-factor').then(() => 'setup' as const),
+    codeField.waitFor().then(() => 'code' as const),
+  ]);
+  if (next === 'setup') return setUpTwoFactor(page, email);
+
+  const saved = readTotp()[email];
+  if (!saved) throw new Error(`No authenticator saved for ${email}`);
+  const now = Math.floor(Date.now() / PERIOD_MS);
+  const step = Math.max(now, saved.step + 1);
+  // The server accepts one step either side of its clock.
+  if (step > now + 1) await page.waitForTimeout((step - 1) * PERIOD_MS - Date.now() + 500);
+  await codeField.fill(codeAt(saved.secret, step));
+  saveTotp(email, saved.secret, step);
+  await page.getByRole('button', { name: 'Daxil ol' }).click();
 }
 
-/** First sign-in of an owner or platform admin: 2FA must be set up before anything else. */
-export async function setUpTwoFactor(page: Page): Promise<void> {
-  await page.waitForURL('**/admin/two-factor');
+/** The first sign-in: the panel asks for an authenticator before anything else. */
+async function setUpTwoFactor(page: Page, email: string): Promise<void> {
   await page.getByRole('button', { name: 'Başla' }).click();
-  const secret = (await page.locator('p.break-all').textContent()) ?? '';
-  const code = new TOTP({ secret: Secret.fromBase32(secret.replace(/\s/g, '')) }).generate();
-  await page.getByLabel(/kod/i).fill(code);
+  const secret = ((await page.locator('p.break-all').textContent()) ?? '').replace(/\s/g, '');
+  const step = Math.floor(Date.now() / PERIOD_MS);
+  await page.getByLabel(/kod/i).fill(codeAt(secret, step));
+  saveTotp(email, secret, step);
   await page.getByRole('button', { name: 'Aktiv et' }).click();
 }

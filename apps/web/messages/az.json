@@ -173,7 +173,10 @@
     "soundOn": "Səs açıqdır",
     "turnSoundOn": "Səsi yandır",
     "retry": "Yenidən cəhd et",
-    "minutes": "{minutes} dəq",
+    "minutes": "{count} dəq",
+    "hours": "{count} saat",
+    "days": "{count} gün",
+    "months": "{count} ay",
     "action": {
       "confirmed": "Təsdiqlə",
       "preparing": "Hazırlamağa başla",
@@ -312,7 +315,14 @@
       "refunded": "{amount} qaytarılıb",
       "refundHint": "Pulu müştəriyə nağd və ya POS terminalda özünüz qaytarın. Burada yalnız qeyd olunur.",
       "amount": "Məbləğ, ₼ (ən çoxu {max})",
-      "refundHintOnline": "Pul müştərinin kartına bank vasitəsilə qaytarılacaq."
+      "refundHintOnline": "Pul müştərinin kartına bank vasitəsilə qaytarılacaq.",
+      "viewOrder": "Sifarişə bax",
+      "items": "Sifariş",
+      "serviceFee": "Xidmət haqqı",
+      "total": "Cəmi",
+      "history": "Tarixçə",
+      "paidEvent": "{amount} ödənildi · {method}",
+      "stopReason": "Səbəb: {reason}"
     },
     "reports": {
       "title": "Statistika",
