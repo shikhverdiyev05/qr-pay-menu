@@ -6,7 +6,17 @@ import { io as connect, type Socket } from 'socket.io-client';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
 import type { RealtimeServer } from '../src/realtime/bus';
 import { attachRealtime } from '../src/realtime/server';
-import { PASSWORD, app, createUser, resetDb, signIn, startDb, stopDb } from './helpers';
+import {
+  PASSWORD,
+  app,
+  createUser,
+  enableTwoFactor,
+  resetDb,
+  signIn,
+  startDb,
+  stopDb,
+  totp,
+} from './helpers';
 import { createCafe, placeOrder, teaOrder, type Cafe } from './menu-fixture';
 
 let http: HttpServer;
@@ -56,9 +66,16 @@ function join(namespace: string, cookie: string, headers: Record<string, string>
 const next = (socket: Socket, event: string) =>
   new Promise<OrderView>((resolve) => socket.once(event, resolve));
 
+/** Every role sets up 2FA first; the cookies come from a later sign-in with a code. */
 async function staffCookie(cafe: Cafe) {
   const { email } = await createUser('staff', cafe.venueId);
-  const res = await request(app).post('/api/v1/auth/login').send({ email, password: PASSWORD });
+  const secret = await enableTwoFactor(await signIn(email, false));
+  const login = await request(app).post('/api/v1/auth/login').send({ email, password: PASSWORD });
+  const { challengeToken } = login.body.data as { challengeToken: string };
+  // The setup used the current 30-second step, so the next one signs in.
+  const res = await request(app)
+    .post('/api/v1/auth/login/2fa')
+    .send({ challengeToken, code: totp(secret, 1) });
   return cookiesOf(res.headers['set-cookie']);
 }
 
@@ -110,7 +127,7 @@ it('refuses sockets without access, with the wrong cookie or from a foreign site
   await expect(join('/admin', guest.cookie)).rejects.toThrow('UNAUTHORIZED');
   await expect(join('/customer', staff)).rejects.toThrow('UNAUTHORIZED');
   await expect(join('/admin', staff, { origin: 'https://evil.example' })).rejects.toThrow();
-  // An owner without 2FA has no access to the panel, and so none to its events.
+  // Nobody without 2FA has access to the panel, and so none to its events.
   const { email } = await createUser('owner', a.venueId);
   const res = await request(app).post('/api/v1/auth/login').send({ email, password: PASSWORD });
   const owner = cookiesOf(res.headers['set-cookie']);

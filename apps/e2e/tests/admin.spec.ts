@@ -1,4 +1,4 @@
-import { expect, setUpTwoFactor, signIn, tableToken, test } from './fixtures';
+import { expect, signIn, tableToken, test } from './fixtures';
 
 test('the owner manages the menu and tables, and the guest sees it', async ({
   page: owner,
@@ -8,9 +8,8 @@ test('the owner manages the menu and tables, and the guest sees it', async ({
   const nav = owner.getByRole('navigation', { name: 'Bölmələr' });
   const dialog = owner.locator('dialog');
 
-  await test.step('an owner must set up 2FA first', async () => {
+  await test.step('every account sets up 2FA first', async () => {
     await signIn(owner, 'owner@demo.test');
-    await setUpTwoFactor(owner);
     await expect(owner.getByText('Canlı', { exact: true })).toBeVisible();
   });
 

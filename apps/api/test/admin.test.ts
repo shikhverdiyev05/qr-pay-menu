@@ -3,6 +3,7 @@ import {
   type AdminCategoryView,
   type MenuItemView,
   type MenuView,
+  type PaymentOrderView,
   type PlatformStatsView,
   type ReportView,
   type TableView,
@@ -273,6 +274,22 @@ describe('payments and reports', () => {
     const list = await manager.agent.get(`${ADMIN}/payments?method=cash`);
     expect(list.body.data.rows[0]).toMatchObject({ amount: 330, refunded: 330 });
     expect((await foreign.agent.get(`${ADMIN}/payments`)).body.data.rows).toEqual([]);
+  });
+
+  it('shows the order behind a payment with its status history', async () => {
+    const { id, paymentId } = await paidOrder();
+    const res = await manager.agent.get(`${ADMIN}/payments/${paymentId}/order`);
+    expect(res.status).toBe(200);
+    const view = res.body.data as PaymentOrderView;
+    expect(view.order.id).toBe(id);
+    expect(view.order.items[0]).toMatchObject({ quantity: 1 });
+    expect(view.history.map((h) => h.status)).toEqual(['pending', 'confirmed']);
+    // The guest placed it; a member of staff confirmed it.
+    expect(view.history[0]?.by).toBeNull();
+    expect(view.history[1]?.by).toBeTruthy();
+    expect((await foreign.agent.get(`${ADMIN}/payments/${paymentId}/order`)).status).toBe(404);
+    const staff = await signIn((await createUser('staff', a.venueId)).email);
+    expect((await staff.agent.get(`${ADMIN}/payments/${paymentId}/order`)).status).toBe(403);
   });
 
   it('reports paid money by the local day of the venue', async () => {

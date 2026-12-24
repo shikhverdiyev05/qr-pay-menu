@@ -122,7 +122,8 @@ edilmir.
 
 - **Tenant izolyasiyası:** hər sorğu məkana görə süzülür. `venueId` filteri olmayan query xəta verir.
 - **Giriş:** argon2 ilə parol, qısa ömürlü access cookie və yenilənən refresh cookie, 5 uğursuz
-  cəhddən sonra 15 dəqiqəlik blok, `owner`/`super_admin` üçün 2FA.
+  cəhddən sonra 15 dəqiqəlik blok, bütün rollar üçün
+  məcburi 2FA.
 - **CSRF:** dəyişdirici sorğular `X-CSRF-Token` başlığı tələb edir.
 - **CSP:** hər səhifəyə ayrıca nonce, kənar skript yoxdur.
 - **Audit jurnalı:** vacib əməliyyatlar dəyişdirilə bilməyən jurnala yazılır.

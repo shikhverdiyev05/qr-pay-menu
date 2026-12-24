@@ -4,6 +4,7 @@ import {
   paymentQuerySchema,
   refundSchema,
   type Page,
+  type PaymentOrderView,
   type PaymentRow,
 } from '@qrpay/shared';
 import { Router } from 'express';
@@ -14,7 +15,7 @@ import { ok } from '../../lib/respond';
 import { authorize, currentUser, tenantId } from '../../middleware/auth';
 import { Order, Payment, User, type PaymentDoc } from '../../models';
 import { forVenue } from '../../models/tenant-repository';
-import { announceOrder } from '../orders/service';
+import { announceOrder, toOrderView } from '../orders/service';
 import { refundOnline } from './online';
 
 const PAGE_SIZE = 30;
@@ -63,6 +64,30 @@ paymentsRouter.get('/', authorize('payment:read'), async (req, res) => {
         createdAt: p.createdAt.toISOString(),
       };
     }),
+  });
+});
+
+/** The order of a payment: what was ordered and the history of its statuses. */
+paymentsRouter.get('/:id/order', authorize('payment:read'), async (req, res) => {
+  const venueId = tenantId(req);
+  const payment = await forVenue(Payment, venueId).findOne({
+    _id: objectIdSchema.parse(req.params.id),
+  });
+  if (!payment) throw notFound('Payment not found');
+  const order = await forVenue(Order, venueId).findOne({ _id: payment.orderId });
+  if (!order) throw notFound('Order not found');
+  const staff = await User.find(
+    { _id: { $in: order.statusHistory.map((h) => h.byUserId).filter((id) => id) } },
+    { name: 1 },
+  );
+  const nameOf = new Map(staff.map((u) => [u._id.toString(), u.name]));
+  ok<PaymentOrderView>(res, {
+    order: toOrderView(order),
+    history: order.statusHistory.map(({ status, at, byUserId }) => ({
+      status,
+      at: at.toISOString(),
+      by: byUserId ? (nameOf.get(byUserId.toString()) ?? null) : null,
+    })),
   });
 });
 

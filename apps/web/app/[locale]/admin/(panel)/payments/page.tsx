@@ -14,6 +14,7 @@ import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import { Field } from '@/components/admin/auth-form';
 import { Pager } from '@/components/admin/pager';
+import { PaymentOrder } from '@/components/admin/payment-order';
 import { Gate, PageBody, cardClass, useUser } from '@/components/admin/shell';
 import { Button, ErrorText, Notice, Sheet, Skeleton } from '@/components/ui';
 import { authed } from '@/lib/api';
@@ -38,6 +39,7 @@ function Payments() {
   const [page, setPage] = useState(1);
   const [method, setMethod] = useState('');
   const [refunding, setRefunding] = useState<PaymentRow | null>(null);
+  const [viewing, setViewing] = useState<PaymentRow | null>(null);
   const list = useQuery({
     queryKey: ['payments', page, method],
     queryFn: () =>
@@ -98,6 +100,9 @@ function Payments() {
                 {payment(`state.${p.status}`)}
               </p>
             </div>
+            <Button variant="secondary" onClick={() => setViewing(p)}>
+              {t('viewOrder')}
+            </Button>
             {hasPermission(user.role, 'payment:refund') &&
               ['paid', 'partially_refunded'].includes(p.status) && (
                 <Button variant="danger" onClick={() => setRefunding(p)}>
@@ -108,6 +113,7 @@ function Payments() {
         ))}
       </ul>
       <Pager page={page} hasMore={list.data?.hasMore ?? false} onChange={setPage} />
+      {viewing && <PaymentOrder payment={viewing} onClose={() => setViewing(null)} />}
       {refunding && (
         <RefundForm
           payment={refunding}

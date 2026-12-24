@@ -197,7 +197,8 @@ satılan məhsullar və ən gəlirli masalar. CSV ilə Excel-ə ixrac.
 - **Kart məlumatı sistemdən keçmir.** Onlayn ödəniş tam bankın səhifəsində olur, ödənişi yalnız
   bankın imzalı cavabı təsdiqləyir.
 - **Hər məkanın məlumatı ayrıdır.** Məkan filteri olmayan baza sorğusu xəta verir.
-- **Sahib və platforma admini üçün iki faktorlu giriş** (Google Authenticator və s.).
+- **Bütün hesablar üçün məcburi iki faktorlu giriş** (Google Authenticator və s.): platforma admini,
+  sahib, menecer və işçi. Hər kəs öz telefonunda ayrıca qurur.
 - Parollar argon2 ilə, 5 uğursuz cəhddən sonra blok, CSRF qoruması, hər səhifəyə ayrı CSP nonce.
 - Vacib əməliyyatlar dəyişdirilə bilməyən audit jurnalına yazılır.
 - QR ünvanında təsadüfi kod var; rezervasiya formasında telefon və IP üzrə limitlər var.
@@ -322,7 +323,7 @@ pnpm menu:descriptions --apply   # yazır; paneldə əl ilə dəyişdirilmiş t�
 - [ ] Telefonla QR → `/masa/<nömrə>/<kod>` → menyu → səbət → sifariş
 - [ ] Saytdan rezervasiya → paneldə **Rezervasiyalar**-da görünür
 - [ ] Panelə giriş, lövhədə **Canlı** yazısı və yeni sifarişin səs siqnalı
-- [ ] Sahib hesabı ilk girişdə 2FA quraşdırmasını istəyir
+- [ ] Hər hesab ilk girişdə 2FA quraşdırmasını istəyir
 
 ### 🧯 Tez-tez rast gəlinən xətalar
 

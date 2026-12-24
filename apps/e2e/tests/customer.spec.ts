@@ -66,6 +66,23 @@ test('a guest orders from the table and the staff serve and settle it live', asy
     await card.getByRole('button', { name: 'Tamamla' }).click();
     await expect(card).toHaveCount(0);
   });
+
+  await test.step('the payment shows its order and what happened to it', async () => {
+    await staff.goto('/admin/payments');
+    const row = staff.getByRole('listitem').filter({ hasText: 'Masa 3' });
+    await row.getByRole('button', { name: 'Sifarişə bax' }).click();
+    const sheet = staff.locator('dialog');
+    await expect(sheet.getByText('şəkərsiz')).toBeVisible();
+    await expect(sheet.locator('ol > li > p:first-of-type')).toHaveText([
+      'Gözləyir',
+      'Təsdiqləndi',
+      'Hazırlanır',
+      'Hazırdır',
+      'Təqdim olundu',
+      /21,45.*ödənildi · Kart \(POS\)/,
+      'Tamamlandı',
+    ]);
+  });
 });
 
 test('a rejected order shows the reason to the guest, in Russian', async ({

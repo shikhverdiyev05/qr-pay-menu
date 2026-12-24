@@ -2,7 +2,7 @@
 // Writes the QR tokens of the demo tables for the tests, because nothing in the API lists them
 // without signing in.
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -30,6 +30,8 @@ const tables = await mongoose.connection.db
   .toArray();
 await mongoose.disconnect();
 mkdirSync(stateDir, { recursive: true });
+// The seed made new accounts, so the authenticators of the last run are void.
+rmSync(stateDir + 'totp.json', { force: true });
 writeFileSync(
   stateDir + 'tables.json',
   JSON.stringify(

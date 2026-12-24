@@ -9,8 +9,11 @@ export type Currency = (typeof CURRENCIES)[number];
 export const ROLES = ['super_admin', 'owner', 'manager', 'staff'] as const;
 export type Role = (typeof ROLES)[number];
 
-/** Roles that cannot use the panel until TOTP is enabled. */
-export const TWO_FACTOR_REQUIRED_ROLES: readonly Role[] = ['super_admin', 'owner'];
+/**
+ * Roles that cannot use the panel until TOTP is enabled: every one. Each person sets up their own
+ * authenticator on the first sign-in; an owner or the platform admin can reset it if a phone is lost.
+ */
+export const TWO_FACTOR_REQUIRED_ROLES: readonly Role[] = ROLES;
 
 export const ORDER_STATUSES = [
   /** Online payment only: the staff do not see the order until it is paid. */

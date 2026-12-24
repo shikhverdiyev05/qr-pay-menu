@@ -281,6 +281,12 @@ export interface PaymentRow {
   createdAt: string;
 }
 
+/** The order behind a payment, with who moved it through each status. */
+export interface PaymentOrderView {
+  order: OrderView;
+  history: { status: OrderStatus; at: string; by: string | null }[];
+}
+
 export interface ReservationView {
   id: string;
   /** Short and readable, for the guest to quote on the phone. */

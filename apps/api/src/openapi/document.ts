@@ -162,6 +162,7 @@ export const OPERATIONS: Operation[] = [
     permission: 'table:manage',
   }),
   ...reservationOperations(),
+  paymentOrderOperation(),
 
   op('get', `${ADMIN}/orders`, 'Orders', 'staff', 'Open orders of the panel', {
     permission: 'order:read',
@@ -223,6 +224,19 @@ export const OPERATIONS: Operation[] = [
     permission: 'user:manage',
   }),
 ];
+
+function paymentOrderOperation(): Operation {
+  return op(
+    'get',
+    `${ADMIN}/payments/:id/order`,
+    'Payments',
+    'staff',
+    'The order of a payment and its history',
+    {
+      permission: 'payment:read',
+    },
+  );
+}
 
 function reservationOperations(): Operation[] {
   const path = `${ADMIN}/reservations`;
