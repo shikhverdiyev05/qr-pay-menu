@@ -4,6 +4,7 @@ import { hasPermission, type Permission, type SessionUser, type VenueView } from
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   BarChart3,
+  Calculator,
   CalendarDays,
   ClipboardList,
   Coffee,
@@ -42,6 +43,7 @@ const PLATFORM_NAV: NavItem[] = [
 ];
 const VENUE_NAV: NavItem[] = [
   { href: '/admin', key: 'orders', permission: 'order:read', icon: ClipboardList },
+  { href: '/admin/pos', key: 'pos', permission: 'pos:use', icon: Calculator },
   {
     href: '/admin/reservations',
     key: 'reservations',

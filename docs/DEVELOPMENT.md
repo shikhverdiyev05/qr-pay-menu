@@ -71,6 +71,20 @@ Layihənin təqdimatı və deploy bələdçisi [README](../README.md)-dədir. Bu
   `confirmed → arrived | no_show | cancelled`. Telefonla alınan rezervasiya dərhal `confirmed` olur
   və vaxt məhdudiyyəti yoxdur. Hər status dəyişikliyi audit jurnalına yazılır.
 
+### Kassa
+
+- Marşrutlar `/api/v1/admin/pos` altındadır, icazə: `pos:use` (işçi, menecer, sahib). Növbə tarixçəsi
+  üçün `report:read` lazımdır.
+- Bir məkanda eyni anda bir növbə açıq ola bilər (baza indeksi buna zəmanət verir). Kassada satış
+  üçün növbə açıq olmalıdır. Masada alınan nağd və POS ödənişləri növbə açıqdırsa, ona yazılır.
+- Kassada olmalı məbləğ = əvvəlki pul + nağd satış − nağd qaytarma + qoyulan − götürülən. Bağlananda
+  sayılan məbləğ və fərq saxlanılır, bağlı növbə dəyişmir.
+- Ödəniş, qaytarma və növbənin bağlanması tranzaksiyadadır və növbə sənədini kilidləyir: bağlanma
+  anında edilən satış itmir.
+- Kassa sifarişi `source: 'pos'` ilə yaranır, dərhal `confirmed` olur və iş saatlarından asılı deyil.
+  Özünlə (`tableName` boşdur) xidmət haqqı tutulmur. Qiyməti yenə server hesablayır.
+- Çap olunan çek **fiskal sənəd deyil**: vergi üçün e-kassa inteqrasiyası ayrıca iş tələb edir.
+
 ### Sifarişin həyat dövrü
 
 ```text
@@ -146,6 +160,7 @@ qr-pay-menu/
 │   │   │   │   ├── auth/          giriş, refresh, 2FA, parol bərpası
 │   │   │   │   ├── public/        müştəri: masa sessiyası, menyu, sifariş
 │   │   │   │   ├── orders/        panel sifarişləri, statuslar, ödəniş üsulları
+│   │   │   │   ├── pos/           kassa: növbə, piştaxtada satış, çek
 │   │   │   │   ├── payments/      provayder interfeysi, callback, reconciliation, geri qaytarma
 │   │   │   │   ├── menu/          kateqoriya, məhsul, seçimlər, şəkillər
 │   │   │   │   ├── tables/        masalar və QR tokenləri
@@ -172,7 +187,7 @@ qr-pay-menu/
 │   │   │   ├── (customer)/        t/[token], menu, cart, orders, orders/[id]
 │   │   │   ├── admin/             login, two-factor, forgot/reset-password
 │   │   │   │   └── (panel)/       sifarişlər, statistika (reports), menu, tables, staff,
-│   │   │   │                      payments, settings, audit, venues, platform
+│   │   │   │                      payments, pos, settings, audit, venues, platform
 │   │   │   └── legal/[slug]/      məxfilik, şərtlər, geri qaytarma, ödəniş təhlükəsizliyi, cookie, haqqımızda
 │   │   ├── components/            customer/, admin/ və ortaq UI komponentləri
 │   │   ├── lib/                   API klienti, CSP, tarixlər, canlı hadisələr, Sentry, hüquqi mətnlər

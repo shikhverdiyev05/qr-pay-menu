@@ -26,13 +26,21 @@ const itemSnapshot = new Schema({
   lineTotal: money,
 });
 
+function fromGuest(this: unknown): boolean {
+  return (this as { source?: string }).source !== 'pos';
+}
+
 const orderSchema = new Schema(
   {
     venueId: ref('Venue'),
-    tableId: ref('Table'),
+    /** qr: a guest's phone. pos: the staff at the register. */
+    source: { type: String, enum: ['qr', 'pos'], required: true, default: 'qr' },
+    /** Left out for takeaway, which only the register sells. */
+    tableId: { type: Schema.Types.ObjectId, ref: 'Table', required: fromGuest },
     /** Copied, so renaming a table does not change old orders. */
-    tableName: { type: String, required: true },
-    sessionId: ref('TableSession'),
+    tableName: { type: String, required: fromGuest },
+    /** The guest's phone. An order from the register has none. */
+    sessionId: { type: Schema.Types.ObjectId, ref: 'TableSession', required: fromGuest },
     orderNumber: { type: String, required: true },
     clientRequestId: { type: String, required: true },
     items: {

@@ -11,7 +11,7 @@ import {
 import { X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { useCart } from '@/stores/cart';
+import { useCart, type CartLine } from '@/stores/cart';
 import { Button, Sheet } from '../ui';
 import { Quantity } from './quantity';
 
@@ -22,11 +22,19 @@ const initialOptions = (item: MenuItemView) =>
     return g.minSelect === 1 && g.maxSelect === 1 && first ? [first.id] : [];
   });
 
-export function ItemSheet({ item, onClose }: { item: MenuItemView; onClose: () => void }) {
+interface Props {
+  item: MenuItemView;
+  onClose: () => void;
+  /** Where the choice goes. The guest's own cart unless the register asks for it. */
+  onAdd?: (line: Omit<CartLine, 'key'>) => void;
+}
+
+export function ItemSheet({ item, onClose, onAdd }: Props) {
   const t = useTranslations('customer');
   const allergen = useTranslations('allergens');
   const locale = useLocale();
-  const add = useCart((s) => s.add);
+  const addToCart = useCart((s) => s.add);
+  const add = onAdd ?? addToCart;
   const [selected, setSelected] = useState(() => initialOptions(item));
   const [quantity, setQuantity] = useState(1);
   const [note, setNote] = useState('');

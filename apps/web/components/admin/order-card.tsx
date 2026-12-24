@@ -16,6 +16,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import { Button, ErrorText, Sheet } from '@/components/ui';
+import { Link } from '@/i18n/navigation';
 import { ApiError, authed } from '@/lib/api';
 import { Field } from './auth-form';
 
@@ -78,7 +79,7 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
       className={`grid gap-3 rounded-2xl bg-surface p-4 ${isNew ? 'border-2 border-accent' : 'border border-line'}`}
     >
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-lg font-bold">{order.tableName}</h3>
+        <h3 className="text-lg font-bold">{order.tableName ?? t('takeaway')}</h3>
         <span className="text-sm text-muted">
           № {shortOrderNumber(order.orderNumber)} · {t(...orderAge(minutes))}
         </span>
@@ -125,6 +126,14 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
             {t('takePayment')}
           </Button>
         )}
+        {paid && (
+          <Link
+            href={`/admin/pos/receipt/${order.id}`}
+            className="grid min-h-11 place-items-center rounded-xl border border-line font-semibold hover:border-ink"
+          >
+            {t('receipt')}
+          </Link>
+        )}
         {canStop && (
           <Button
             variant="danger"
@@ -140,7 +149,7 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
         <Sheet title={t('takePayment')} onClose={() => setSettling(false)}>
           <div className="grid gap-4 p-5">
             <p className="text-muted">
-              {order.tableName} · № {shortOrderNumber(order.orderNumber)}
+              {order.tableName ?? t('takeaway')} · № {shortOrderNumber(order.orderNumber)}
             </p>
             <p className="text-3xl font-bold tabular-nums">{formatMoney(order.total)}</p>
             <p>{t('takePaymentHint')}</p>

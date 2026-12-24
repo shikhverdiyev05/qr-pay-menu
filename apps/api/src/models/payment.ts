@@ -16,6 +16,10 @@ const paymentSchema = new Schema(
     provider: { type: String, enum: [...ONLINE_PROVIDERS, 'manual'], required: true },
     /** Who took a manual payment. */
     receivedBy: { type: Schema.Types.ObjectId, ref: 'User' },
+    /** The register shift a manual payment was taken in, if one was open. */
+    shiftId: { type: Schema.Types.ObjectId, ref: 'CashShift' },
+    /** Cash the guest handed over, for the change on the receipt. */
+    cashReceived: { ...money, required: false },
     /** Sent to the provider as order_id. Random, so it cannot be guessed. */
     providerOrderId: { type: String, required: true, unique: true, default: () => randomToken(18) },
     providerTransactionId: String,
@@ -48,6 +52,8 @@ const paymentSchema = new Schema(
           status: { type: String, enum: ['pending', 'succeeded', 'failed'], required: true },
           providerTransactionId: String,
           byUserId: ref('User'),
+          /** The shift that gave the money back, which may not be the one that took it. */
+          shiftId: { type: Schema.Types.ObjectId, ref: 'CashShift' },
           createdAt: { type: Date, required: true, default: () => new Date() },
         }),
       ],
@@ -62,6 +68,9 @@ paymentSchema.index(
 );
 paymentSchema.index({ venueId: 1, status: 1, createdAt: -1 });
 paymentSchema.index({ venueId: 1, orderId: 1 });
+// Shift reports.
+paymentSchema.index({ venueId: 1, shiftId: 1 });
+paymentSchema.index({ venueId: 1, 'refunds.shiftId': 1 });
 // Used by the reconciliation job to find payments stuck in processing.
 paymentSchema.index({ status: 1, createdAt: 1 });
 paymentSchema.plugin(tenantGuard);

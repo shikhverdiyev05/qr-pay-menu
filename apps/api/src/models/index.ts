@@ -1,4 +1,5 @@
 export * from './audit-log';
+export * from './cash-shift';
 export * from './image';
 export * from './menu';
 export * from './order';

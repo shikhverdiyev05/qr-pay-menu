@@ -1,5 +1,7 @@
 import {
+  cashMovementSchema,
   categorySchema,
+  closeShiftSchema,
   createOrderSchema,
   createUserSchema,
   createVenueSchema,
@@ -9,8 +11,10 @@ import {
   reservationQuerySchema,
   reservationSchema,
   reservationStatusSchema,
+  openShiftSchema,
   pageQuerySchema,
   paymentQuerySchema,
+  posOrderSchema,
   refundSchema,
   reorderSchema,
   reportQuerySchema,
@@ -163,6 +167,7 @@ export const OPERATIONS: Operation[] = [
   }),
   ...reservationOperations(),
   paymentOrderOperation(),
+  ...posOperations(),
 
   op('get', `${ADMIN}/orders`, 'Orders', 'staff', 'Open orders of the panel', {
     permission: 'order:read',
@@ -236,6 +241,39 @@ function paymentOrderOperation(): Operation {
       permission: 'payment:read',
     },
   );
+}
+
+function posOperations(): Operation[] {
+  const path = `${ADMIN}/pos`;
+  const use = { permission: 'pos:use' } as const;
+  return [
+    op('get', `${path}/catalog`, 'Register', 'staff', 'Menu and tables to sell from', use),
+    op('get', `${path}/shift`, 'Register', 'staff', 'The open shift (X report), or null', use),
+    op('post', `${path}/shift/open`, 'Register', 'staff', 'Open a shift with the cash inside', {
+      ...use,
+      body: openShiftSchema,
+      status: 201,
+    }),
+    op('post', `${path}/shift/movements`, 'Register', 'staff', 'Put cash in or take it out', {
+      ...use,
+      body: cashMovementSchema,
+      status: 201,
+    }),
+    op('post', `${path}/shift/close`, 'Register', 'staff', 'Count the drawer (Z report)', {
+      ...use,
+      body: closeShiftSchema,
+    }),
+    op('get', `${path}/shifts`, 'Register', 'staff', 'Shifts, newest first', {
+      permission: 'report:read',
+      query: pageQuerySchema,
+    }),
+    op('post', `${path}/orders`, 'Register', 'staff', 'Sell at the counter or for a table', {
+      ...use,
+      body: posOrderSchema,
+      status: 201,
+    }),
+    op('get', `${path}/orders/:id/receipt`, 'Register', 'staff', 'Receipt of an order', use),
+  ];
 }
 
 function reservationOperations(): Operation[] {

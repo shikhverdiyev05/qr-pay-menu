@@ -16,6 +16,7 @@ import { authorize, currentUser, tenantId } from '../../middleware/auth';
 import { Order, Payment, User, type PaymentDoc } from '../../models';
 import { forVenue } from '../../models/tenant-repository';
 import { announceOrder, toOrderView } from '../orders/service';
+import { touchOpenShift } from '../pos/shifts';
 import { refundOnline } from './online';
 
 const PAGE_SIZE = 30;
@@ -46,7 +47,7 @@ paymentsRouter.get('/', authorize('payment:read'), async (req, res) => {
       return {
         id: p._id.toString(),
         orderNumber: order?.orderNumber ?? '',
-        tableName: order?.tableName ?? '',
+        tableName: order?.tableName ?? null,
         amount: p.amount,
         refunded: refundedOf(p),
         method: p.method ?? null,
@@ -124,7 +125,8 @@ paymentsRouter.post('/:id/refund', authorize('payment:refund'), async (req, res)
 
     const doc = await forVenue(Order, venueId).findOne({ _id: payment.orderId }).session(session);
     if (!doc) throw notFound('Order not found');
-    payment.refunds.push({ amount, reason, byUserId, status: 'succeeded' });
+    const shift = await touchOpenShift(venueId, session);
+    payment.refunds.push({ amount, reason, byUserId, status: 'succeeded', shiftId: shift?._id });
     payment.status = status;
     doc.paymentStatus = status;
     doc.paidAmount -= amount;

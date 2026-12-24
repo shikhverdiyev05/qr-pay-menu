@@ -13,7 +13,7 @@ import { logger } from '../../lib/logger';
 import { Order, Payment, PaymentEvent, type OrderDoc, type PaymentDoc } from '../../models';
 import { forVenue } from '../../models/tenant-repository';
 import { emitOrder, emitPayment } from '../../realtime/bus';
-import { announceOrder, toOrderView } from '../orders/service';
+import { announceOrder, toOrderView, targetOf } from '../orders/service';
 import type { TableSessionContext } from '../public/table-session';
 import type { ProviderResult } from './provider';
 import { merchantKeys, onlineProvider, providerNamed } from './providers';
@@ -225,11 +225,6 @@ export async function applyResult(
   return outcome;
 }
 
-const targetOf = (order: OrderDoc) => ({
-  venueId: order.venueId.toString(),
-  tableSessionId: order.sessionId.toString(),
-});
-
 /** The server-to-server callback. The only proof that an online payment succeeded. */
 export async function handleCallback(providerName: string, body: unknown): Promise<EventOutcome> {
   const provider = providerNamed(providerName);
@@ -268,7 +263,7 @@ export async function paymentOfSession(
   const payment = await forVenue(Payment, session.venueId).findOne({ _id: paymentId });
   const order =
     payment && (await forVenue(Order, session.venueId).findOne({ _id: payment.orderId }));
-  if (!payment || !order?.sessionId.equals(session._id)) throw notFound('Payment not found');
+  if (!payment || !order?.sessionId?.equals(session._id)) throw notFound('Payment not found');
   return payment;
 }
 
