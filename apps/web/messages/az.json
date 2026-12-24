@@ -396,6 +396,9 @@
       "instagram": "Instagram hesabı",
       "about": "Haqqımızda",
       "aboutHint": "Saytın \"Haqqımızda\" bölməsində görünür. Boş qalsa standart mətn göstərilir.",
+      "mapUrl": "Google Maps linki",
+      "mapUrlHint": "Google Maps-də məkanınızı açın, \"Paylaş\" düyməsinə basın və linki bura yapışdırın. Saytdakı \"Xəritədə aç\" bu linkə aparır; boş qalsa ünvana görə axtarış açılır.",
+      "mapUrlCheck": "Linki yoxla →",
       "day": {
         "0": "Bazar",
         "1": "Bazar ertəsi",

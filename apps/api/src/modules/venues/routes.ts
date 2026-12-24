@@ -27,6 +27,7 @@ const toView = (venue: VenueDoc): VenueView => ({
   email: venue.email ?? null,
   instagram: venue.instagram ?? null,
   about: venue.about ?? null,
+  mapUrl: venue.mapUrl ?? null,
   currency: venue.currency,
   serviceFeeBps: venue.serviceFeeBps,
   paymentTypes: [...venue.paymentTypes],

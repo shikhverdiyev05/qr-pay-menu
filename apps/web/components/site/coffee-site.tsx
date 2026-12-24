@@ -593,9 +593,13 @@ function Visit({ venue }: { venue: PublicVenueView | undefined }) {
                 {t('address')}
               </h3>
               <p className="text-muted">{venue.address ?? venue.name}</p>
-              {venue.address && (
+              {(venue.mapUrl ?? venue.address) && (
                 <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venue.name}, ${venue.address}`)}`}
+                  href={
+                    // The venue's own link first. Without one, a search for its name and address.
+                    venue.mapUrl ??
+                    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venue.name}, ${venue.address ?? ''}`)}`
+                  }
                   target="_blank"
                   rel="noreferrer"
                   className="font-semibold text-brand underline-offset-4 hover:underline"

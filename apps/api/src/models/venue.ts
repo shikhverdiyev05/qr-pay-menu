@@ -26,6 +26,8 @@ const venueSchema = new Schema(
     email: { type: String, trim: true, lowercase: true, maxlength: 254 },
     instagram: { type: String, trim: true, maxlength: 30 },
     about: { type: String, trim: true, maxlength: 1000 },
+    /** Checked by the settings schema: an https Google Maps link. */
+    mapUrl: { type: String, trim: true, maxlength: 500 },
     timezone: { type: String, required: true, default: 'Asia/Baku' },
     /**
      * Day 0 is Sunday. A closing time before the opening time means

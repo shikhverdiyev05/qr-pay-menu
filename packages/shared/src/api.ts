@@ -191,6 +191,7 @@ export interface VenueView {
   email: string | null;
   instagram: string | null;
   about: string | null;
+  mapUrl: string | null;
   currency: Currency;
   serviceFeeBps: number;
   paymentTypes: PaymentType[];
@@ -211,6 +212,7 @@ export type PublicVenueView = Pick<
   | 'email'
   | 'instagram'
   | 'about'
+  | 'mapUrl'
   | 'currency'
   | 'status'
   | 'workingHours'

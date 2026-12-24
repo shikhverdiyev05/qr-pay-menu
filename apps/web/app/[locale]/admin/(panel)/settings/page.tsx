@@ -56,6 +56,7 @@ function SettingsForm({ venue, onSaved }: { venue: VenueView; onSaved: () => voi
   const [email, setEmail] = useState(venue.email ?? '');
   const [instagram, setInstagram] = useState(venue.instagram ?? '');
   const [about, setAbout] = useState(venue.about ?? '');
+  const [mapUrl, setMapUrl] = useState(venue.mapUrl ?? '');
   const [color, setColor] = useState(venue.primaryColor);
   // Basis points and "10,50" percent differ by the same factor as qəpik and manat.
   const [fee, setFee] = useState(moneyInput(venue.serviceFeeBps));
@@ -79,6 +80,7 @@ function SettingsForm({ venue, onSaved }: { venue: VenueView; onSaved: () => voi
       email: email.trim() || null,
       instagram: instagram.trim().replace(/^@/, '') || null,
       about: about.trim() || null,
+      mapUrl: mapUrl.trim() || null,
       primaryColor: color,
       serviceFeeBps: feeBps,
       paymentTypes: types,
@@ -114,6 +116,33 @@ function SettingsForm({ venue, onSaved }: { venue: VenueView; onSaved: () => voi
           required={false}
           onChange={(e) => setAddress(e.target.value)}
         />
+        <label className="grid gap-2 font-semibold">
+          {t('mapUrl')}
+          <input
+            type="url"
+            value={mapUrl}
+            maxLength={500}
+            placeholder="https://maps.app.goo.gl/..."
+            onChange={(e) => setMapUrl(e.target.value)}
+            className="min-h-11 w-full rounded-xl border border-line bg-bg px-3 font-normal text-ink"
+          />
+          <span className="text-sm font-normal text-muted">
+            {t('mapUrlHint')}
+            {mapUrl.trim() && (
+              <>
+                {' '}
+                <a
+                  href={mapUrl.trim()}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-semibold text-ink underline"
+                >
+                  {t('mapUrlCheck')}
+                </a>
+              </>
+            )}
+          </span>
+        </label>
         <Field
           label={t('phone')}
           type="tel"

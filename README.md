@@ -2,9 +2,10 @@
 
 # ☕ QR Pay Menu
 
-### Masada QR menyu, sifariş və ödəniş: kafe, coffee shop və restoranlar üçün
+### Kafenin rəsmi saytı, masada QR menyu, sifariş, ödəniş və rezervasiya: bir sistemdə
 
 Müştəri masadakı QR kodu skan edir, menyuya baxır, sifariş verir və ödəyir.<br>
+Saytda menyu və qiymətlərə baxır, ünvanı tapır və masanı onlayn rezerv edir.<br>
 Tətbiq yükləmək, qeydiyyat və ofisiant gözləmək lazım deyil.
 
 [![CI](https://github.com/shikhverdiyev05/qr-pay-menu/actions/workflows/ci.yml/badge.svg)](https://github.com/shikhverdiyev05/qr-pay-menu/actions/workflows/ci.yml)
@@ -20,6 +21,10 @@ Tətbiq yükləmək, qeydiyyat və ofisiant gözləmək lazım deyil.
 **[🛠 Texniki sənəd](docs/DEVELOPMENT.md)**
 
 <br>
+
+<img src="docs/screenshots/site-home.jpg" alt="Kafenin rəsmi saytı">
+
+<br><br>
 
 <img src="docs/screenshots/menu-light.jpg" width="250" alt="Müştəri menyusu, açıq rejim">&nbsp;&nbsp;
 <img src="docs/screenshots/item-sheet.jpg" width="250" alt="Məhsul seçimləri">&nbsp;&nbsp;
@@ -38,12 +43,14 @@ Tətbiq yükləmək, qeydiyyat və ofisiant gözləmək lazım deyil.
 | 📊 Satış, orta çek, sıx saatlar, ən çox satılanlar: hamısı bir ekranda | 🌍 Azərbaycan, ingilis və rus dilləri                            |
 | ✏️ Menyu, qiymət və stok bir kliklə dəyişir, çap xərci yoxdur          | ⏱ Sifarişin statusu canlı yenilənir: qəbul edildi, hazırdır      |
 | 🏢 Bir sistem istənilən sayda filial və ya məkana xidmət edir          | 💳 Nağd, POS terminal və ya onlayn ödəniş, istədiyi kimi         |
+| 🌐 Hazır rəsmi sayt: menyu, qiymətlər, ünvan, xəritə, əlaqə            | 📅 Masanı saytdan bir dəqiqədə rezerv edir, kod alır             |
+| 📅 Rezervasiyalar paneldə: təsdiq, rədd, "gəldi / gəlmədi"             | 🗺 Ünvan, iş saatları və Google Maps linki bir yerdə              |
 
 ## 🔄 Necə işləyir
 
 ```mermaid
 flowchart LR
-    A["📱 Müştəri<br>QR kodu skan edir"] --> B["🍰 Menyudan seçir<br>səbətə atır"]
+    A["📱 Müştəri<br>QR kodu skan edir<br>/masa/5/k7m2xq"] --> B["🍰 Menyudan seçir<br>səbətə atır"]
     B --> C{"💳 Ödəniş üsulu"}
     C -- "Onlayn" --> D["Əvvəlcə ödəyir<br>(bank səhifəsi)"]
     C -- "POS / nağd" --> E["Sifariş dərhal<br>mətbəxə gedir"]
@@ -58,7 +65,33 @@ flowchart LR
 | POS terminal  | Yeməkdən **sonra**, ofisiantın terminalı | Dərhal                        |
 | Nağd          | Yeməkdən **sonra**                       | Dərhal                        |
 
+Hər masanın QR kodu `sayt/masa/<nömrə>/<kod>` ünvanını açır. Təsadüfi kod nömrəni bilən birinin
+kafedən kənarda sifariş verməsinin qarşısını alır; paneldə bir kliklə yenilənir.
+
+```mermaid
+flowchart LR
+    S["🌐 Qonaq saytda<br>tarix, saat, nəfər seçir"] --> P["⏳ Gözləyir"]
+    P -->|"işçi zəng edir"| C["✅ Təsdiqlənib"]
+    P --> X["Rədd / ləğv"]
+    C --> A["🙋 Gəldi"]
+    C --> N["Gəlmədi"]
+```
+
 ## 📸 Ekran şəkilləri
+
+### Kafenin rəsmi saytı
+
+Ana səhifə məkanın öz saytıdır: hero, sevimli məhsullar, qiymətlərlə tam menyu, haqqımızda,
+rezervasiya forması, ünvan, iş saatları və əlaqə. Məlumatlar admin paneldən idarə olunur.
+
+<img src="docs/screenshots/site-menu.jpg" alt="Saytda menyu və qiymətlər">
+
+<table>
+  <tr>
+    <td width="70%"><img src="docs/screenshots/site-reserve.jpg" alt="Rezervasiya forması"><br><img src="docs/screenshots/site-visit.jpg" alt="Ünvan, iş saatları və əlaqə"></td>
+    <td width="30%" align="center"><img src="docs/screenshots/site-mobile.jpg" width="230" alt="Telefonda sayt"><br><sub>Telefonda sayt</sub></td>
+  </tr>
+</table>
 
 ### Müştəri: telefonda, açıq və tünd rejim
 
@@ -99,12 +132,29 @@ satılan məhsullar və ən gəlirli masalar. CSV ilə Excel-ə ixrac.
   </tr>
 </table>
 
-<sub>Statistika ekranlarındakı rəqəmlər demo məlumatdır.</sub>
+**Rezervasiyalar:** günlərə görə siyahı, cavab gözləyənlərin sayı menyuda, bir kliklə təsdiq,
+"gəldi" və "gəlmədi". Telefonla alınan rezervasiya da buradan yazılır.
+
+<img src="docs/screenshots/admin-reservations.jpg" alt="Rezervasiyalar">
+
+<sub>Statistika və rezervasiya ekranlarındakı məlumat demodur.</sub>
 
 ## 🧩 İmkanlar
 
 <table>
-<tr><td valign="top" width="50%">
+<tr><td valign="top" width="33%">
+
+**🌐 Kafenin saytı**
+
+- Hero, sevimlilər, haqqımızda
+- Qiymətlərlə tam menyu, 1–2 cümləlik təsvirlər
+- Onlayn masa rezervasiyası
+- Ünvan, Google Maps linki, iş saatları
+- "İndi açıqdır" nişanı
+- Telefon, e-poçt, Instagram
+- 3 dil, açıq və tünd rejim
+
+</td><td valign="top" width="33%">
 
 **📱 Müştəri tətbiqi**
 
@@ -116,7 +166,7 @@ satılan məhsullar və ən gəlirli masalar. CSV ilə Excel-ə ixrac.
 - Sifarişin canlı statusu
 - 3 dil, açıq və tünd rejim
 
-</td><td valign="top" width="50%">
+</td><td valign="top" width="33%">
 
 **🧑‍💼 İdarəetmə paneli**
 
@@ -124,6 +174,8 @@ satılan məhsullar və ən gəlirli masalar. CSV ilə Excel-ə ixrac.
 - Nağd və POS ödənişinin qeydi
 - Menyu redaktoru, şəkil yükləmə
 - Masalar və çap üçün QR kodlar (loqo ilə)
+- Rezervasiyalar: təsdiq, rədd, gəldi/gəlmədi
+- Saytın məlumatları: əlaqə, haqqımızda, xəritə
 - İşçilər və rollar, audit jurnalı
 - Statistika, əvvəlki dövrlə müqayisə, CSV
 - Platforma: çoxlu məkan, ümumi statistika
@@ -133,12 +185,12 @@ satılan məhsullar və ən gəlirli masalar. CSV ilə Excel-ə ixrac.
 
 **Rollar**
 
-| Rol              | Nə edə bilər                                                                 |
-| ---------------- | ---------------------------------------------------------------------------- |
-| İşçi             | Sifarişləri görür, statusunu dəyişir, nağd və POS ödənişini qeyd edir        |
-| Menecer          | Üstəlik menyu, masalar və QR kodlar, sifariş ləğvi, statistika               |
-| Sahib            | Üstəlik işçilər, məkan və ödəniş ayarları, pulun qaytarılması, audit jurnalı |
-| Platforma admini | Məkan yaradır, bütün məkanların statistikasına baxır                         |
+| Rol              | Nə edə bilər                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------- |
+| İşçi             | Sifarişləri görür, statusunu dəyişir, nağd və POS ödənişini qeyd edir, rezervasiyaları idarə edir |
+| Menecer          | Üstəlik menyu, masalar və QR kodlar, sifariş ləğvi, statistika                                    |
+| Sahib            | Üstəlik işçilər, məkan və saytın ayarları, ödəniş, pulun qaytarılması, audit jurnalı              |
+| Platforma admini | Məkan yaradır, bütün məkanların statistikasına baxır                                              |
 
 ## 🔒 Təhlükəsizlik
 
@@ -148,6 +200,8 @@ satılan məhsullar və ən gəlirli masalar. CSV ilə Excel-ə ixrac.
 - **Sahib və platforma admini üçün iki faktorlu giriş** (Google Authenticator və s.).
 - Parollar argon2 ilə, 5 uğursuz cəhddən sonra blok, CSRF qoruması, hər səhifəyə ayrı CSP nonce.
 - Vacib əməliyyatlar dəyişdirilə bilməyən audit jurnalına yazılır.
+- QR ünvanında təsadüfi kod var; rezervasiya formasında telefon və IP üzrə limitlər var.
+- Saytdakı xəritə linki yalnız `https` Google Maps ünvanı ola bilər.
 - OWASP Top 10 yoxlaması: [docs/security.md](docs/security.md).
 
 ## 🏗 Arxitektura
@@ -232,6 +286,8 @@ avtomatik yaradılan secret-lər, başlanğıcda indekslərin qurulması.
 2. **Environment Variables:**
    - `API_URL` = `https://<servis>.onrender.com`
    - `ENABLE_EXPERIMENTAL_COREPACK` = `1`
+   - `NEXT_PUBLIC_SITE_VENUE` = ana səhifədə saytı göstəriləcək məkanın slug-ı (boş qalsa
+     `demo-coffee`)
 3. **Deploy.**
 4. Render-də `WEB_ORIGINS`-i Vercel ünvanı ilə əvəz edin, məsələn `https://qr-pay-menu.vercel.app`
    (sonunda `/` olmadan), **Save, rebuild, and deploy**.
@@ -245,12 +301,26 @@ pnpm seed --remote                                           # demo məkan, iş�
 pnpm qr --url=https://qr-pay-menu.vercel.app --venue=demo-coffee   # çap üçün QR kodlar
 ```
 
-QR kodlar `qr-codes/<məkan>/index.html` faylında çapa hazır olur.
+QR kodlar `qr-codes/<məkan>/index.html` faylında çapa hazır olur. Admin → **Masalar və QR**
+səhifəsində də hər masanın QR-ı loqo ilə çəkilir və PNG kimi yüklənir.
+
+Sonra Admin → **Ayarlar**-da saytın məlumatlarını doldurun: ünvan, telefon, e-poçt, Instagram,
+"Haqqımızda" mətni və Google Maps linki (Google Maps → məkan → **Paylaş** → linki kopyala).
+
+Seed artıq işlənib və demo menyu təsvirləri yenilənibsə, seed-i sıfırlamadan (QR kodlar və
+sifarişlər qalır):
+
+```bash
+pnpm menu:descriptions           # nəyin dəyişəcəyini göstərir
+pnpm menu:descriptions --apply   # yazır; paneldə əl ilə dəyişdirilmiş təsvirlərə toxunmur
+```
 
 ### ✅ Yoxlama
 
 - [ ] `/readyz` → `ready` (baza və Redis qoşulub)
-- [ ] Telefonla QR → menyu → səbət → sifariş
+- [ ] Ana səhifədə menyu, qiymətlər və ünvan görünür
+- [ ] Telefonla QR → `/masa/<nömrə>/<kod>` → menyu → səbət → sifariş
+- [ ] Saytdan rezervasiya → paneldə **Rezervasiyalar**-da görünür
 - [ ] Panelə giriş, lövhədə **Canlı** yazısı və yeni sifarişin səs siqnalı
 - [ ] Sahib hesabı ilk girişdə 2FA quraşdırmasını istəyir
 
@@ -292,9 +362,11 @@ Fayl strukturu, əmrlər, testlər və kod qaydaları: **[docs/DEVELOPMENT.md](d
 - [x] Statistika, platforma statistikası, açıq və tünd rejim
 - [x] Vercel + Render deploy, CI/CD
 - [x] Onlayn ödəniş axını (test bankı ilə), ləğv ediləndə avtomatik geri qaytarma
+- [x] Kafenin rəsmi saytı: ana səhifə, menyu və qiymətlər, ünvan, xəritə, əlaqə
+- [x] Onlayn masa rezervasiyası və paneldə idarəetmə
+- [x] Yeni QR ünvanı `/masa/<nömrə>/<kod>`, köhnə linklər də işləyir
 - [ ] Epoint ilə real onlayn ödəniş, Apple Pay və Google Pay
-- [ ] Kafenin rəsmi saytı: ana səhifə, menyu və qiymətlər, ünvan, masa rezervasiyası
-- [ ] E-poçt bildirişləri (HTTP API ilə)
+- [ ] E-poçt və SMS bildirişləri: yeni rezervasiya, təsdiq (HTTP API ilə)
 
 ## 🤝 Əlaqə
 
@@ -309,12 +381,16 @@ Məkanınızda sınamaq, demo panelə baxmaq və ya əməkdaşlıq üçün
 
 <br>
 
-**QR Pay Menu** is a multi-tenant QR menu, ordering and payment platform for cafés, coffee shops
-and restaurants. Guests scan the QR code on their table, browse a photo menu in Azerbaijani,
-English or Russian, choose sizes and extras, and order without installing an app. Staff get a live
-order board with sound alerts; owners manage the menu, tables, QR codes, staff and see sales
-statistics with period-over-period comparison. Online card payments are taken before the order
-reaches the kitchen; POS and cash are paid after the meal.
+**QR Pay Menu** is a multi-tenant QR menu, ordering, payment and table booking platform for cafés,
+coffee shops and restaurants. Guests scan the QR code on their table (`/masa/<number>/<code>`),
+browse a photo menu in Azerbaijani, English or Russian, choose sizes and extras, and order without
+installing an app. Staff get a live order board with sound alerts; owners manage the menu, tables,
+QR codes, staff and see sales statistics with period-over-period comparison. Online card payments
+are taken before the order reaches the kitchen; POS and cash are paid after the meal.
+
+The home page is the venue's own website: the full menu with prices, about, opening hours, address
+with a Google Maps link, contact details and an online booking form. Bookings land in the panel,
+where staff confirm or decline them and mark arrivals and no-shows.
 
 Stack: Next.js 16, Express 5, MongoDB, Redis, Socket.IO, TypeScript. Deployed on Vercel (web) and
 Render (API) with CI/CD through GitHub Actions. Live demo: <https://qr-pay-menu.vercel.app>.

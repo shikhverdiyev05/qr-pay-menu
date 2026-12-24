@@ -159,6 +159,31 @@ export const tableSchema = z.strictObject({
 });
 
 const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+// google.com, google.az, google.co.uk, google.com.tr and the like, but not google.com.evil.example.
+const GOOGLE_DOMAIN = String.raw`google\.(?:(?:com|co)(?:\.[a-z]{2})?|[a-z]{2})`;
+const GOOGLE_MAPS_HOSTS = new RegExp(
+  String.raw`^(?:maps\.app\.goo\.gl|goo\.gl|maps\.${GOOGLE_DOMAIN}|(?:www\.)?${GOOGLE_DOMAIN})$`,
+);
+/**
+ * Only https links to Google Maps, so the site never sends guests anywhere else. A shared link
+ * (maps.app.goo.gl/...) or a full google.com/maps/... address both work.
+ */
+export const googleMapsUrlSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((value) => {
+    // The host may not hold a user, a port or anything but letters, digits, dots and dashes.
+    const match = /^https:\/\/([a-z0-9.-]+)(\/\S*)?$/i.exec(value);
+    if (!match) return false;
+    const host = (match[1] ?? '').toLowerCase();
+    const path = match[2] ?? '/';
+    if (!GOOGLE_MAPS_HOSTS.test(host)) return false;
+    if (host === 'goo.gl') return path.startsWith('/maps');
+    if (/google\./.test(host) && !host.startsWith('maps.')) return path.startsWith('/maps');
+    return true;
+  }, 'Paste a Google Maps link');
+
 export const venueSettingsSchema = z.strictObject({
   name: z.string().trim().min(1).max(120),
   address: z.string().trim().max(300).nullable(),
@@ -178,6 +203,8 @@ export const venueSettingsSchema = z.strictObject({
     .nullable()
     .optional(),
   about: z.string().trim().max(1000).nullable().optional(),
+  /** A Google Maps link to the venue, from "Share" in Google Maps. */
+  mapUrl: googleMapsUrlSchema.nullable().optional(),
   primaryColor: z
     .string()
     .regex(/^#[0-9a-f]{6}$/i)

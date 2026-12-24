@@ -46,12 +46,30 @@ Layihənin təqdimatı və deploy bələdçisi [README](../README.md)-dədir. Bu
 
 ### QR kod və masa sessiyası
 
-1. Hər masanın gizli, təsadüfi tokeni var. QR kod `https://<domen>/t/<token>` ünvanına aparır.
-2. Müştəri skan edəndə web `POST /api/v1/public/sessions` çağırır. API tokeni yoxlayır və brauzerə
+1. Hər masanın nömrəsi (adından götürülür, məkanda təkrarlanmır) və 6 simvollu təsadüfi kodu var.
+   QR kod `https://<domen>/masa/<nömrə>/<kod>` ünvanına aparır. Kod olmasa, nömrəni bilən hər kəs
+   kafedən kənarda başqa masanın adından sifariş verə bilərdi.
+   Köhnə `https://<domen>/t/<token>` ünvanı da işləyir, çap olunmuş köhnə QR-lar etibarlı qalır.
+   Nömrəsi olmayan köhnə masalar `db-indexes` (deploy addımı) zamanı avtomatik nömrə və kod alır.
+2. Müştəri skan edəndə web `POST /api/v1/public/sessions` çağırır (`{number, code}` və ya
+   `{token}`). API masanı yoxlayır və brauzerə
    həmin masaya bağlı `qp_table` cookie-si verir. Sonra müştəri `/menu` səhifəsinə keçir.
 3. Bundan sonrakı bütün müştəri sorğuları bu cookie ilə işləyir. Müştəri başqa masanın və ya
    məkanın sifarişini görə bilməz.
-4. Paneldə "QR-u yenilə" köhnə tokeni ləğv edir. Çap olunmuş köhnə QR artıq işləmir.
+4. Paneldə "QR-u yenilə" həm kodu, həm tokeni dəyişir. Çap olunmuş köhnə QR artıq işləmir.
+
+### Kafenin saytı və rezervasiya
+
+- Ana səhifə (`/`) bir məkanın rəsmi saytıdır: menyu və qiymətlər, haqqımızda, rezervasiya forması,
+  ünvan, iş saatları və əlaqə. Hansı məkan olduğunu `NEXT_PUBLIC_SITE_VENUE` (slug, standart
+  `demo-coffee`) seçir. Telefon, e-poçt, Instagram, "Haqqımızda" mətni və Google Maps linki
+  Admin → Ayarlar-dan gəlir (`GET /api/v1/public/venues/:slug`).
+- Rezervasiya `POST /api/v1/public/venues/:slug/reservations` ilə gəlir və `pending` olur.
+  Server yoxlayır: ən tezi 30 dəqiqə, ən geci 60 gün sonra, iş saatlarında; bir telefona ən çox 3
+  açıq rezervasiya; bir IP-dən saatda 5 sorğu. Vaxt məkanın saat qurşağında saxlanılır.
+- Panel (`reservation:manage`: sahib, menecer, işçi): `pending → confirmed | declined | cancelled`,
+  `confirmed → arrived | no_show | cancelled`. Telefonla alınan rezervasiya dərhal `confirmed` olur
+  və vaxt məhdudiyyəti yoxdur. Hər status dəyişikliyi audit jurnalına yazılır.
 
 ### Sifarişin həyat dövrü
 
@@ -143,6 +161,8 @@ qr-pay-menu/
 │   │   │   ├── demo-images.ts     demo şəkillərin linkləri və müəllif məlumatı
 │   │   │   ├── qr.ts              masaların QR kodlarını fayla yazır
 │   │   │   ├── import-menu.ts     menyunu başqa bazadan idxal edir (pnpm menu:import)
+│   │   │   ├── menu-descriptions.ts  demo menyunun təsvirlərini yeniləyir (pnpm menu:descriptions)
+│   │   │   ├── migrations.ts      köhnə masalara nömrə və kod verir
 │   │   │   └── db-indexes.ts      baza indekslərini yaradır (deploy addımı)
 │   │   ├── test/                  inteqrasiya testləri (Vitest + Supertest)
 │   │   └── Dockerfile
@@ -212,6 +232,7 @@ pnpm qr                 # masaların QR kodları: qr-codes/demo-coffee/index.htm
 | `pnpm seed`, `pnpm qr`                    | Demo məlumat və QR kodlar                          |
 | `pnpm db:indexes`                         | Baza indeksləri (deploy addımı)                    |
 | `pnpm menu:import --venue=<slug>`         | Menyunu başqa bazadan idxal edir                   |
+| `pnpm menu:descriptions [--apply]`        | Seed-siz demo menyu təsvirlərini yeniləyir         |
 | `docker compose --profile app up --build` | Bütün sistemi konteynerlərdə işə salır             |
 
 **API sənədi:** http://localhost:3000/api/v1/docs (yalnız development), JSON:

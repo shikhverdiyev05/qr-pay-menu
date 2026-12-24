@@ -346,6 +346,46 @@ describe('venue, staff and platform', () => {
     expect(await save(owner)).toBe(403);
   });
 
+  it('keeps the site’s contact details and accepts only Google Maps links', async () => {
+    const save = (extra: object) => call(owner, 'put', '/admin/venue', settings(extra));
+    const contact = {
+      phone: '+994 50 123 45 67',
+      email: 'Hello@Cafe.az',
+      instagram: 'cafe.a',
+      about: 'Kiçik, isti bir məkan.',
+      mapUrl: 'https://maps.app.goo.gl/AbC123xyz',
+    };
+    expect((await save(contact)).body.data).toMatchObject({ ...contact, email: 'hello@cafe.az' });
+    const site = await request(app).get('/api/v1/public/venues/cafe-a');
+    expect(site.body.data).toMatchObject({ phone: contact.phone, mapUrl: contact.mapUrl });
+    expect(site.body.data).not.toHaveProperty('serviceFeeBps');
+
+    for (const mapUrl of [
+      'https://www.google.com/maps/place/Baku/@40.4,49.8,15z',
+      'https://maps.google.com/?q=40.4,49.8',
+      'https://goo.gl/maps/xyz',
+      'https://www.google.az/maps/place/Baku',
+      'https://www.google.co.uk/maps/@40.4,49.8,15z',
+    ]) {
+      expect((await save({ mapUrl })).status).toBe(200);
+    }
+    for (const mapUrl of [
+      'http://maps.app.goo.gl/AbC',
+      'https://evil.example/maps',
+      'https://www.google.com/search?q=cafe',
+      'https://maps.app.goo.gl.evil.example/x',
+      'https://www.google.com.evil.example/maps/x',
+      'https://maps.google.com.evil.example/x',
+      'https://user@maps.app.goo.gl/x',
+      'javascript:alert(1)',
+    ]) {
+      expect((await save({ mapUrl })).status).toBe(400);
+    }
+    // Left out, the details stay; null clears them.
+    expect((await save({})).body.data).toMatchObject({ phone: contact.phone });
+    expect((await save({ mapUrl: null })).body.data).toMatchObject({ mapUrl: null });
+  });
+
   it('resets 2FA and reactivates staff, but never an equal role', async () => {
     const staff = await createUser('staff', a.venueId);
     const path = `/admin/users/${staff._id.toString()}`;
