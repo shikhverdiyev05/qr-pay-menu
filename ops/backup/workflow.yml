@@ -1,0 +1,35 @@
+# Copy to .github/workflows/backup.yml of a PRIVATE repository. The setup is in docs/BACKUP.md.
+name: Backup
+on:
+  # 04:23 in Baku, when nobody orders. GitHub is busy at full hours and may skip runs then.
+  schedule: [{ cron: '23 0 * * *' }]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency: backup
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # certificate.pem lies in the private repository.
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with: { repository: shikhverdiyev05/qr-pay-menu, path: code, persist-credentials: false }
+      - id: backup
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+        run: |
+          bash code/ops/backup/backup.sh certificate.pem "$RUNNER_TEMP/backup.cms"
+          echo "name=qrpay-$(date -u +%F)" >> "$GITHUB_OUTPUT"
+          # Sunday's copy stays three months, the others one.
+          echo "days=$([ "$(date -u +%u)" = 7 ] && echo 90 || echo 30)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.backup.outputs.name }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/backup.cms
+          retention-days: ${{ steps.backup.outputs.days }}
+          compression-level: 0
+          if-no-files-found: error

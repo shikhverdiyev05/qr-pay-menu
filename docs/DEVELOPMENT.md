@@ -380,7 +380,7 @@ pnpm qr                 # masaların QR kodları: qr-codes/demo-coffee/index.htm
    səliqə ilə bağlanır (10 saniyə).
 5. **Sentry (istəyə bağlı):** API üçün `SENTRY_DSN`, web üçün build zamanı
    `--build-arg NEXT_PUBLIC_SENTRY_DSN=...`. Boş qalsa, heç nə göndərilmir.
-6. Ehtiyat nüsxə: MongoDB (şəkillər də oradadır) və `ENCRYPTION_KEY`.
+6. Ehtiyat nüsxə: MongoDB (şəkillər də oradadır, bax [BACKUP.md](BACKUP.md)) və `ENCRYPTION_KEY`.
 
 ## Production-dan əvvəl
 

@@ -390,6 +390,7 @@ Fayl strukturu, əmrlər, testlər və kod qaydaları: **[docs/DEVELOPMENT.md](d
 - [x] İşçilərin iş saatları və əməkhaqqı
 - [x] Təchizatçılar və alış sifarişləri
 - [x] E-poçtla gündəlik hesabat
+- [x] Bazanın yoxlanılan, şifrəli ehtiyat nüsxəsi ([necə qurulur](docs/BACKUP.md))
 - [ ] Fiskal kassa (e-kassa) inteqrasiyası
 - [ ] Epoint ilə real onlayn ödəniş, Apple Pay və Google Pay
 - [ ] E-poçt və SMS bildirişləri: yeni rezervasiya, təsdiq (HTTP API ilə)
