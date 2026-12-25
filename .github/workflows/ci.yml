@@ -44,6 +44,11 @@ jobs:
       - run: pnpm infra:up
       - run: pnpm --filter @qrpay/e2e exec playwright install --with-deps chromium
       - run: pnpm e2e
+      # Backs up what the tests left, restores it and compares.
+      - run: bash ops/backup/drill.sh
+        env:
+          MONGODB_URI: mongodb://127.0.0.1:27017/qrpay_e2e?directConnection=true
+          BACKUP_DOCKER_ARGS: --network host
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
