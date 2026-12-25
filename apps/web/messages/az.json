@@ -244,7 +244,8 @@
       "waiting": "{count} cavab gözləyir",
       "pos": "Kassa",
       "stock": "Anbar",
-      "low": "{count} inqrediyent azalıb"
+      "low": "{count} inqrediyent azalıb",
+      "finance": "Mənfəət"
     },
     "venues": {
       "title": "Məkanlar",
@@ -347,7 +348,9 @@
         "1": "Bu gün",
         "7": "7 gün",
         "30": "30 gün",
-        "90": "90 gün"
+        "90": "90 gün",
+        "thisMonth": "Bu ay",
+        "lastMonth": "Keçən ay"
       },
       "from": "Başlanğıc",
       "to": "Son",
@@ -474,7 +477,10 @@
         "stock_waste": "Anbarda itki",
         "stock_count": "Anbar sayımı",
         "ingredient_deleted": "İnqrediyent silindi",
-        "recipe_saved": "Resept dəyişdi"
+        "recipe_saved": "Resept dəyişdi",
+        "expense_created": "Xərc əlavə edildi",
+        "expense_updated": "Xərc dəyişdi",
+        "expense_deleted": "Xərc silindi"
       }
     },
     "groupPlatform": "Platforma",
@@ -724,6 +730,50 @@
       "choose": "Seçin",
       "quantity": "Miqdar",
       "noPriceHint": "Qiyməti yoxdur, maya dəyərinə daxil deyil."
+    },
+    "finance": {
+      "title": "Mənfəət",
+      "line": "Göstərici",
+      "now": "Seçilən dövr",
+      "revenue": "Satış",
+      "ingredients": "İnqrediyentlər",
+      "stockLoss": "Anbar itkisi və sayım fərqi",
+      "expenses": "Xərclər",
+      "profit": "Mənfəət",
+      "loss": "Zərər",
+      "ofRevenue": "satışın {percent}%-i",
+      "withoutCost": "Satılan {all} porsiyadan {count} ədədinin maya dəyəri yoxdur, ona görə real mənfəət daha azdır. Reseptləri yazın.",
+      "toRecipes": "Reseptlər",
+      "byCategory": "Xərclərin bölgüsü",
+      "topItems": "Ən çox qazandıranlar",
+      "noItems": "Bu müddətdə reseptli satış yoxdur",
+      "noExpenses": "Bu müddətdə xərc yazılmayıb",
+      "pieces": "{count} ədəd",
+      "category": {
+        "rent": "İcarə",
+        "salary": "Maaş",
+        "utilities": "Kommunal",
+        "tax": "Vergi və rüsum",
+        "bank": "Bank xərcləri",
+        "marketing": "Reklam",
+        "repair": "Təmir",
+        "equipment": "Avadanlıq",
+        "household": "Təsərrüfat malları",
+        "other": "Digər"
+      },
+      "add": "Xərc əlavə et",
+      "edit": "Xərci dəyiş",
+      "delete": "Xərci sil",
+      "repeat": "Təkrarla",
+      "deleteText": "“{name}” silinəcək.",
+      "type": "Növ",
+      "choose": "Seçin",
+      "ingredientsHint": "İnqrediyent alışını bura yazmayın: o, Anbar bölməsindədir və maya dəyəri ilə hesablanır.",
+      "amount": "Məbləğ (₼)",
+      "date": "Tarix",
+      "comment": "Qeyd (istəyə bağlı)",
+      "commentPlaceholder": "Məsələn, dekabr icarəsi",
+      "note": "Satış qaytarılan məbləğlər çıxılmaqla və xidmət haqqı ilə göstərilir. “Ən çox qazandıranlar” xidmət haqqını və endirimi nəzərə almır."
     }
   },
   "system": {

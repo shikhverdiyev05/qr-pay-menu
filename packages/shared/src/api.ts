@@ -9,6 +9,7 @@ import type {
   PaymentType,
   ReservationStatus,
   Role,
+  ExpenseCategory,
   StockMovementType,
   StockUnit,
 } from './constants';
@@ -430,4 +431,35 @@ export interface RecipeView {
     price: number;
     lines: RecipeLine[];
   }[];
+}
+
+export interface ExpenseView {
+  id: string;
+  date: string;
+  category: ExpenseCategory;
+  amount: number;
+  note: string | null;
+  by: string | null;
+}
+
+/** Qəpik. `stockLoss` and `profit` may be below zero. */
+export interface ProfitTotals {
+  /** Paid, less refunds. The service fee is included. */
+  revenue: number;
+  /** Ingredients of everything the kitchen made, from the recipes. */
+  ingredients: number;
+  /** Thrown away and missing at counts, less what counts found again. */
+  stockLoss: number;
+  expenses: number;
+  profit: number;
+}
+
+export interface ProfitView extends ProfitTotals {
+  previous: ProfitTotals & { from: string; to: string };
+  byCategory: { category: ExpenseCategory; amount: number }[];
+  /** The products that earn the most after their ingredients. Without service fee and discounts. */
+  items: { name: LocalizedText; quantity: number; revenue: number; cost: number }[];
+  /** Portions sold, and how many of them had no recipe: the profit is too high by their cost. */
+  portions: number;
+  portionsWithoutCost: number;
 }

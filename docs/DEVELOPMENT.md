@@ -114,6 +114,18 @@ Layihənin təqdimatı və deploy bələdçisi [README](../README.md)-dədir. Bu
 - Qalıq sıfırdan aşağı düşə bilər: satış dayanmır, fərqi sayım düzəldir.
 - Sifarişin hər sətrində maya dəyəri qalır (`items.cost`), API cavablarına düşmür.
 
+### Xərclər və mənfəət
+
+- Marşrutlar `/api/v1/admin/finance` altındadır, icazə: `finance:manage` (sahib, platforma admini).
+  Menecer maaşları və mənfəəti görmür.
+- Mənfəət = satış − inqrediyentlər − anbar itkisi − xərclər. Satış statistikadakı ilə eynidir
+  (`paidAmount`, qaytarmalar çıxılıb).
+- İnqrediyentlər `items.cost` cəmidir və mətbəxin hazırladığı hər sifarişi əhatə edir, ləğv edilən
+  daxil olmaqla. Alışlar xərc sayılmır, yoxsa eyni inqrediyent iki dəfə çıxılardı.
+- Anbar itkisi `waste` və `count` hərəkətlərinin dəyəridir. Sayımda tapılan artıqlıq onu azaldır.
+- Ayın 1-dən başlayan dövr əvvəlki ayın eyni günləri ilə müqayisə olunur (`comparedRange`), çünki
+  icarə və maaş ayın müəyyən günlərinə düşür.
+
 ### Sifarişin həyat dövrü
 
 ```text

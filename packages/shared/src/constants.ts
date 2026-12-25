@@ -62,6 +62,21 @@ export type StockUnit = (typeof STOCK_UNITS)[number];
 export const STOCK_MOVEMENT_TYPES = ['purchase', 'waste', 'count', 'sale'] as const;
 export type StockMovementType = (typeof STOCK_MOVEMENT_TYPES)[number];
 
+/** Ingredients are not here: their cost comes from the recipes of what was sold. */
+export const EXPENSE_CATEGORIES = [
+  'rent',
+  'salary',
+  'utilities',
+  'tax',
+  'bank',
+  'marketing',
+  'repair',
+  'equipment',
+  'household',
+  'other',
+] as const;
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
+
 /**
  * A guest's booking starts as pending. The venue confirms or declines it, and on the day marks
  * whether the guest came. Either side can cancel.

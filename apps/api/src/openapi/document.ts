@@ -5,6 +5,8 @@ import {
   createOrderSchema,
   createUserSchema,
   createVenueSchema,
+  expenseQuerySchema,
+  expenseSchema,
   forgotPasswordSchema,
   ingredientSchema,
   loginSchema,
@@ -178,6 +180,7 @@ export const OPERATIONS: Operation[] = [
   }),
   ...posOperations(),
   ...stockOperations(),
+  ...financeOperations(),
 
   op('get', `${ADMIN}/orders`, 'Orders', 'staff', 'Open orders of the panel', {
     permission: 'order:read',
@@ -316,6 +319,31 @@ function stockOperations(): Operation[] {
       ...use,
       body: recipeSchema,
     }),
+  ];
+}
+
+function financeOperations(): Operation[] {
+  const path = `${ADMIN}/finance`;
+  const use = { permission: 'finance:manage' } as const;
+  return [
+    op('get', `${path}/profit`, 'Finance', 'staff', 'Revenue, costs and profit of a period', {
+      ...use,
+      query: reportQuerySchema,
+    }),
+    op('get', `${path}/expenses`, 'Finance', 'staff', 'Expenses of a period, newest first', {
+      ...use,
+      query: expenseQuerySchema,
+    }),
+    op('post', `${path}/expenses`, 'Finance', 'staff', 'Add an expense', {
+      ...use,
+      body: expenseSchema,
+      status: 201,
+    }),
+    op('put', `${path}/expenses/:id`, 'Finance', 'staff', 'Correct an expense', {
+      ...use,
+      body: expenseSchema,
+    }),
+    op('delete', `${path}/expenses/:id`, 'Finance', 'staff', 'Delete an expense', use),
   ];
 }
 

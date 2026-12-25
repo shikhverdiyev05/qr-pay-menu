@@ -14,33 +14,54 @@ export const dateInBaku = (daysAgo = 0) =>
   );
 const PRESETS = [1, 7, 30, 90] as const;
 
-/** The chosen date range, last 7 days at first. */
-export function useRange() {
-  const [from, setFrom] = useState(() => dateInBaku(6));
+/** The first day of a month in Baku, `monthsAgo` months back. */
+export function monthStart(monthsAgo = 0): string {
+  const [year = 0, month = 1] = dateInBaku().split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1 - monthsAgo, 1)).toISOString().slice(0, 10);
+}
+const dayBefore = (day: string) =>
+  new Date(Date.parse(day) - 86_400_000).toISOString().slice(0, 10);
+
+/** The chosen date range, last 7 days unless the page starts elsewhere. */
+export function useRange(start = dateInBaku(6)) {
+  const [from, setFrom] = useState(start);
   const [to, setTo] = useState(() => dateInBaku());
   return { from, to, setFrom, setTo, query: `from=${from}&to=${to}` };
 }
 
-export function RangePicker({ range }: { range: ReturnType<typeof useRange> }) {
+export function RangePicker({
+  range,
+  months = false,
+}: {
+  range: ReturnType<typeof useRange>;
+  /** Offers this and the last month instead of a number of days. */
+  months?: boolean;
+}) {
   const t = useTranslations('admin.reports');
   const input = 'min-h-11 rounded-xl border border-line bg-surface px-3 text-sm';
+  const today = dateInBaku();
+  const presets = months
+    ? [
+        { key: 'thisMonth', from: monthStart(), to: today },
+        { key: 'lastMonth', from: monthStart(1), to: dayBefore(monthStart()) },
+      ]
+    : PRESETS.map((days) => ({ key: String(days), from: dateInBaku(days - 1), to: today }));
   return (
     <div className="flex flex-wrap items-center gap-2">
       <div role="group" aria-label={t('period')} className="flex flex-wrap gap-2">
-        {PRESETS.map((days) => {
-          const start = dateInBaku(days - 1);
-          const selected = range.from === start && range.to === dateInBaku();
+        {presets.map(({ key, from, to }) => {
+          const selected = range.from === from && range.to === to;
           return (
             <Button
-              key={days}
+              key={key}
               variant={selected ? 'primary' : 'secondary'}
               aria-pressed={selected}
               onClick={() => {
-                range.setFrom(start);
-                range.setTo(dateInBaku());
+                range.setFrom(from);
+                range.setTo(to);
               }}
             >
-              {t(`preset.${days}`)}
+              {t(`preset.${key}`)}
             </Button>
           );
         })}

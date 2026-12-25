@@ -25,6 +25,8 @@ export const PERMISSIONS = [
   'pos:use',
   /** Ingredients, deliveries, counts and recipes. */
   'stock:manage',
+  /** Expenses, salaries among them, and the profit. */
+  'finance:manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

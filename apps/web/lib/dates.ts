@@ -13,6 +13,7 @@ export function useDates() {
   const date = { day: '2-digit', month: '2-digit', year: 'numeric' } as const;
   const time = { hour: '2-digit', minute: '2-digit' } as const;
   return {
+    date: format(date),
     dateTime: format({ ...date, ...time }),
     dateTimeSeconds: format({ ...date, ...time, second: '2-digit' }),
     dayMonth: format({ day: '2-digit', month: '2-digit' }),
