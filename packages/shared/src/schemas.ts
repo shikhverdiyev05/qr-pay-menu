@@ -12,6 +12,7 @@ import {
   ROLES,
   STOCK_UNITS,
 } from './constants';
+import { normalizePhone } from './loyalty';
 
 export const objectIdSchema = z.string().regex(/^[0-9a-f]{24}$/, 'Invalid id');
 export const emailSchema = z.string().trim().toLowerCase().max(254).pipe(z.email());
@@ -333,6 +334,12 @@ export const closeShiftSchema = z.strictObject({
   note: z.string().trim().max(300).optional(),
 });
 
+/** The regular guest of an order, and how much of their bonus it takes. */
+export const orderCustomerSchema = z.strictObject({ id: objectIdSchema, bonus: cash });
+export type OrderCustomerInput = z.infer<typeof orderCustomerSchema>;
+/** Null takes the guest off the order. */
+export const setOrderCustomerSchema = z.strictObject({ customer: orderCustomerSchema.nullable() });
+
 /** A sale entered by the staff. Carries no prices, like a guest's order. */
 export const posOrderSchema = z.strictObject({
   clientRequestId: z.uuid(),
@@ -354,6 +361,7 @@ export const posOrderSchema = z.strictObject({
     .nullable(),
   /** Needs the permission order:discount. */
   discount: discountSchema.nullable().optional(),
+  customer: orderCustomerSchema.nullable().optional(),
 });
 export type PosOrderInput = z.infer<typeof posOrderSchema>;
 
@@ -427,3 +435,40 @@ export const expenseSchema = z.strictObject({
 });
 export type ExpenseInput = z.infer<typeof expenseSchema>;
 export const expenseQuerySchema = withRange(z.strictObject({ from: day, to: day, page }));
+
+const guestPhone = z
+  .string()
+  .max(30)
+  .transform((text, ctx) => {
+    const phone = normalizePhone(text);
+    if (phone) return phone;
+    ctx.addIssue({ code: 'custom', message: 'Invalid phone number' });
+    return z.NEVER;
+  });
+export const customerSchema = z.strictObject({
+  name: z.string().trim().min(1).max(100),
+  phone: guestPhone,
+});
+export type CustomerInput = z.infer<typeof customerSchema>;
+export const customerLookupSchema = z.strictObject({ phone: guestPhone });
+export const customerQuerySchema = z.strictObject({
+  page,
+  search: z.string().trim().max(100).optional(),
+});
+export const bonusAdjustSchema = z.strictObject({
+  /** Qəpik, negative to take bonus away. */
+  amount: z
+    .int()
+    .min(-1_000_000)
+    .max(1_000_000)
+    .refine((v) => v !== 0),
+  note: z.string().trim().min(3).max(200),
+});
+export const loyaltySettingsSchema = z.strictObject({
+  isActive: z.boolean(),
+  /** Bonus earned on the money paid, in whole percent. */
+  earnPercent: z.int().min(1).max(50),
+  /** How much of an order bonus may pay. Under 100, so an order never becomes free. */
+  maxSharePercent: z.int().min(1).max(99),
+});
+export type LoyaltySettings = z.infer<typeof loyaltySettingsSchema>;

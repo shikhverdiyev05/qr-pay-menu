@@ -1,5 +1,6 @@
 import {
   assertOrderTransition,
+  bonusLimit,
   calculateTotals,
   canSettleOffline,
   lineTotal,
@@ -7,6 +8,7 @@ import {
   discountAmount,
   type DiscountInput,
   type PosOrderInput,
+  type OrderCustomerInput,
   type OrderView,
   type UpdateOrderStatusInput,
 } from '@qrpay/shared';
@@ -26,6 +28,7 @@ import { forVenue } from '../../models/tenant-repository';
 import { emitOrder } from '../../realtime/bus';
 import { toText } from '../public/menu';
 import { touchOpenShift } from '../pos/shifts';
+import { chooseBonus, syncBonus } from '../loyalty/service';
 import { takeIngredients } from '../stock/service';
 import { acceptedPaymentTypes } from './payment-types';
 import { isVenueOpen, type TableSessionContext } from '../public/table-session';
@@ -57,6 +60,7 @@ export const toOrderView = (order: OrderDoc): OrderView => ({
         percent: order.discount.type === 'percent' ? order.discount.value : null,
       }
     : null,
+  loyalty: order.loyalty ? { bonus: order.loyalty.bonus, earned: order.loyalty.earned } : null,
   serviceFee: order.serviceFee,
   total: order.total,
   note: order.customerNote ?? null,
@@ -257,6 +261,7 @@ export async function payInFull(
   }
   order.paymentStatus = 'paid';
   order.paidAmount = order.total;
+  await syncBonus(order, receivedBy, session);
   await order.save({ session });
 }
 
@@ -266,8 +271,10 @@ export function discountedTotals(
   serviceFeeBps: number,
   input: DiscountInput | null | undefined,
   byUserId: Types.ObjectId,
+  /** Comes off after the discount, like one. */
+  bonus = 0,
 ) {
-  if (!input) return { discount: undefined, ...calculateTotals(lines, serviceFeeBps) };
+  if (!input) return { discount: undefined, ...calculateTotals(lines, serviceFeeBps, bonus) };
   const { subtotal } = calculateTotals(lines, 0);
   const amount = discountAmount(subtotal, input);
   // A free order would leave nothing to pay, so nothing could close it.
@@ -276,8 +283,50 @@ export function discountedTotals(
   }
   return {
     discount: { ...input, amount, byUserId },
-    ...calculateTotals(lines, serviceFeeBps, amount),
+    ...calculateTotals(lines, serviceFeeBps, amount + bonus),
   };
+}
+
+const linesOf = (order: OrderDoc) =>
+  order.items.map((item) => ({
+    unitPrice: item.unitPrice,
+    modifierPrices: item.modifiers.map((m) => m.price),
+    quantity: item.quantity,
+  }));
+
+/**
+ * Puts a regular guest on an accepted order, with the bonus it takes, or takes them off. An order
+ * that is already paid can still get a guest, who then only earns.
+ */
+export async function setCustomer(
+  venueId: Types.ObjectId,
+  orderId: string,
+  input: OrderCustomerInput | null,
+  byUserId: Types.ObjectId,
+): Promise<OrderDoc> {
+  const order = await mongoose.connection.transaction(async (session) => {
+    const doc = await forVenue(Order, venueId).findOne({ _id: orderId }).session(session);
+    if (!doc) throw notFound('Order not found');
+    const unpaid = canSettleOffline(doc.status, doc.paymentStatus, doc.paymentType);
+    const earnsOnly = doc.paymentStatus === 'paid' && !doc.loyalty && input?.bonus === 0;
+    if (!unpaid && !earnsOnly) {
+      throw conflict('CUSTOMER_FIXED', 'The guest of this order cannot be changed any more');
+    }
+    const discount = doc.discount?.amount ?? 0;
+    const loyalty = input
+      ? await chooseBonus(venueId, input, doc.subtotal - discount, session)
+      : undefined;
+    doc.set({ loyalty });
+    if (unpaid) {
+      const off = discount + (loyalty?.bonus ?? 0);
+      doc.set(calculateTotals(linesOf(doc), doc.serviceFeeBps, off));
+    }
+    await syncBonus(doc, byUserId, session);
+    await doc.save({ session });
+    return doc;
+  });
+  announceOrder(order);
+  return order;
 }
 
 /** Gives, changes or removes the discount of an accepted order that is not paid yet. */
@@ -292,12 +341,15 @@ export async function setDiscount(
   if (!canSettleOffline(order.status, order.paymentStatus, order.paymentType)) {
     throw conflict('DISCOUNT_NOT_ALLOWED', 'Only an accepted, unpaid order can be discounted');
   }
-  const lines = order.items.map((item) => ({
-    unitPrice: item.unitPrice,
-    modifierPrices: item.modifiers.map((m) => m.price),
-    quantity: item.quantity,
-  }));
-  order.set(discountedTotals(lines, order.serviceFeeBps, input, byUserId));
+  const lines = linesOf(order);
+  if (order.loyalty) {
+    // A larger discount leaves less for the bonus to pay.
+    const { discount } = discountedTotals(lines, 0, input, byUserId);
+    const net = order.subtotal - (discount?.amount ?? 0);
+    const { bonus, maxSharePercent } = order.loyalty;
+    order.loyalty.bonus = bonusLimit(net, maxSharePercent, bonus);
+  }
+  order.set(discountedTotals(lines, order.serviceFeeBps, input, byUserId, order.loyalty?.bonus));
   // Fails with 409 if the order was paid or changed in the meantime.
   await order.save();
   announceOrder(order);

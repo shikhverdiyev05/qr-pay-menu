@@ -62,6 +62,10 @@ export type StockUnit = (typeof STOCK_UNITS)[number];
 export const STOCK_MOVEMENT_TYPES = ['purchase', 'waste', 'count', 'sale'] as const;
 export type StockMovementType = (typeof STOCK_MOVEMENT_TYPES)[number];
 
+/** `refund` undoes an earning or gives spent bonus back. `adjust` is written by a manager. */
+export const BONUS_ENTRY_TYPES = ['earn', 'spend', 'refund', 'adjust'] as const;
+export type BonusEntryType = (typeof BONUS_ENTRY_TYPES)[number];
+
 /** Ingredients are not here: their cost comes from the recipes of what was sold. */
 export const EXPENSE_CATEGORIES = [
   'rent',

@@ -102,6 +102,12 @@ function OrderDetails({ order }: { order: OrderView }) {
             <span>−{formatMoney(order.discount.amount)}</span>
           </p>
         )}
+        {order.loyalty && order.loyalty.bonus > 0 && (
+          <p className="mt-3 flex justify-between text-muted tabular-nums">
+            <span>{t('bonus')}</span>
+            <span>−{formatMoney(order.loyalty.bonus)}</span>
+          </p>
+        )}
         {order.serviceFee > 0 && (
           <p className="mt-3 flex justify-between text-muted tabular-nums">
             <span>{t('service')}</span>

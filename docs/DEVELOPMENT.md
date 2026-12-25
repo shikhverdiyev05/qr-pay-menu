@@ -126,6 +126,22 @@ Layihənin təqdimatı və deploy bələdçisi [README](../README.md)-dədir. Bu
 - Ayın 1-dən başlayan dövr əvvəlki ayın eyni günləri ilə müqayisə olunur (`comparedRange`), çünki
   icarə və maaş ayın müəyyən günlərinə düşür.
 
+### Bonus proqramı
+
+- Marşrutlar `/api/v1/admin/loyalty` altındadır. `loyalty:use` (hamı): qonağı tam nömrə ilə tapmaq,
+  yazmaq, sifarişə qoşmaq. `loyalty:manage` (menecer, sahib): siyahı, qaydalar, düzəliş, silmə.
+- Qonaq telefon nömrəsi ilə tanınır (`normalizePhone`) və nömrəni yalnız işçi daxil edir. SMS
+  təsdiqi olmadığı üçün menyuda nömrə soruşulmur, yoxsa başqasının bonusunu xərcləmək olardı.
+- Bonus endirimdən sonra, xidmət haqqından əvvəl çıxılır və sifarişin yalnız `maxSharePercent`
+  hissəsini ödəyir. Qaydalar sifarişdə saxlanılır, sonrakı dəyişiklik ona təsir etmir.
+- Qalıq yalnız ödənişdə dəyişir (`syncBonus`, ödənişlə eyni tranzaksiyada). Bonus bu arada başqa
+  sifarişdə xərclənibsə, ödəniş `BONUS_TOO_LARGE` ilə dayanır.
+- Qaytarmada qazanılan bonus geri alınır, tam qaytarmada xərclənən bonus da qonağa qayıdır. Qazanılan
+  bonus artıq xərclənibsə, qalıq mənfi ola bilər.
+- Ödənilmiş sifarişə sonradan qonaq qoşmaq olar: o, yalnız bonus qazanır.
+- `OrderView` qonağın adını və nömrəsini daşımır, çünki onu masadakılar da görür. Silinən qonağın
+  adı, nömrəsi və tarixçəsi bazadan silinir.
+
 ### Sifarişin həyat dövrü
 
 ```text

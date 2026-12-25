@@ -11,6 +11,10 @@ export const en: LegalDocs = {
       'You do not need to give a name or phone number to order. We keep what you ordered, the table, your notes, the payment method and the time. The IP address is processed briefly for security. Please do not write personal data in notes.',
     ],
     [
+      'Bonus programme',
+      'Joining the bonus programme is your choice. If you join, the venue keeps your name, phone number, the number and sum of your paid orders and your bonus history. This is used only for the bonus account, and the venue deletes it when you ask.',
+    ],
+    [
       'Why we use it',
       'We need the data to prepare the order, record the payment, prevent abuse and meet legal accounting duties. We do not use it for advertising and do not sell it.',
     ],

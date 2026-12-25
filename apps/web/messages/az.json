@@ -55,7 +55,11 @@
     "INVALID_SPLIT": "Nağd hissə yekundan az olmalıdır.",
     "INGREDIENT_EXISTS": "Bu adda inqrediyent artıq var.",
     "INGREDIENT_IN_USE": "İnqrediyent reseptlərdə istifadə olunur. Əvvəlcə onu reseptlərdən çıxarın.",
-    "UNIT_FIXED": "Ölçü vahidini dəyişmək olmur."
+    "UNIT_FIXED": "Ölçü vahidini dəyişmək olmur.",
+    "BONUS_TOO_LARGE": "Qonağın bu sifariş üçün bu qədər bonusu yoxdur. Bonusu azaldın.",
+    "CUSTOMER_EXISTS": "Bu telefon nömrəsi ilə qonaq artıq var.",
+    "LOYALTY_OFF": "Bonus proqramı söndürülüb.",
+    "CUSTOMER_FIXED": "Bu sifarişin qonağını artıq dəyişmək olmur."
   },
   "customer": {
     "scanTitle": "QR kodu skan edin",
@@ -105,7 +109,8 @@
     "legalNote": "Sifariş göndərməklə istifadə şərtləri ilə razılaşırsınız.",
     "readTerms": "Şərtləri oxu",
     "toPayment": "Ödənişə keç",
-    "discount": "Endirim"
+    "discount": "Endirim",
+    "bonus": "Bonus"
   },
   "payment": {
     "online": "Onlayn ödəniş",
@@ -245,7 +250,8 @@
       "pos": "Kassa",
       "stock": "Anbar",
       "low": "{count} inqrediyent azalıb",
-      "finance": "Mənfəət"
+      "finance": "Mənfəət",
+      "loyalty": "Bonuslar"
     },
     "venues": {
       "title": "Məkanlar",
@@ -480,7 +486,11 @@
         "recipe_saved": "Resept dəyişdi",
         "expense_created": "Xərc əlavə edildi",
         "expense_updated": "Xərc dəyişdi",
-        "expense_deleted": "Xərc silindi"
+        "expense_deleted": "Xərc silindi",
+        "loyalty_updated": "Bonus qaydaları dəyişdi",
+        "customer_deleted": "Qonaq silindi",
+        "customer_bonus_adjusted": "Bonus əl ilə dəyişdirildi",
+        "order_bonus_used": "Sifarişdə bonus istifadə edildi"
       }
     },
     "groupPlatform": "Platforma",
@@ -774,6 +784,57 @@
       "comment": "Qeyd (istəyə bağlı)",
       "commentPlaceholder": "Məsələn, dekabr icarəsi",
       "note": "Satış qaytarılan məbləğlər çıxılmaqla və xidmət haqqı ilə göstərilir. “Ən çox qazandıranlar” xidmət haqqını və endirimi nəzərə almır."
+    },
+    "loyalty": {
+      "title": "Bonus proqramı",
+      "guests": "Daimi qonaqlar",
+      "guest": "Daimi qonaq",
+      "guestAdd": "Qonaq və bonus",
+      "guestChange": "Qonağı dəyiş",
+      "phone": "Telefon nömrəsi",
+      "name": "Ad",
+      "find": "Tap",
+      "unknown": "Bu nömrə siyahıda yoxdur. Qonaq istəsə, onu proqrama yazın.",
+      "join": "Proqrama yaz",
+      "consent": "Qonağa deyin ki, ad və nömrə yalnız bonus hesabı üçün saxlanır və istəsə silinir.",
+      "choose": "Seç",
+      "other": "Başqa nömrə",
+      "takeOff": "Qonağı sifarişdən çıxar",
+      "balance": "Bonus qalığı",
+      "bonus": "Bonus",
+      "earned": "Qazanılan bonus",
+      "useBonus": "İstifadə olunacaq bonus (₼)",
+      "useAll": "Hamısı: {amount}",
+      "limitHint": "Bonus sifarişin ən çoxu {percent}%-ni ödəyir.",
+      "willEarn": "Ödənişdən sonra ən azı {amount} bonus yığılacaq.",
+      "visits": "{count} ödənişli sifariş",
+      "visitsTitle": "Sifariş",
+      "spent": "Ödəyib",
+      "rules": "Qaydalar",
+      "active": "Bonus proqramı aktivdir",
+      "earnPercent": "Ödənişdən yığılan bonus, %",
+      "sharePercent": "Sifarişin bonusla ödənən hissəsi, ən çoxu %",
+      "rulesHint": "1 bonus 1 manatdır. Yeni qaydalar bundan sonra seçilən qonaqlara aiddir. Proqramı söndürəndə yığılmış bonuslar silinmir.",
+      "search": "Ad və ya telefon",
+      "empty": "Hələ qonaq yoxdur. İşçi onu kassada və ya sifarişdə telefon nömrəsi ilə yazır.",
+      "nothing": "Heç nə tapılmadı",
+      "history": "Bonus tarixçəsi",
+      "noHistory": "Hələ dəyişiklik yoxdur",
+      "entry": {
+        "earn": "Yığıldı",
+        "spend": "İstifadə edildi",
+        "refund": "Pul qaytarıldı",
+        "adjust": "Əl ilə dəyişdirildi"
+      },
+      "adjust": "Bonusu dəyiş",
+      "give": "Əlavə et",
+      "take": "Çıx",
+      "amount": "Məbləğ (₼)",
+      "reason": "Səbəb",
+      "reasonHint": "Məsələn: ad günü hədiyyəsi",
+      "edit": "Ad və nömrəni dəyiş",
+      "delete": "Qonağı sil",
+      "deleteText": "Ad, telefon nömrəsi, bonus qalığı və tarixçə birdəfəlik silinəcək. Sifarişlər hesabatda qalır."
     }
   },
   "system": {

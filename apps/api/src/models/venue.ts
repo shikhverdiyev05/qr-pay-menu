@@ -55,6 +55,17 @@ const venueSchema = new Schema(
       required: true,
       default: 'active',
     },
+    /** The bonus programme. Off until the venue turns it on. */
+    loyalty: {
+      type: new Schema(
+        {
+          isActive: { type: Boolean, required: true },
+          earnPercent: { type: Number, required: true, min: 1, max: 50 },
+          maxSharePercent: { type: Number, required: true, min: 1, max: 99 },
+        },
+        { _id: false },
+      ),
+    },
     /** Never returned unless selected explicitly. The private key is AES-256-GCM ciphertext. */
     paymentSettings: {
       type: new Schema(

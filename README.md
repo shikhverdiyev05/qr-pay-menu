@@ -178,6 +178,7 @@ satılan məhsullar və ən gəlirli masalar. CSV ilə Excel-ə ixrac.
 - Mətbəx ekranı: növbə, gecikənlər, cəmi hazırlanacaq məhsullar
 - Anbar: alış, itki, sayım, azalanlar üçün xəbərdarlıq
 - Reseptlər: satışda inqrediyent azalır, maya dəyəri və marja
+- Bonus proqramı: daimi qonaqlar telefon nömrəsi ilə bonus yığır və istifadə edir
 - Xərclər və mənfəət: satışdan xalis gəlirə qədər, əvvəlki ayla müqayisə
 - Nağd və POS ödənişinin qeydi
 - Kassa: masa və ya özünlə satış, qalıq, çek çapı
@@ -196,12 +197,12 @@ satılan məhsullar və ən gəlirli masalar. CSV ilə Excel-ə ixrac.
 
 **Rollar**
 
-| Rol              | Nə edə bilər                                                                                                       |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------ |
-| İşçi             | Sifarişləri görür, statusunu dəyişir, nağd və POS ödənişini qeyd edir, kassada işləyir, rezervasiyaları idarə edir |
-| Menecer          | Üstəlik menyu, anbar və reseptlər, masalar və QR kodlar, sifariş ləğvi, endirim, statistika, növbə tarixçəsi       |
-| Sahib            | Üstəlik xərclər və mənfəət, işçilər, məkan və saytın ayarları, ödəniş, pulun qaytarılması, audit jurnalı           |
-| Platforma admini | Məkan yaradır, bütün məkanların statistikasına baxır                                                               |
+| Rol              | Nə edə bilər                                                                                                                 |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| İşçi             | Sifarişləri görür, statusunu dəyişir, nağd və POS ödənişini qeyd edir, kassada işləyir, rezervasiyaları idarə edir           |
+| Menecer          | Üstəlik menyu, anbar və reseptlər, bonus proqramı, masalar və QR kodlar, sifariş ləğvi, endirim, statistika, növbə tarixçəsi |
+| Sahib            | Üstəlik xərclər və mənfəət, işçilər, məkan və saytın ayarları, ödəniş, pulun qaytarılması, audit jurnalı                     |
+| Platforma admini | Məkan yaradır, bütün məkanların statistikasına baxır                                                                         |
 
 ## 🔒 Təhlükəsizlik
 
@@ -381,6 +382,7 @@ Fayl strukturu, əmrlər, testlər və kod qaydaları: **[docs/DEVELOPMENT.md](d
 - [x] Mətbəx ekranı
 - [x] Anbar, reseptlər və maya dəyəri
 - [x] Xərclər və mənfəət hesabatı
+- [x] Daimi müştərilər üçün bonus proqramı
 - [ ] Fiskal kassa (e-kassa) inteqrasiyası
 - [ ] Epoint ilə real onlayn ödəniş, Apple Pay və Google Pay
 - [ ] E-poçt və SMS bildirişləri: yeni rezervasiya, təsdiq (HTTP API ilə)
