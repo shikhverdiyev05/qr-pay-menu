@@ -153,6 +153,7 @@ describe('profit', () => {
       ingredients: 0,
       stockLoss: 0,
       expenses: 400,
+      payroll: 0,
       profit: -400,
     });
     expect(await profit('2026-03-11', '2026-03-11')).toMatchObject({ revenue: 0, profit: -500 });

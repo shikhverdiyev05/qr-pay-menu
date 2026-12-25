@@ -22,7 +22,10 @@ import {
   openShiftSchema,
   orderDiscountSchema,
   pageQuerySchema,
+  payRateSchema,
   paymentQuerySchema,
+  payoutQuerySchema,
+  payoutSchema,
   posOrderSchema,
   recipeSchema,
   refundSchema,
@@ -42,6 +45,9 @@ import {
   updateOrderStatusSchema,
   venueSettingsSchema,
   venueStatusSchema,
+  workEntryQuerySchema,
+  workEntrySchema,
+  workTimesSchema,
   type Permission,
 } from '@qrpay/shared';
 import { z } from 'zod';
@@ -188,6 +194,7 @@ export const OPERATIONS: Operation[] = [
   ...stockOperations(),
   ...financeOperations(),
   ...loyaltyOperations(),
+  ...workOperations(),
 
   op('get', `${ADMIN}/orders`, 'Orders', 'staff', 'Open orders of the panel', {
     permission: 'order:read',
@@ -351,6 +358,54 @@ function financeOperations(): Operation[] {
       body: expenseSchema,
     }),
     op('delete', `${path}/expenses/:id`, 'Finance', 'staff', 'Delete an expense', use),
+  ];
+}
+
+function workOperations(): Operation[] {
+  const path = `${ADMIN}/work`;
+  const use = { permission: 'work:use' } as const;
+  const manage = { permission: 'work:manage' } as const;
+  const pay = { permission: 'finance:manage' } as const;
+  return [
+    op('get', `${path}/me`, 'Work', 'staff', 'Own hours of this month', use),
+    op('post', `${path}/start`, 'Work', 'staff', 'Come to work', { ...use, status: 201 }),
+    op('post', `${path}/stop`, 'Work', 'staff', 'Leave work', use),
+    op('get', `${path}/team`, 'Work', 'staff', 'Hours of everyone in a period', {
+      ...manage,
+      query: reportQuerySchema,
+    }),
+    op('get', `${path}/entries`, 'Work', 'staff', 'Every stay at work, newest first', {
+      ...manage,
+      query: workEntryQuerySchema,
+    }),
+    op('post', `${path}/entries`, 'Work', 'staff', 'Write hours by hand', {
+      ...manage,
+      body: workEntrySchema,
+      status: 201,
+    }),
+    op('put', `${path}/entries/:id`, 'Work', 'staff', 'Correct hours', {
+      ...manage,
+      body: workTimesSchema,
+    }),
+    op('delete', `${path}/entries/:id`, 'Work', 'staff', 'Delete hours', manage),
+    op('get', `${path}/payroll`, 'Work', 'staff', 'Wages earned, paid and owed', {
+      ...pay,
+      query: reportQuerySchema,
+    }),
+    op('put', `${path}/rates/:userId`, 'Work', 'staff', 'Set the pay from a date on', {
+      ...pay,
+      body: payRateSchema,
+    }),
+    op('get', `${path}/payouts`, 'Work', 'staff', 'Wages and advances handed over', {
+      ...pay,
+      query: payoutQuerySchema,
+    }),
+    op('post', `${path}/payouts`, 'Work', 'staff', 'Record a payout', {
+      ...pay,
+      body: payoutSchema,
+      status: 201,
+    }),
+    op('delete', `${path}/payouts/:id`, 'Work', 'staff', 'Delete a payout', pay),
   ];
 }
 

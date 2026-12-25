@@ -118,7 +118,7 @@ Layihənin təqdimatı və deploy bələdçisi [README](../README.md)-dədir. Bu
 
 - Marşrutlar `/api/v1/admin/finance` altındadır, icazə: `finance:manage` (sahib, platforma admini).
   Menecer maaşları və mənfəəti görmür.
-- Mənfəət = satış − inqrediyentlər − anbar itkisi − xərclər. Satış statistikadakı ilə eynidir
+- Mənfəət = satış − inqrediyentlər − anbar itkisi − xərclər − əməkhaqqı. Satış statistikadakı ilə eynidir
   (`paidAmount`, qaytarmalar çıxılıb).
 - İnqrediyentlər `items.cost` cəmidir və mətbəxin hazırladığı hər sifarişi əhatə edir, ləğv edilən
   daxil olmaqla. Alışlar xərc sayılmır, yoxsa eyni inqrediyent iki dəfə çıxılardı.
@@ -141,6 +141,23 @@ Layihənin təqdimatı və deploy bələdçisi [README](../README.md)-dədir. Bu
 - Ödənilmiş sifarişə sonradan qonaq qoşmaq olar: o, yalnız bonus qazanır.
 - `OrderView` qonağın adını və nömrəsini daşımır, çünki onu masadakılar da görür. Silinən qonağın
   adı, nömrəsi və tarixçəsi bazadan silinir.
+
+### İş saatları və əməkhaqqı
+
+- Marşrutlar `/api/v1/admin/work` altındadır. `work:use` (hamı): öz gəliş-gedişi. `work:manage`
+  (menecer, sahib): hamının saatları. Maaş və ödənişlər üçün `finance:manage` lazımdır.
+- Heç kim öz saatını yaza bilmir: menecer işçilərinkini, sahib menecer və işçilərinkini düzəldir
+  (`managedRoles`). Əl ilə yazılan hər qeyddə `editedBy` qalır və audit jurnalına düşür.
+- Bir adamın eyni anda bir açıq qeydi ola bilər (baza indeksi). 16 saatdan uzun açıq qalan qeyd növbəti
+  sorğuda bağlanır (`forgotten`) və düzəldilənə qədər sıfır dəqiqə sayılır.
+- Gecə növbəsi başladığı günə aiddir. Əl ilə yazılanda bitmə vaxtı başlanğıcdan böyük deyilsə,
+  növbəti gün sayılır. Üst-üstə düşən və gələcək vaxt qəbul olunmur.
+- Maaş (`PayRate`) tarixdən başlayır və hər gün öz günündəki maaşla hesablanır (`earned`). Aylıq maaş
+  ayın günlərinə bölünür və iş saatından asılı deyil. Yeni maaş həmin tarixdən sonrakıları əvəz edir.
+- Mənfəətdən **hesablanmış** maaş çıxılır (`payroll`), ödənişlər (`Payout`) yox: yoxsa iki dəfə
+  çıxılardı. Qalan borc = bu günə qədər hesablanan − bütün ödənişlər.
+- İşçi deaktiv ediləndə açıq qeydi bağlanır və maaşı sabahdan dayanır (`endEmployment`). Yenidən
+  aktiv edilən işçiyə maaş təzədən təyin olunmalıdır.
 
 ### Sifarişin həyat dövrü
 

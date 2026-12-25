@@ -190,7 +190,9 @@ function ExpenseSheet({
               </option>
             ))}
           </select>
-          <span className="text-sm font-normal text-muted">{t('ingredientsHint')}</span>
+          <span className="text-sm font-normal text-muted">
+            {t(category === 'salary' ? 'salaryHint' : 'ingredientsHint')}
+          </span>
         </label>
         <MoneyField label={t('amount')} money={money} />
         <Field

@@ -11,6 +11,7 @@ import type {
   Role,
   BonusEntryType,
   ExpenseCategory,
+  PayType,
   StockMovementType,
   StockUnit,
 } from './constants';
@@ -456,6 +457,8 @@ export interface ProfitTotals {
   /** Thrown away and missing at counts, less what counts found again. */
   stockLoss: number;
   expenses: number;
+  /** Wages earned by the people with a pay rate, whether handed over yet or not. */
+  payroll: number;
   profit: number;
 }
 
@@ -490,4 +493,63 @@ export interface BonusEntryView {
   note: string | null;
   by: string | null;
   at: string;
+}
+
+export interface WorkEntryView {
+  id: string;
+  userId: string;
+  name: string;
+  date: string;
+  startedAt: string;
+  /** Null while the person is at work. */
+  endedAt: string | null;
+  minutes: number;
+  /** Nobody pressed "leave", so the time has to be written by hand. */
+  forgotten: boolean;
+  note: string | null;
+  editedBy: string | null;
+}
+
+/** The signed-in person's time in the current month. */
+export interface MyWorkView {
+  openSince: string | null;
+  minutes: number;
+  entries: WorkEntryView[];
+}
+
+export interface TeamWorkRow {
+  userId: string;
+  name: string;
+  role: Role;
+  isActive: boolean;
+  minutes: number;
+  /** Finished stays at work. */
+  entries: number;
+  forgotten: number;
+  openSince: string | null;
+  canEdit: boolean;
+}
+
+export interface PayrollRow {
+  userId: string;
+  name: string;
+  role: Role;
+  isActive: boolean;
+  /** Null when the person has no pay in the panel. */
+  rate: { type: PayType; amount: number; from: string } | null;
+  minutes: number;
+  /** In the chosen range, up to today. */
+  earned: number;
+  paid: number;
+  /** Everything earned until today less everything handed over. Below zero after an advance. */
+  balance: number;
+}
+
+export interface PayoutView {
+  id: string;
+  name: string;
+  date: string;
+  amount: number;
+  note: string | null;
+  by: string | null;
 }

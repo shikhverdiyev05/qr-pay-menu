@@ -73,6 +73,10 @@ export function previousRange(from: string, to: string): { from: string; to: str
 }
 
 export function eachDay(from: string, to: string): string[] {
+  // Date.parse also reads "261225", as a year far away: that range would never end.
+  if (![from, to].every((day) => /^\d{4}-\d{2}-\d{2}$/.test(day))) {
+    throw new Error(`Not a range of days: ${from} to ${to}`);
+  }
   const days: string[] = [];
   for (let at = Date.parse(from); at <= Date.parse(to); at += DAY_MS) days.push(isoDay(at));
   return days;

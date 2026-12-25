@@ -2,6 +2,7 @@ import type { ExpenseCategory, LocalizedText, ProfitTotals, ProfitView } from '@
 import type { Types } from 'mongoose';
 import { PAID, previousRange, rangeStages } from '../../lib/sales';
 import { Expense, Order, StockMovement } from '../../models';
+import { earned, loadWork, untilToday } from '../work/pay';
 import { toText } from '../public/menu';
 
 interface Range {
@@ -43,7 +44,9 @@ interface OrderFacets {
   items: ItemSum[];
 }
 
-async function load(venueId: Types.ObjectId, { from, to }: Range, timezone: string) {
+type Work = Awaited<ReturnType<typeof loadWork>>;
+
+async function load(venueId: Types.ObjectId, { from, to }: Range, timezone: string, work: Work) {
   const [[orders], [stock], expenses] = await Promise.all([
     Order.aggregate<OrderFacets>([
       ...rangeStages({ venueId }, from, to, timezone),
@@ -114,12 +117,18 @@ async function load(venueId: Types.ObjectId, { from, to }: Range, timezone: stri
   const ingredients = orders?.totals[0]?.ingredients ?? 0;
   const stockLoss = stock?.loss ?? 0;
   const spent = expenses.reduce((sum, e) => sum + e.amount, 0);
+  const until = untilToday(to, timezone);
+  const payroll = [...work.values()].reduce(
+    (sum, { rates, worked }) => sum + earned(rates, worked, from, until),
+    0,
+  );
   const totals: ProfitTotals = {
     revenue,
     ingredients,
     stockLoss,
     expenses: spent,
-    profit: revenue - ingredients - stockLoss - spent,
+    payroll,
+    profit: revenue - ingredients - stockLoss - spent - payroll,
   };
   return { totals, orders, expenses };
 }
@@ -130,9 +139,10 @@ export async function loadProfit(
   timezone: string,
 ): Promise<ProfitView> {
   const before = comparedRange(range);
+  const work = await loadWork(venueId);
   const [now, previous] = await Promise.all([
-    load(venueId, range, timezone),
-    load(venueId, before, timezone),
+    load(venueId, range, timezone, work),
+    load(venueId, before, timezone, work),
   ]);
   return {
     ...now.totals,

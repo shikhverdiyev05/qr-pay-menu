@@ -53,14 +53,17 @@ export const addDays = (isoDate: string, days: number): string =>
 const clock = (minute: number) =>
   `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
 
+/** The server's 30 minutes, and 15 to fill the form in. */
+const NOTICE_MINUTES = 45;
+
 /**
  * Booking times of a date every half hour, while the venue is open for the next half hour too.
- * Today's start half an hour from now, as the server asks.
+ * The server asks for half an hour's notice; today's start later, so there is time for the form.
  */
 export function bookingSlots(hours: Hours, isoDate: string, date = new Date()): string[] {
   const day = new Date(`${isoDate}T00:00:00Z`).getUTCDay();
   const now = bakuNow(date);
-  const earliest = isoDate === bakuToday(date) ? now.minute + 30 : 0;
+  const earliest = isoDate === bakuToday(date) ? now.minute + NOTICE_MINUTES : 0;
   const slots: string[] = [];
   for (let minute = 0; minute < 24 * 60; minute += 30) {
     if (minute < earliest) continue;
