@@ -26,6 +26,11 @@ import {
   paymentQuerySchema,
   payoutQuerySchema,
   payoutSchema,
+  purchaseOrderSchema,
+  purchaseQuerySchema,
+  receivePurchaseSchema,
+  supplierEntrySchema,
+  supplierSchema,
   posOrderSchema,
   recipeSchema,
   refundSchema,
@@ -192,6 +197,7 @@ export const OPERATIONS: Operation[] = [
   }),
   ...posOperations(),
   ...stockOperations(),
+  ...purchasingOperations(),
   ...financeOperations(),
   ...loyaltyOperations(),
   ...workOperations(),
@@ -333,6 +339,52 @@ function stockOperations(): Operation[] {
       ...use,
       body: recipeSchema,
     }),
+  ];
+}
+
+function purchasingOperations(): Operation[] {
+  const suppliers = `${ADMIN}/purchasing/suppliers`;
+  const orders = `${ADMIN}/purchasing/orders`;
+  const use = { permission: 'stock:manage' } as const;
+  return [
+    op('get', suppliers, 'Purchasing', 'staff', 'Suppliers and what is owed to them', use),
+    op('post', suppliers, 'Purchasing', 'staff', 'Add a supplier', {
+      ...use,
+      body: supplierSchema,
+      status: 201,
+    }),
+    op('put', `${suppliers}/:id`, 'Purchasing', 'staff', 'Change a supplier', {
+      ...use,
+      body: supplierSchema,
+    }),
+    op('delete', `${suppliers}/:id`, 'Purchasing', 'staff', 'Delete one without a debt', use),
+    op('get', `${suppliers}/:id/entries`, 'Purchasing', 'staff', 'History of the debt', {
+      ...use,
+      query: pageQuerySchema,
+    }),
+    op('post', `${suppliers}/:id/entries`, 'Purchasing', 'staff', 'A payment or a correction', {
+      ...use,
+      body: supplierEntrySchema,
+      status: 201,
+    }),
+    op('get', orders, 'Purchasing', 'staff', 'Orders to suppliers, open or closed', {
+      ...use,
+      query: purchaseQuerySchema,
+    }),
+    op('post', orders, 'Purchasing', 'staff', 'Order ingredients', {
+      ...use,
+      body: purchaseOrderSchema,
+      status: 201,
+    }),
+    op('put', `${orders}/:id`, 'Purchasing', 'staff', 'Change an open order', {
+      ...use,
+      body: purchaseOrderSchema,
+    }),
+    op('post', `${orders}/:id/receive`, 'Purchasing', 'staff', 'Put what arrived into stock', {
+      ...use,
+      body: receivePurchaseSchema,
+    }),
+    op('post', `${orders}/:id/cancel`, 'Purchasing', 'staff', 'Cancel an open order', use),
   ];
 }
 

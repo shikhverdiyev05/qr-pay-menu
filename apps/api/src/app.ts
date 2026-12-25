@@ -24,6 +24,7 @@ import { paymentsRouter } from './modules/payments/routes';
 import { testCheckoutRouter, webhooksRouter } from './modules/payments/webhooks';
 import { platformRouter } from './modules/platform/routes';
 import { posRouter } from './modules/pos/routes';
+import { purchasingRouter } from './modules/purchasing/routes';
 import { publicRouter } from './modules/public/routes';
 import { reportsRouter } from './modules/reports/routes';
 import { reservationsRouter } from './modules/reservations/routes';
@@ -59,6 +60,7 @@ export const MOUNTS: { path: string; guards: RequestHandler[]; router: Router }[
   { path: `${ADMIN}/orders`, guards: tenant, router: ordersRouter },
   { path: `${ADMIN}/pos`, guards: tenant, router: posRouter },
   { path: `${ADMIN}/stock`, guards: tenant, router: stockRouter },
+  { path: `${ADMIN}/purchasing`, guards: tenant, router: purchasingRouter },
   { path: `${ADMIN}/reservations`, guards: tenant, router: reservationsRouter },
   { path: `${ADMIN}/work`, guards: tenant, router: workRouter },
   { path: `${ADMIN}/users`, guards: tenant, router: usersRouter },

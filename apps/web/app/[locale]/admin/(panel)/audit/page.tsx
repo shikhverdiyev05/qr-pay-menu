@@ -1,6 +1,6 @@
 'use client';
 
-import { formatMoney, type AuditRow, type Page } from '@qrpay/shared';
+import { type AuditRow, type Page } from '@qrpay/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -9,6 +9,7 @@ import { Gate, PageBody, cardClass } from '@/components/admin/shell';
 import { ErrorText, Notice, Skeleton } from '@/components/ui';
 import { authed } from '@/lib/api';
 import { useDates } from '@/lib/dates';
+import { signedMoney } from '@/lib/signed-money';
 
 export default function AuditPage() {
   return (
@@ -19,8 +20,8 @@ export default function AuditPage() {
 }
 
 const show = (key: string, value: unknown): string => {
-  if (['amount', 'price', 'cost'].includes(key) && typeof value === 'number')
-    return formatMoney(value);
+  if (['amount', 'price', 'cost', 'paid', 'bonus'].includes(key) && typeof value === 'number')
+    return signedMoney(value);
   return typeof value === 'string' ? value : JSON.stringify(value);
 };
 

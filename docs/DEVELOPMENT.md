@@ -114,6 +114,19 @@ Layihənin təqdimatı və deploy bələdçisi [README](../README.md)-dədir. Bu
 - Qalıq sıfırdan aşağı düşə bilər: satış dayanmır, fərqi sayım düzəldir.
 - Sifarişin hər sətrində maya dəyəri qalır (`items.cost`), API cavablarına düşmür.
 
+### Təchizatçılar və alış sifarişləri
+
+- Marşrutlar `/api/v1/admin/purchasing` altındadır, icazə: `stock:manage` (menecer, sahib).
+- Sifariş `ordered` vəziyyətində yazılır, sonra bir dəfə `received` və ya `cancelled` olur. Yalnız
+  gözlənilən sifariş dəyişdirilə bilər.
+- Qəbul bir tranzaksiyadır: anbar, orta qiymət (`applyStockChange`, əl ilə alışla eyni yol) və borc
+  birlikdə dəyişir. Gələn miqdar və məbləğ sifarişdəkindən fərqli ola bilər, 0 — mal gəlməyib.
+- Borc saxlanılmır, `SupplierEntry` yazılarının cəmidir (`delivery`, `payment`, `adjust`). Bu yazılar
+  dəyişmir, səhv `adjust` ilə düzəldilir. Mənfi cəm avansdır.
+- Təchizatçıya ödəniş mənfəət hesabatına düşmür: inqrediyentlər orada maya dəyəri ilə sayılır.
+  Kassadan verilən pul növbədə ayrıca pul götürmə kimi qeyd olunur.
+- `Ingredient.supplierId` malı axırıncı gətirəni saxlayır, yeni sifarişdə azalanlar buna görə seçilir.
+
 ### Xərclər və mənfəət
 
 - Marşrutlar `/api/v1/admin/finance` altındadır, icazə: `finance:manage` (sahib, platforma admini).

@@ -20,6 +20,8 @@ const ingredientSchema = new Schema(
     lowStockAt: { ...integer, required: false, min: 0 },
     /** Weighted average price in qəpik of 1000 units: a kilogram, a litre, 1000 pieces. */
     costPer1000: { ...money, default: 0 },
+    /** Who brought it last, so the next order to them can offer it. */
+    supplierId: { type: Schema.Types.ObjectId, ref: 'Supplier' },
     /** Deleted ingredients stay, because past movements name them. */
     isActive: { type: Boolean, required: true, default: true },
   },
