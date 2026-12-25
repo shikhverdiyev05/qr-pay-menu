@@ -12,6 +12,8 @@ import type {
   BonusEntryType,
   ExpenseCategory,
   PayType,
+  PurchaseStatus,
+  SupplierEntryType,
   StockMovementType,
   StockUnit,
 } from './constants';
@@ -405,6 +407,8 @@ export interface IngredientView {
   /** Average price in qəpik of a kilogram, a litre or 1000 pieces. */
   costPer1000: number;
   isLow: boolean;
+  /** Who brought it last. */
+  supplierId: string | null;
 }
 
 export interface StockMovementView {
@@ -552,4 +556,47 @@ export interface PayoutView {
   amount: number;
   note: string | null;
   by: string | null;
+}
+
+export interface SupplierView {
+  id: string;
+  name: string;
+  phone: string | null;
+  note: string | null;
+  /** Qəpik. Below zero when paid in advance. */
+  owed: number;
+}
+
+export interface SupplierEntryView {
+  id: string;
+  type: SupplierEntryType;
+  /** Positive when the debt grew. */
+  amount: number;
+  note: string | null;
+  by: string | null;
+  at: string;
+}
+
+export interface PurchaseOrderView {
+  id: string;
+  supplierId: string;
+  supplier: string;
+  phone: string | null;
+  status: PurchaseStatus;
+  lines: {
+    ingredientId: string;
+    name: string;
+    unit: StockUnit;
+    quantity: number;
+    /** Null until the goods arrive. */
+    received: number | null;
+    cost: number | null;
+  }[];
+  /** Of what arrived. */
+  total: number;
+  note: string | null;
+  by: string | null;
+  closedBy: string | null;
+  createdAt: string;
+  closedAt: string | null;
 }

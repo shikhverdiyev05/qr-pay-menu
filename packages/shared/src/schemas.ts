@@ -504,3 +504,59 @@ export const payoutSchema = z.strictObject({
 });
 export type PayoutInput = z.infer<typeof payoutSchema>;
 export const payoutQuerySchema = withRange(z.strictObject({ from: day, to: day, page }));
+
+export const supplierSchema = z.strictObject({
+  name: z.string().trim().min(1).max(100),
+  phone: phoneSchema.nullable(),
+  note: shortNote,
+});
+export type SupplierInput = z.infer<typeof supplierSchema>;
+export const supplierEntrySchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('payment'), amount: cash.min(1), note: shortNote }),
+  z.strictObject({
+    type: z.literal('adjust'),
+    /** Qəpik, positive when more is owed. */
+    amount: z
+      .int()
+      .min(-10_000_000)
+      .max(10_000_000)
+      .refine((v) => v !== 0),
+    note: z.string().trim().min(3).max(200),
+  }),
+]);
+export type SupplierEntryInput = z.infer<typeof supplierEntrySchema>;
+
+const eachOnce = (lines: { ingredientId: string }[]) =>
+  new Set(lines.map((l) => l.ingredientId)).size === lines.length;
+const listedTwice = { message: 'An ingredient is listed twice' };
+export const MAX_PURCHASE_LINES = 50;
+export const purchaseOrderSchema = z.strictObject({
+  supplierId: objectIdSchema,
+  lines: z
+    .array(z.strictObject({ ingredientId: objectIdSchema, quantity: stockQuantity.min(1) }))
+    .min(1)
+    .max(MAX_PURCHASE_LINES)
+    .refine(eachOnce, listedTwice),
+  note: shortNote,
+});
+export type PurchaseOrderInput = z.infer<typeof purchaseOrderSchema>;
+/** What really arrived. Every line of the order is named; zero when it did not come. */
+export const receivePurchaseSchema = z.strictObject({
+  lines: z
+    .array(
+      z
+        .strictObject({ ingredientId: objectIdSchema, quantity: stockQuantity, cost: cash })
+        .refine((l) => l.quantity > 0 || l.cost === 0, { message: 'Nothing came, but it costs' }),
+    )
+    .max(MAX_PURCHASE_LINES)
+    .refine(eachOnce, listedTwice)
+    .refine((lines) => lines.some((l) => l.quantity > 0), { message: 'Nothing arrived' }),
+  /** Handed over at the door. The rest stays as a debt. */
+  paid: cash,
+});
+export type ReceivePurchaseInput = z.infer<typeof receivePurchaseSchema>;
+export const purchaseQuerySchema = z.strictObject({
+  page,
+  /** Waiting for the goods, or the closed ones. */
+  open: z.enum(['true', 'false']).default('true'),
+});

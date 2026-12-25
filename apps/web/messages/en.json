@@ -63,7 +63,12 @@
     "WORK_ALREADY_STARTED": "You are already at work.",
     "WORK_NOT_STARTED": "There is no open work time. A manager corrects a forgotten one.",
     "WORK_OVERLAP": "This person already has work hours at that time.",
-    "WORK_IN_FUTURE": "This time has not come yet."
+    "WORK_IN_FUTURE": "This time has not come yet.",
+    "SUPPLIER_EXISTS": "There is already a supplier with this name.",
+    "SUPPLIER_IN_USE": "The supplier has an open order or an unsettled balance.",
+    "PURCHASE_CLOSED": "This order was already received or cancelled.",
+    "PURCHASE_CHANGED": "The order was changed in the meantime. Close it and open it again.",
+    "INGREDIENT_ORDERED": "This ingredient is in an open purchase order. Close the order first."
   },
   "customer": {
     "scanTitle": "Scan the QR code",
@@ -501,7 +506,12 @@
         "work_entry_deleted": "Work hours deleted",
         "work_rate_changed": "Pay changed",
         "work_payout_added": "Wage payment recorded",
-        "work_payout_deleted": "Wage payment deleted"
+        "work_payout_deleted": "Wage payment deleted",
+        "supplier_deleted": "Supplier deleted",
+        "supplier_paid": "Supplier paid",
+        "supplier_debt_adjusted": "Supplier debt corrected",
+        "purchase_received": "Goods received",
+        "purchase_cancelled": "Purchase order cancelled"
       }
     },
     "groupPlatform": "Platform",
@@ -676,7 +686,9 @@
       "tabs": {
         "ingredients": "On hand",
         "recipes": "Recipes",
-        "movements": "History"
+        "movements": "History",
+        "purchases": "Purchase orders",
+        "suppliers": "Suppliers"
       },
       "unit": {
         "g": "g",
@@ -915,6 +927,69 @@
       "amount": "Amount (₼)",
       "payPlaceholder": "For example, an advance",
       "payHint": "If the money comes out of the drawer, also record it as cash out under Register → Shift."
+    },
+    "purchasing": {
+      "noSuppliers": "No suppliers yet",
+      "noSuppliersText": "Add the place you buy from first, then write an order to it.",
+      "toSuppliers": "Add a supplier",
+      "open": "Expected",
+      "closed": "Closed",
+      "newOrder": "New order",
+      "noOpen": "No orders are expected",
+      "noClosed": "No closed orders",
+      "status": {
+        "ordered": "Expected",
+        "received": "Received",
+        "cancelled": "Cancelled"
+      },
+      "orderedAt": "Written: {date}",
+      "wasOrdered": "ordered: {quantity}",
+      "message": "Hello! Our order:",
+      "receive": "Receive goods",
+      "receiveConfirm": "Add to stock",
+      "receiveHint": "Enter what really arrived and the sums on the bill. Enter 0 for what did not come.",
+      "edit": "Change order",
+      "copy": "Copy list",
+      "copied": "Copied",
+      "cancel": "Cancel order",
+      "cancelText": "The order to “{name}” will be cancelled.",
+      "supplier": "Supplier",
+      "addLow": "Add what runs low ({count})",
+      "lines": "What is needed",
+      "needIngredients": "Add ingredients under Stock first.",
+      "estimate": "At the latest prices",
+      "notePlaceholder": "For example, by 9 tomorrow",
+      "came": "Arrived ({unit})",
+      "cost": "Sum (₼)",
+      "total": "Total",
+      "paidNow": "Paid now (₼)",
+      "paidAll": "Paid in full",
+      "becomesDebt": "Left to pay: {amount}",
+      "becomesAdvance": "Overpaid: {amount}",
+      "owedAll": "Owed to suppliers",
+      "owed": "Owed",
+      "advance": "Paid in advance",
+      "addSupplier": "Add supplier",
+      "editSupplier": "Change supplier",
+      "deleteSupplier": "Delete supplier",
+      "deleteText": "“{name}” will be removed from the list. Past orders stay.",
+      "phone": "Phone (optional)",
+      "supplierNote": "For example, delivers on Wednesdays",
+      "pay": "Record payment",
+      "history": "Account history",
+      "noHistory": "No entries yet",
+      "entry": {
+        "delivery": "Goods received",
+        "payment": "Payment",
+        "adjust": "Correction"
+      },
+      "adjust": "Correct the debt",
+      "more": "We owe more",
+      "less": "We owe less",
+      "amount": "Amount (₼)",
+      "adjustPlaceholder": "For example, an older debt",
+      "payHint": "If the money comes out of the drawer, also record it as cash out under Register → Shift.",
+      "debtHint": "Do not enter these payments as expenses: the profit counts ingredients at cost as they are sold."
     }
   },
   "system": {

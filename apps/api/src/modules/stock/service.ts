@@ -16,6 +16,7 @@ import {
   Category,
   Ingredient,
   MenuItem,
+  PurchaseOrder,
   Recipe,
   StockMovement,
   type IngredientDoc,
@@ -38,6 +39,7 @@ export const toIngredientView = (i: IngredientDoc): IngredientView => ({
   lowStockAt: i.lowStockAt ?? null,
   costPer1000: i.costPer1000,
   isLow: i.quantity <= 0 || (i.lowStockAt != null && i.quantity <= i.lowStockAt),
+  supplierId: i.supplierId?.toString() ?? null,
 });
 
 const missing = () => notFound('Ingredient not found');
@@ -75,6 +77,11 @@ export async function deleteIngredient(
     [r.lines, ...r.options.map((o) => o.lines)].flat().some((l) => l.ingredientId === id),
   );
   if (used) throw conflict('INGREDIENT_IN_USE', 'Take the ingredient out of the recipes first');
+  const ordered = await forVenue(PurchaseOrder, venueId).count({
+    status: 'ordered',
+    'lines.ingredientId': id,
+  });
+  if (ordered > 0) throw conflict('INGREDIENT_ORDERED', 'The ingredient is in an open order');
   const ingredient = await forVenue(Ingredient, venueId).findOneAndUpdate(
     { _id: id, isActive: true },
     { $set: { isActive: false } },
@@ -84,47 +91,59 @@ export async function deleteIngredient(
 }
 
 /** A delivery, a loss or a count. The amount and its history change together. */
-export function changeStock(
+export const changeStock = (
   venueId: Types.ObjectId,
   id: string,
   input: StockChangeInput,
   byUserId: Types.ObjectId,
+): Promise<IngredientDoc> =>
+  mongoose.connection.transaction((session) =>
+    applyStockChange(venueId, id, input, byUserId, session),
+  );
+
+/** The same inside the caller's transaction. */
+export async function applyStockChange(
+  venueId: Types.ObjectId,
+  id: string | Types.ObjectId,
+  input: StockChangeInput,
+  byUserId: Types.ObjectId,
+  session: ClientSession,
+  supplierId?: Types.ObjectId,
 ): Promise<IngredientDoc> {
-  return mongoose.connection.transaction(async (session) => {
-    const ingredient = await forVenue(Ingredient, venueId)
-      .findOne({ _id: id, isActive: true })
-      .session(session);
-    if (!ingredient) throw missing();
-    let delta: number;
-    let cost: number;
-    if (input.type === 'purchase') {
-      delta = input.quantity;
-      cost = input.cost;
-      ingredient.costPer1000 = averageCost(ingredient, input);
-    } else {
-      delta = input.type === 'waste' ? -input.quantity : input.quantity - ingredient.quantity;
-      cost = stockCost(Math.abs(delta), ingredient.costPer1000);
-    }
-    ingredient.quantity += delta;
-    // A sale at the same moment conflicts with this write, and MongoDB runs it again.
-    await ingredient.save({ session });
-    await StockMovement.create(
-      [
-        {
-          venueId,
-          ingredientId: ingredient._id,
-          type: input.type,
-          quantity: delta,
-          cost,
-          balance: ingredient.quantity,
-          byUserId,
-          ...(input.note ? { note: input.note } : {}),
-        },
-      ],
-      { session },
-    );
-    return ingredient;
-  });
+  const ingredient = await forVenue(Ingredient, venueId)
+    .findOne({ _id: id, isActive: true })
+    .session(session);
+  if (!ingredient) throw missing();
+  let delta: number;
+  let cost: number;
+  if (input.type === 'purchase') {
+    delta = input.quantity;
+    cost = input.cost;
+    ingredient.costPer1000 = averageCost(ingredient, input);
+  } else {
+    delta = input.type === 'waste' ? -input.quantity : input.quantity - ingredient.quantity;
+    cost = stockCost(Math.abs(delta), ingredient.costPer1000);
+  }
+  ingredient.quantity += delta;
+  if (supplierId) ingredient.supplierId = supplierId;
+  // A sale at the same moment conflicts with this write, and MongoDB runs it again.
+  await ingredient.save({ session });
+  await StockMovement.create(
+    [
+      {
+        venueId,
+        ingredientId: ingredient._id,
+        type: input.type,
+        quantity: delta,
+        cost,
+        balance: ingredient.quantity,
+        byUserId,
+        ...(input.note ? { note: input.note } : {}),
+      },
+    ],
+    { session },
+  );
+  return ingredient;
 }
 
 const plainLines = (lines: { ingredientId: Types.ObjectId; quantity: number }[]): RecipeLine[] =>

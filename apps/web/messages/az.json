@@ -63,7 +63,12 @@
     "WORK_ALREADY_STARTED": "Siz artıq işdəsiniz.",
     "WORK_NOT_STARTED": "Açıq iş vaxtı yoxdur. Unudulmuş çıxışı menecer düzəldir.",
     "WORK_OVERLAP": "Bu vaxtda həmin işçinin başqa iş qeydi var.",
-    "WORK_IN_FUTURE": "Bu vaxt hələ gəlməyib."
+    "WORK_IN_FUTURE": "Bu vaxt hələ gəlməyib.",
+    "SUPPLIER_EXISTS": "Bu adda təchizatçı artıq var.",
+    "SUPPLIER_IN_USE": "Təchizatçının açıq sifarişi və ya hesabda qalığı var.",
+    "PURCHASE_CLOSED": "Bu sifariş artıq qəbul olunub və ya ləğv edilib.",
+    "PURCHASE_CHANGED": "Sifariş bu arada dəyişib. Bağlayıb yenidən açın.",
+    "INGREDIENT_ORDERED": "Bu inqrediyent açıq alış sifarişindədir. Əvvəlcə sifarişi bağlayın."
   },
   "customer": {
     "scanTitle": "QR kodu skan edin",
@@ -501,7 +506,12 @@
         "work_entry_deleted": "İş vaxtı silindi",
         "work_rate_changed": "Maaş dəyişdi",
         "work_payout_added": "Maaş ödənişi yazıldı",
-        "work_payout_deleted": "Maaş ödənişi silindi"
+        "work_payout_deleted": "Maaş ödənişi silindi",
+        "supplier_deleted": "Təchizatçı silindi",
+        "supplier_paid": "Təchizatçıya ödəniş",
+        "supplier_debt_adjusted": "Təchizatçı borcu düzəldildi",
+        "purchase_received": "Mal qəbul edildi",
+        "purchase_cancelled": "Alış sifarişi ləğv edildi"
       }
     },
     "groupPlatform": "Platforma",
@@ -676,7 +686,9 @@
       "tabs": {
         "ingredients": "Ehtiyat",
         "recipes": "Reseptlər",
-        "movements": "Hərəkətlər"
+        "movements": "Hərəkətlər",
+        "purchases": "Alış sifarişləri",
+        "suppliers": "Təchizatçılar"
       },
       "unit": {
         "g": "q",
@@ -915,6 +927,69 @@
       "amount": "Məbləğ (₼)",
       "payPlaceholder": "Məsələn, avans",
       "payHint": "Pulu kassadan verirsinizsə, Kassa → Növbə bölməsində də pul götürməni qeyd edin."
+    },
+    "purchasing": {
+      "noSuppliers": "Hələ təchizatçı yoxdur",
+      "noSuppliersText": "Əvvəlcə mal aldığınız yeri əlavə edin, sonra ona sifariş yazın.",
+      "toSuppliers": "Təchizatçı əlavə et",
+      "open": "Gözlənilən",
+      "closed": "Bağlanmış",
+      "newOrder": "Yeni sifariş",
+      "noOpen": "Gözlənilən sifariş yoxdur",
+      "noClosed": "Bağlanmış sifariş yoxdur",
+      "status": {
+        "ordered": "Gözlənilir",
+        "received": "Qəbul edilib",
+        "cancelled": "Ləğv edilib"
+      },
+      "orderedAt": "Yazılıb: {date}",
+      "wasOrdered": "sifariş: {quantity}",
+      "message": "Salam! Sifarişimiz:",
+      "receive": "Malı qəbul et",
+      "receiveConfirm": "Anbara əlavə et",
+      "receiveHint": "Həqiqətən gələn miqdarı və qaimədəki məbləği yazın. Gəlməyən mal üçün 0 yazın.",
+      "edit": "Sifarişi dəyiş",
+      "copy": "Siyahını kopyala",
+      "copied": "Kopyalandı",
+      "cancel": "Ləğv et",
+      "cancelText": "“{name}” üçün yazılan sifariş ləğv ediləcək.",
+      "supplier": "Təchizatçı",
+      "addLow": "Azalanları əlavə et ({count})",
+      "lines": "Nə lazımdır",
+      "needIngredients": "Əvvəlcə Ehtiyat bölməsində inqrediyent əlavə edin.",
+      "estimate": "Son qiymətlərlə",
+      "notePlaceholder": "Məsələn, sabah saat 9-a qədər",
+      "came": "Gəldi ({unit})",
+      "cost": "Məbləğ (₼)",
+      "total": "Cəmi",
+      "paidNow": "İndi ödənilir (₼)",
+      "paidAll": "Hamısı ödənildi",
+      "becomesDebt": "Borc qalacaq: {amount}",
+      "becomesAdvance": "Artıq ödəniş: {amount}",
+      "owedAll": "Təchizatçılara borc",
+      "owed": "Borc",
+      "advance": "Avans",
+      "addSupplier": "Təchizatçı əlavə et",
+      "editSupplier": "Təchizatçını dəyiş",
+      "deleteSupplier": "Təchizatçını sil",
+      "deleteText": "“{name}” siyahıdan silinəcək. Köhnə sifarişlər qalır.",
+      "phone": "Telefon (istəyə bağlı)",
+      "supplierNote": "Məsələn, çərşənbə günləri gətirir",
+      "pay": "Ödəniş yaz",
+      "history": "Hesab tarixçəsi",
+      "noHistory": "Hələ qeyd yoxdur",
+      "entry": {
+        "delivery": "Mal gəldi",
+        "payment": "Ödəniş",
+        "adjust": "Düzəliş"
+      },
+      "adjust": "Borcu düzəlt",
+      "more": "Borc artır",
+      "less": "Borc azalır",
+      "amount": "Məbləğ (₼)",
+      "adjustPlaceholder": "Məsələn, əvvəldən qalan borc",
+      "payHint": "Pulu kassadan verirsinizsə, Kassa → Növbə bölməsində də pul götürməni qeyd edin.",
+      "debtHint": "Bu ödənişləri Xərclərə yazmayın: inqrediyentlər mənfəətdə satıldıqca maya dəyəri ilə hesablanır."
     }
   },
   "system": {

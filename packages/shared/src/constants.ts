@@ -62,6 +62,13 @@ export type StockUnit = (typeof STOCK_UNITS)[number];
 export const STOCK_MOVEMENT_TYPES = ['purchase', 'waste', 'count', 'sale'] as const;
 export type StockMovementType = (typeof STOCK_MOVEMENT_TYPES)[number];
 
+/** Asked for, then received or cancelled. Only an `ordered` one can be changed. */
+export const PURCHASE_STATUSES = ['ordered', 'received', 'cancelled'] as const;
+export type PurchaseStatus = (typeof PURCHASE_STATUSES)[number];
+/** Goods add to the debt, payments lower it, `adjust` is a correction or an older debt. */
+export const SUPPLIER_ENTRY_TYPES = ['delivery', 'payment', 'adjust'] as const;
+export type SupplierEntryType = (typeof SUPPLIER_ENTRY_TYPES)[number];
+
 /** `none` ends the pay of someone who left or is not paid through the panel. */
 export const PAY_TYPES = ['hourly', 'monthly', 'none'] as const;
 export type PayType = (typeof PAY_TYPES)[number];

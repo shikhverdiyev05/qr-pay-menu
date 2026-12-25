@@ -1,6 +1,11 @@
 'use client';
 
-import { displayQuantity, type IngredientView, type StockUnit } from '@qrpay/shared';
+import {
+  displayQuantity,
+  type IngredientView,
+  type StockUnit,
+  type SupplierView,
+} from '@qrpay/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { authed } from '@/lib/api';
@@ -10,6 +15,13 @@ export const useIngredients = () =>
     queryKey: ['stock', 'ingredients'],
     queryFn: () => authed<IngredientView[]>('GET', '/admin/stock/ingredients'),
     // Sales change it at any moment, so a cached copy is only shown until the new one arrives.
+    staleTime: 0,
+  });
+
+export const useSuppliers = () =>
+  useQuery({
+    queryKey: ['stock', 'suppliers'],
+    queryFn: () => authed<SupplierView[]>('GET', '/admin/purchasing/suppliers'),
     staleTime: 0,
   });
 
