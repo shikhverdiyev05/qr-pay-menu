@@ -87,6 +87,12 @@ export function PaymentOrder({ payment, onClose }: { payment: PaymentRow; onClos
                     <dd className="tabular-nums">−{formatMoney(order.discount.amount)}</dd>
                   </div>
                 )}
+                {order.loyalty && order.loyalty.bonus > 0 && (
+                  <div className="flex justify-between text-sm text-muted">
+                    <dt>{common('loyalty.bonus')}</dt>
+                    <dd className="tabular-nums">−{formatMoney(order.loyalty.bonus)}</dd>
+                  </div>
+                )}
                 {order.serviceFee > 0 && (
                   <div className="flex justify-between text-sm text-muted">
                     <dt>{t('serviceFee')}</dt>

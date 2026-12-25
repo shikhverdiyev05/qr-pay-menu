@@ -15,6 +15,7 @@ import { ok } from '../../lib/respond';
 import { authorize, currentUser, tenantId } from '../../middleware/auth';
 import { Order, Payment, User, type PaymentDoc } from '../../models';
 import { forVenue } from '../../models/tenant-repository';
+import { syncBonus } from '../loyalty/service';
 import { announceOrder, toOrderView } from '../orders/service';
 import { touchOpenShift } from '../pos/shifts';
 import { refundOnline } from './online';
@@ -133,6 +134,7 @@ paymentsRouter.post('/:id/refund', authorize('payment:refund'), async (req, res)
     doc.paymentStatus = doc.paidAmount === 0 ? 'refunded' : 'partially_refunded';
     if (doc.split) doc.split[payment.method === 'cash' ? 'cash' : 'pos'] -= amount;
     await payment.save({ session });
+    await syncBonus(doc, byUserId, session);
     await doc.save({ session });
     return doc;
   });

@@ -65,6 +65,23 @@ const orderSchema = new Schema(
         { _id: false },
       ),
     },
+    /** The regular guest, with the rules of that day and what was booked on their balance. */
+    loyalty: {
+      type: new Schema(
+        {
+          customerId: ref('Customer'),
+          earnPercent: { type: Number, required: true },
+          maxSharePercent: { type: Number, required: true },
+          /** Qəpik of bonus taken off the price. */
+          bonus: money,
+          spent: money,
+          earned: money,
+          /** Paid money already counted in the guest's total. */
+          counted: money,
+        },
+        { _id: false },
+      ),
+    },
     serviceFeeBps: { type: Number, required: true, min: 0, max: 10_000 },
     serviceFee: money,
     total: money,

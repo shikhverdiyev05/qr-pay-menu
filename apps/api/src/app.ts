@@ -17,6 +17,7 @@ import { checkOrigin, rejectOperatorKeys } from './middleware/security';
 import { authRouter } from './modules/auth/routes';
 import { auditRouter } from './modules/audit/routes';
 import { financeRouter } from './modules/finance/routes';
+import { loyaltyRouter } from './modules/loyalty/routes';
 import { menuRouter } from './modules/menu/routes';
 import { ordersRouter } from './modules/orders/routes';
 import { paymentsRouter } from './modules/payments/routes';
@@ -52,6 +53,7 @@ export const MOUNTS: { path: string; guards: RequestHandler[]; router: Router }[
   { path: `${ADMIN}/payments`, guards: tenant, router: paymentsRouter },
   { path: `${ADMIN}/reports`, guards: tenant, router: reportsRouter },
   { path: `${ADMIN}/finance`, guards: tenant, router: financeRouter },
+  { path: `${ADMIN}/loyalty`, guards: tenant, router: loyaltyRouter },
   { path: `${ADMIN}/audit`, guards: tenant, router: auditRouter },
   { path: `${ADMIN}/orders`, guards: tenant, router: ordersRouter },
   { path: `${ADMIN}/pos`, guards: tenant, router: posRouter },

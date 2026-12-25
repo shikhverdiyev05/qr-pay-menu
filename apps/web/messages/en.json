@@ -55,7 +55,11 @@
     "INVALID_SPLIT": "The cash part must be less than the total.",
     "INGREDIENT_EXISTS": "An ingredient with this name already exists.",
     "INGREDIENT_IN_USE": "The ingredient is used in recipes. Take it out of them first.",
-    "UNIT_FIXED": "The unit cannot be changed."
+    "UNIT_FIXED": "The unit cannot be changed.",
+    "BONUS_TOO_LARGE": "The guest does not have this much bonus for the order. Lower the bonus.",
+    "CUSTOMER_EXISTS": "There is already a guest with this phone number.",
+    "LOYALTY_OFF": "The bonus programme is turned off.",
+    "CUSTOMER_FIXED": "The guest of this order cannot be changed any more."
   },
   "customer": {
     "scanTitle": "Scan the QR code",
@@ -105,7 +109,8 @@
     "legalNote": "By sending the order you accept the terms of service.",
     "readTerms": "Read the terms",
     "toPayment": "Continue to payment",
-    "discount": "Discount"
+    "discount": "Discount",
+    "bonus": "Bonus"
   },
   "payment": {
     "online": "Online payment",
@@ -245,7 +250,8 @@
       "pos": "Register",
       "stock": "Stock",
       "low": "{count} running low",
-      "finance": "Profit"
+      "finance": "Profit",
+      "loyalty": "Bonuses"
     },
     "venues": {
       "title": "Venues",
@@ -480,7 +486,11 @@
         "recipe_saved": "Recipe changed",
         "expense_created": "Expense added",
         "expense_updated": "Expense changed",
-        "expense_deleted": "Expense deleted"
+        "expense_deleted": "Expense deleted",
+        "loyalty_updated": "Bonus rules changed",
+        "customer_deleted": "Guest deleted",
+        "customer_bonus_adjusted": "Bonus changed by hand",
+        "order_bonus_used": "Bonus used on an order"
       }
     },
     "groupPlatform": "Platform",
@@ -774,6 +784,57 @@
       "comment": "Note (optional)",
       "commentPlaceholder": "For example, December rent",
       "note": "Sales are shown after refunds and with the service fee. “Most profitable items” leaves out the service fee and discounts."
+    },
+    "loyalty": {
+      "title": "Bonus programme",
+      "guests": "Regular guests",
+      "guest": "Regular guest",
+      "guestAdd": "Guest and bonus",
+      "guestChange": "Change guest",
+      "phone": "Phone number",
+      "name": "Name",
+      "find": "Find",
+      "unknown": "This number is not on the list. Sign the guest up if they wish.",
+      "join": "Sign up",
+      "consent": "Tell the guest that the name and number are kept only for the bonus account and are deleted on request.",
+      "choose": "Choose",
+      "other": "Another number",
+      "takeOff": "Take the guest off the order",
+      "balance": "Bonus balance",
+      "bonus": "Bonus",
+      "earned": "Bonus earned",
+      "useBonus": "Bonus to use (₼)",
+      "useAll": "All: {amount}",
+      "limitHint": "Bonus pays at most {percent}% of an order.",
+      "willEarn": "At least {amount} of bonus will be earned after payment.",
+      "visits": "{count, plural, one {# paid order} other {# paid orders}}",
+      "visitsTitle": "Orders",
+      "spent": "Paid",
+      "rules": "Rules",
+      "active": "The bonus programme is on",
+      "earnPercent": "Bonus earned on a payment, %",
+      "sharePercent": "Most of an order that bonus can pay, %",
+      "rulesHint": "1 bonus is 1 manat. New rules apply to guests chosen from now on. Turning the programme off keeps the bonus already earned.",
+      "search": "Name or phone",
+      "empty": "No guests yet. Staff sign them up by phone number at the register or on an order.",
+      "nothing": "Nothing found",
+      "history": "Bonus history",
+      "noHistory": "No changes yet",
+      "entry": {
+        "earn": "Earned",
+        "spend": "Used",
+        "refund": "Refund",
+        "adjust": "Changed by hand"
+      },
+      "adjust": "Change bonus",
+      "give": "Add",
+      "take": "Take away",
+      "amount": "Amount (₼)",
+      "reason": "Reason",
+      "reasonHint": "For example: birthday gift",
+      "edit": "Change name and number",
+      "delete": "Delete guest",
+      "deleteText": "The name, phone number, bonus balance and history will be deleted for good. Orders stay in the reports."
     }
   },
   "system": {

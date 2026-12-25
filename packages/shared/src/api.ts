@@ -9,6 +9,7 @@ import type {
   PaymentType,
   ReservationStatus,
   Role,
+  BonusEntryType,
   ExpenseCategory,
   StockMovementType,
   StockUnit,
@@ -104,6 +105,8 @@ export interface OrderView {
   subtotal: number;
   /** `percent` is null for a discount given as an amount. */
   discount: { amount: number; percent: number | null } | null;
+  /** Set when a regular guest is on the order: bonus taken off, and earned once it is paid. */
+  loyalty: { bonus: number; earned: number } | null;
   serviceFee: number;
   total: number;
   note: string | null;
@@ -387,6 +390,8 @@ export interface ReceiptView {
     receivedBy: string | null;
     at: string;
   }[];
+  /** What the regular guest has now. Null without one. */
+  bonusBalance: number | null;
 }
 
 export interface IngredientView {
@@ -462,4 +467,27 @@ export interface ProfitView extends ProfitTotals {
   /** Portions sold, and how many of them had no recipe: the profit is too high by their cost. */
   portions: number;
   portionsWithoutCost: number;
+}
+
+/** A regular guest in the bonus programme. */
+export interface CustomerView {
+  id: string;
+  name: string;
+  phone: string;
+  /** Qəpik. May be below zero after a refund. */
+  balance: number;
+  visits: number;
+  spent: number;
+  lastVisitAt: string | null;
+}
+
+export interface BonusEntryView {
+  id: string;
+  type: BonusEntryType;
+  amount: number;
+  balance: number;
+  orderNumber: string | null;
+  note: string | null;
+  by: string | null;
+  at: string;
 }

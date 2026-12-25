@@ -2,8 +2,10 @@ import {
   hasPermission,
   objectIdSchema,
   orderDiscountSchema,
+  setOrderCustomerSchema,
   settlePaymentSchema,
   updateOrderStatusSchema,
+  type CustomerView,
   type DiscountInput,
 } from '@qrpay/shared';
 import { Router } from 'express';
@@ -11,10 +13,11 @@ import { audit } from '../../lib/audit';
 import { forbidden } from '../../lib/errors';
 import { ok } from '../../lib/respond';
 import { authorize, currentUser, tenantId } from '../../middleware/auth';
-import { Order } from '../../models';
+import { Customer, Order } from '../../models';
 import { forVenue } from '../../models/tenant-repository';
+import { toCustomerView } from '../loyalty/service';
 import { refundBeforeStop } from '../payments/online';
-import { changeOrderStatus, setDiscount, settleOffline, toOrderView } from './service';
+import { changeOrderStatus, setCustomer, setDiscount, settleOffline, toOrderView } from './service';
 
 export const ordersRouter = Router();
 
@@ -78,6 +81,32 @@ ordersRouter.put('/:id/discount', authorize('order:discount'), async (req, res) 
         : {}),
     },
   });
+  ok(res, toOrderView(order));
+});
+
+ordersRouter.get('/:id/customer', authorize('loyalty:use'), async (req, res) => {
+  const venueId = tenantId(req);
+  const order = await forVenue(Order, venueId).findOne({
+    _id: objectIdSchema.parse(req.params.id),
+  });
+  const customer =
+    order?.loyalty &&
+    (await forVenue(Customer, venueId).findOne({ _id: order.loyalty.customerId }));
+  ok<CustomerView | null>(res, customer ? toCustomerView(customer) : null);
+});
+
+ordersRouter.put('/:id/customer', authorize('loyalty:use'), async (req, res) => {
+  const id = objectIdSchema.parse(req.params.id);
+  const { customer } = setOrderCustomerSchema.parse(req.body);
+  const order = await setCustomer(tenantId(req), id, customer, currentUser(req)._id);
+  if (customer?.bonus) {
+    await audit(req, {
+      action: 'order.bonus_used',
+      targetType: 'Order',
+      targetId: id,
+      changes: { orderNumber: order.orderNumber, amount: customer.bonus },
+    });
+  }
   ok(res, toOrderView(order));
 });
 

@@ -20,6 +20,7 @@ import { Button, ErrorText, Sheet } from '@/components/ui';
 import { Link } from '@/i18n/navigation';
 import { ApiError, authed } from '@/lib/api';
 import { Field } from './auth-form';
+import { OrderGuest } from './loyalty/order-guest';
 import { DiscountSheet } from './pos/discount-sheet';
 import { SplitSheet } from './pos/split-sheet';
 
@@ -53,6 +54,7 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
   const locale = useLocale();
   const payment = useTranslations('payment');
   const pos = useTranslations('admin.pos');
+  const loyalty = useTranslations('admin.loyalty');
   const [stopping, setStopping] = useState(false);
   const [settling, setSettling] = useState(false);
   const [splitting, setSplitting] = useState(false);
@@ -121,6 +123,13 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
             {pos('discount')}: −{formatMoney(order.discount.amount)}
           </span>
         )}
+        {order.loyalty && (
+          <span className="text-sm">
+            {order.loyalty.bonus > 0
+              ? `${loyalty('bonus')}: −${formatMoney(order.loyalty.bonus)}`
+              : loyalty('guest')}
+          </span>
+        )}
         <span className={`text-sm ${paid ? 'font-semibold' : 'text-muted'}`}>
           {order.split ? payment('split') : payment(order.paymentType)} ·{' '}
           {payment(`state.${order.paymentStatus}`)}
@@ -160,6 +169,7 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
             {pos(order.discount ? 'discountChange' : 'discountAdd')}
           </Button>
         )}
+        <OrderGuest order={order} onChanged={onChanged} />
         {paid && (
           <Link
             href={`/admin/pos/receipt/${order.id}`}

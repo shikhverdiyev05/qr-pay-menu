@@ -11,6 +11,7 @@ import { Button, ErrorText, Skeleton } from '@/components/ui';
 import { useRouter } from '@/i18n/navigation';
 import { authed } from '@/lib/api';
 import { useDates } from '@/lib/dates';
+import { signedMoney } from '@/lib/signed-money';
 
 export default function ReceiptPage() {
   return (
@@ -25,6 +26,7 @@ export default function ReceiptPage() {
 function Receipt() {
   const t = useTranslations('admin.pos');
   const common = useTranslations('admin');
+  const loyalty = useTranslations('admin.loyalty');
   const method = useTranslations('payment.method');
   const locale = useLocale();
   const dates = useDates();
@@ -43,6 +45,7 @@ function Receipt() {
   }, [data, printNow]);
 
   const order = data?.order;
+  const bonus = order?.loyalty?.bonus ?? 0;
   return (
     <PageBody
       title={common('receipt')}
@@ -89,7 +92,7 @@ function Receipt() {
             ))}
           </ul>
           <dl className="grid gap-1 border-t border-dashed border-black pt-2">
-            {(order.serviceFee > 0 || order.discount) && (
+            {(order.serviceFee > 0 || order.discount || bonus > 0) && (
               <Line label={t('subtotal')} value={formatMoney(order.subtotal)} />
             )}
             {order.discount && (
@@ -102,6 +105,7 @@ function Receipt() {
                 value={`−${formatMoney(order.discount.amount)}`}
               />
             )}
+            {bonus > 0 && <Line label={loyalty('bonus')} value={`−${formatMoney(bonus)}`} />}
             {order.serviceFee > 0 && (
               <Line label={t('serviceFee')} value={formatMoney(order.serviceFee)} />
             )}
@@ -124,6 +128,14 @@ function Receipt() {
               </div>
             ))}
           </dl>
+          {order.loyalty && data.bonusBalance !== null && (
+            <dl className="grid gap-1 border-t border-dashed border-black pt-2">
+              {order.loyalty.earned > 0 && (
+                <Line label={loyalty('earned')} value={formatMoney(order.loyalty.earned)} />
+              )}
+              <Line label={loyalty('balance')} value={signedMoney(data.bonusBalance)} />
+            </dl>
+          )}
           <footer className="border-t border-dashed border-black pt-2 text-center">
             <p>{t('thanks')}</p>
             <p className="text-xs">{t('notFiscal')}</p>

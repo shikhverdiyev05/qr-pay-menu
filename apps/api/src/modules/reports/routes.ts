@@ -141,13 +141,14 @@ interface OrderRow {
   paymentStatus: string;
   subtotal: number;
   discount?: { amount: number };
+  loyalty?: { bonus: number };
   split?: object;
   serviceFee: number;
   total: number;
   paidAmount: number;
 }
 const HEADER =
-  'Sifariş,Tarix,Masa,Status,Ödəniş üsulu,Ödəniş statusu,Ara cəm,Endirim,Xidmət haqqı,Cəm,Ödənilib'.split(
+  'Sifariş,Tarix,Masa,Status,Ödəniş üsulu,Ödəniş statusu,Ara cəm,Endirim,Bonus,Xidmət haqqı,Cəm,Ödənilib'.split(
     ',',
   );
 
@@ -171,7 +172,14 @@ reportsRouter.get('/orders.csv', async (req, res) => {
     o.status,
     o.split ? 'cash+pos' : o.paymentType,
     o.paymentStatus,
-    ...[o.subtotal, o.discount?.amount ?? 0, o.serviceFee, o.total, o.paidAmount].map(decimal),
+    ...[
+      o.subtotal,
+      o.discount?.amount ?? 0,
+      o.loyalty?.bonus ?? 0,
+      o.serviceFee,
+      o.total,
+      o.paidAmount,
+    ].map(decimal),
   ]);
   await audit(req, { action: 'report.exported', changes: { from, to, rows: rows.length } });
   res.attachment(`${venue.slug}-${from}-${to}.csv`).type('text/csv; charset=utf-8');

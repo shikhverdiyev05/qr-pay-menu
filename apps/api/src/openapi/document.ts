@@ -1,15 +1,20 @@
 import {
+  bonusAdjustSchema,
   cashMovementSchema,
   categorySchema,
   closeShiftSchema,
   createOrderSchema,
   createUserSchema,
   createVenueSchema,
+  customerLookupSchema,
+  customerQuerySchema,
+  customerSchema,
   expenseQuerySchema,
   expenseSchema,
   forgotPasswordSchema,
   ingredientSchema,
   loginSchema,
+  loyaltySettingsSchema,
   menuItemSchema,
   reservationQuerySchema,
   reservationSchema,
@@ -24,6 +29,7 @@ import {
   reorderSchema,
   reportQuerySchema,
   resetPasswordSchema,
+  setOrderCustomerSchema,
   settlePaymentSchema,
   startPaymentSchema,
   startTableSessionSchema,
@@ -181,6 +187,7 @@ export const OPERATIONS: Operation[] = [
   ...posOperations(),
   ...stockOperations(),
   ...financeOperations(),
+  ...loyaltyOperations(),
 
   op('get', `${ADMIN}/orders`, 'Orders', 'staff', 'Open orders of the panel', {
     permission: 'order:read',
@@ -344,6 +351,52 @@ function financeOperations(): Operation[] {
       body: expenseSchema,
     }),
     op('delete', `${path}/expenses/:id`, 'Finance', 'staff', 'Delete an expense', use),
+  ];
+}
+
+function loyaltyOperations(): Operation[] {
+  const path = `${ADMIN}/loyalty`;
+  const customer = `${path}/customers/:id`;
+  const use = { permission: 'loyalty:use' } as const;
+  const manage = { permission: 'loyalty:manage' } as const;
+  return [
+    op('get', `${ADMIN}/orders/:id/customer`, 'Loyalty', 'staff', 'The guest of an order', use),
+    op('put', `${ADMIN}/orders/:id/customer`, 'Loyalty', 'staff', 'Set the guest and the bonus', {
+      ...use,
+      body: setOrderCustomerSchema,
+    }),
+    op('get', `${path}/settings`, 'Loyalty', 'staff', 'Rules of the bonus programme', use),
+    op('put', `${path}/settings`, 'Loyalty', 'staff', 'Change the rules', {
+      ...manage,
+      body: loyaltySettingsSchema,
+    }),
+    op('get', `${path}/lookup`, 'Loyalty', 'staff', 'A guest by phone number, or null', {
+      ...use,
+      query: customerLookupSchema,
+    }),
+    op('get', `${path}/customers`, 'Loyalty', 'staff', 'Guests, latest visit first', {
+      ...manage,
+      query: customerQuerySchema,
+    }),
+    op('post', `${path}/customers`, 'Loyalty', 'staff', 'Sign a guest up', {
+      ...use,
+      body: customerSchema,
+      status: 201,
+    }),
+    op('put', customer, 'Loyalty', 'staff', 'Correct a name or a number', {
+      ...manage,
+      body: customerSchema,
+    }),
+    op('delete', customer, 'Loyalty', 'staff', 'Delete a guest and the bonus history', manage),
+    op('post', `${customer}/adjust`, 'Loyalty', 'staff', 'Add or take bonus by hand', {
+      ...manage,
+      body: bonusAdjustSchema,
+      status: 201,
+    }),
+    op('get', `${customer}/entries`, 'Loyalty', 'staff', 'Bonus history of a guest', {
+      ...manage,
+      query: pageQuerySchema,
+    }),
   ];
 }
 

@@ -1,7 +1,7 @@
 import { type PosCatalogView, type PosOrderInput, type ReceiptView } from '@qrpay/shared';
 import mongoose, { type Types } from 'mongoose';
 import { AppError, notFound } from '../../lib/errors';
-import { Order, Payment, Table, User, Venue, type OrderDoc } from '../../models';
+import { Customer, Order, Payment, Table, User, Venue, type OrderDoc } from '../../models';
 import { forVenue } from '../../models/tenant-repository';
 import { emitOrder } from '../../realtime/bus';
 import {
@@ -12,6 +12,7 @@ import {
   targetOf,
   toOrderView,
 } from '../orders/service';
+import { chooseBonus } from '../loyalty/service';
 import { loadMenu } from '../public/menu';
 import { requireOpenShift } from './shifts';
 
@@ -58,12 +59,12 @@ export async function createPosOrder(
   const lines = await priceItems(venueId, input.items);
   // The service fee is for being served at a table.
   const serviceFeeBps = table ? venue.serviceFeeBps : 0;
-  const totals = discountedTotals(
-    lines.map((l) => l.priced),
-    serviceFeeBps,
-    input.discount,
-    byUserId,
-  );
+  const priced = lines.map((l) => l.priced);
+  const before = discountedTotals(priced, 0, input.discount, byUserId);
+  const loyalty = input.customer
+    ? await chooseBonus(venueId, input.customer, before.total)
+    : undefined;
+  const totals = discountedTotals(priced, serviceFeeBps, input.discount, byUserId, loyalty?.bonus);
   const cashReceived = input.payment?.method === 'cash' ? input.payment.cashReceived : undefined;
   if (cashReceived !== undefined && cashReceived < totals.total) {
     throw new AppError(400, 'CASH_TOO_SMALL', 'The cash received is less than the total');
@@ -84,6 +85,7 @@ export async function createPosOrder(
         paymentType: input.payment?.method === 'pos' ? 'pos' : 'cash',
         serviceFeeBps,
         ...totals,
+        ...(loyalty ? { loyalty } : {}),
         status: 'confirmed',
         statusHistory: [{ status: 'confirmed', at: new Date(), byUserId }],
         ...(input.note ? { customerNote: input.note } : {}),
@@ -118,7 +120,10 @@ export async function loadReceipt(venueId: Types.ObjectId, orderId: string): Pro
   ]);
   const users = await User.find({ _id: { $in: payments.map((p) => p.receivedBy) } }, { name: 1 });
   const nameOf = new Map(users.map((u) => [u._id.toString(), u.name]));
+  const customer =
+    order.loyalty && (await forVenue(Customer, venueId).findOne({ _id: order.loyalty.customerId }));
   return {
+    bonusBalance: customer?.balance ?? null,
     venue: { name: venue.name, address: venue.address ?? null, phone: venue.phone ?? null },
     order: toOrderView(order),
     payments: payments.map((p) => ({

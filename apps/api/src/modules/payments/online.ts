@@ -13,6 +13,7 @@ import { logger } from '../../lib/logger';
 import { Order, Payment, PaymentEvent, type OrderDoc, type PaymentDoc } from '../../models';
 import { forVenue } from '../../models/tenant-repository';
 import { emitOrder, emitPayment } from '../../realtime/bus';
+import { syncBonus } from '../loyalty/service';
 import { announceOrder, toOrderView, targetOf } from '../orders/service';
 import type { TableSessionContext } from '../public/table-session';
 import type { ProviderResult } from './provider';
@@ -399,6 +400,7 @@ export async function refundOnline(
     doc.paymentStatus = status;
     doc.paidAmount -= amount;
     await payment.save({ session: s });
+    await syncBonus(doc, byUserId, s);
     await doc.save({ session: s });
     return doc;
   });

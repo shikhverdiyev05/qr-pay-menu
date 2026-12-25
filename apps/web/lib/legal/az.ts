@@ -11,6 +11,10 @@ export const az: LegalDocs = {
       'Sifariş vermək üçün ad və ya telefon nömrəsi tələb olunmur. Sifarişin tərkibini, masanı, yazdığınız qeydi, ödəniş üsulunu və vaxtını saxlayırıq. Təhlükəsizlik üçün IP ünvanı müvəqqəti emal olunur. Zəhmət olmasa qeydlərə fərdi məlumat yazmayın.',
     ],
     [
+      'Bonus proqramı',
+      'Bonus proqramına qoşulmaq könüllüdür. Qoşulsanız, məkan adınızı, telefon nömrənizi, ödənişli sifarişlərinizin sayını və məbləğini, bonus tarixçənizi saxlayır. Bu məlumat yalnız bonus hesabı üçündür və müraciətinizlə məkanın işçisi onu silir.',
+    ],
+    [
       'Nə üçün istifadə edirik',
       'Məlumat sifarişi hazırlamaq, ödənişi uçota almaq, sui-istifadənin qarşısını almaq və qanuni uçot tələblərini yerinə yetirmək üçün lazımdır. Reklam üçün istifadə olunmur və satılmır.',
     ],

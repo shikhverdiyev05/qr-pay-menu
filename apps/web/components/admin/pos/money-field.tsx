@@ -14,10 +14,12 @@ export function MoneyField({
   label,
   money,
   autoFocus,
+  required = true,
 }: {
   label: string;
   money: ReturnType<typeof useMoney>;
   autoFocus?: boolean;
+  required?: boolean;
 }) {
   return (
     <Field
@@ -26,6 +28,7 @@ export function MoneyField({
       inputMode="decimal"
       autoComplete="off"
       autoFocus={autoFocus}
+      required={required}
       aria-invalid={money.text !== '' && money.amount === null}
       onFocus={(e) => e.currentTarget.select()}
       onChange={(e) => money.setText(e.target.value)}

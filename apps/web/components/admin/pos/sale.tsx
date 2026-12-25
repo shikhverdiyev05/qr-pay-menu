@@ -2,6 +2,7 @@
 
 import {
   MAX_ITEM_QUANTITY,
+  bonusLimit,
   calculateTotals,
   discountAmount,
   formatMoney,
@@ -18,7 +19,7 @@ import {
   type PosOrderInput,
 } from '@qrpay/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Banknote, CreditCard, Percent, Printer, Search } from 'lucide-react';
+import { Banknote, CreditCard, Gift, Percent, Printer, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { ItemSheet } from '@/components/customer/item-sheet';
@@ -27,6 +28,8 @@ import { Button, ErrorText, Sheet, Skeleton } from '@/components/ui';
 import { useRouter } from '@/i18n/navigation';
 import { authed } from '@/lib/api';
 import { lineKey, uuid, type CartLine } from '@/stores/cart';
+import { CustomerSheet, type GuestChoice } from '../loyalty/customer-sheet';
+import { useLoyalty } from '../loyalty/use-loyalty';
 import { cardClass, useUser } from '../shell';
 import { DiscountSheet } from './discount-sheet';
 import { MoneyField, useMoney } from './money-field';
@@ -40,6 +43,7 @@ interface Ticket {
   lines: CartLine[];
   note: string;
   discount: DiscountInput | null;
+  guest: GuestChoice | null;
 }
 const emptyTicket = (): Ticket => ({
   requestId: uuid(),
@@ -47,6 +51,7 @@ const emptyTicket = (): Ticket => ({
   lines: [],
   note: '',
   discount: null,
+  guest: null,
 });
 
 export function Sale({ onSold }: { onSold: () => void }) {
@@ -62,6 +67,7 @@ export function Sale({ onSold }: { onSold: () => void }) {
 function Till({ catalog, onSold }: { catalog: PosCatalogView; onSold: () => void }) {
   const t = useTranslations('admin.pos');
   const common = useTranslations('admin');
+  const loyalty = useTranslations('admin.loyalty');
   const errors = useTranslations('errors');
   const locale = useLocale();
   const router = useRouter();
@@ -72,6 +78,8 @@ function Till({ catalog, onSold }: { catalog: PosCatalogView; onSold: () => void
   const user = useUser();
   const [paying, setPaying] = useState<NonNullable<Payment>['method'] | null>(null);
   const [discounting, setDiscounting] = useState(false);
+  const [choosingGuest, setChoosingGuest] = useState(false);
+  const rules = useLoyalty().data;
   const [sold, setSold] = useState<{ order: OrderView; change: number } | null>(null);
 
   const change = (part: Partial<Ticket>) =>
@@ -118,7 +126,20 @@ function Till({ catalog, onSold }: { catalog: PosCatalogView; onSold: () => void
   // Items were removed after the discount was given, and it no longer fits.
   const discountTooLarge = wantedDiscount > 0 && wantedDiscount >= subtotal;
   const discount = discountTooLarge ? 0 : wantedDiscount;
-  const totals = calculateTotals(priced, ticket.tableId ? catalog.serviceFeeBps : 0, discount);
+  const guest = rules?.isActive ? ticket.guest : null;
+  // The ticket may have become smaller since the bonus was chosen.
+  const bonus =
+    guest && rules
+      ? Math.min(
+          guest.bonus,
+          bonusLimit(subtotal - discount, rules.maxSharePercent, guest.customer.balance),
+        )
+      : 0;
+  const totals = calculateTotals(
+    priced,
+    ticket.tableId ? catalog.serviceFeeBps : 0,
+    discount + bonus,
+  );
   const blocked = lines.length === 0 || discountTooLarge;
 
   const sell = useMutation({
@@ -135,6 +156,7 @@ function Till({ catalog, onSold }: { catalog: PosCatalogView; onSold: () => void
         ...(ticket.note.trim() ? { note: ticket.note.trim() } : {}),
         payment,
         discount: ticket.discount,
+        customer: guest && { id: guest.customer.id, bonus },
       }),
     onSuccess: (order, payment) => {
       setPaying(null);
@@ -283,10 +305,11 @@ function Till({ catalog, onSold }: { catalog: PosCatalogView; onSold: () => void
           className="min-h-11 rounded-xl border border-line bg-bg px-3"
         />
         <dl className="grid gap-1">
-          {(totals.serviceFee > 0 || discount > 0) && (
+          {(totals.serviceFee > 0 || discount > 0 || bonus > 0) && (
             <Row label={t('subtotal')} value={formatMoney(totals.subtotal)} />
           )}
           {discount > 0 && <Row label={t('discount')} value={`−${formatMoney(discount)}`} />}
+          {bonus > 0 && <Row label={loyalty('bonus')} value={`−${formatMoney(bonus)}`} />}
           {totals.serviceFee > 0 && (
             <Row label={t('serviceFee')} value={formatMoney(totals.serviceFee)} />
           )}
@@ -298,6 +321,12 @@ function Till({ catalog, onSold }: { catalog: PosCatalogView; onSold: () => void
         {hasPermission(user.role, 'order:discount') && lines.length > 0 && (
           <Button variant="secondary" onClick={() => setDiscounting(true)}>
             <Percent size={18} /> {t(ticket.discount ? 'discountChange' : 'discountAdd')}
+          </Button>
+        )}
+        {rules?.isActive && lines.length > 0 && (
+          <Button variant="secondary" onClick={() => setChoosingGuest(true)}>
+            <Gift size={18} aria-hidden className="shrink-0" />
+            <span className="min-w-0 truncate">{guest?.customer.name ?? loyalty('guestAdd')}</span>
           </Button>
         )}
         {discountTooLarge && (
@@ -365,6 +394,18 @@ function Till({ catalog, onSold }: { catalog: PosCatalogView; onSold: () => void
           onClose={() => setDiscounting(false)}
         />
       )}
+      {choosingGuest && rules && (
+        <CustomerSheet
+          net={subtotal - discount}
+          rules={rules}
+          current={guest && { ...guest, bonus }}
+          onSave={(next) => {
+            change({ guest: next });
+            setChoosingGuest(false);
+          }}
+          onClose={() => setChoosingGuest(false)}
+        />
+      )}
       {paying === 'split' && (
         <SplitSheet
           total={totals.total}
@@ -408,6 +449,11 @@ function Till({ catalog, onSold }: { catalog: PosCatalogView; onSold: () => void
                 <span className="block text-4xl font-bold tabular-nums">
                   {formatMoney(sold.change)}
                 </span>
+              </p>
+            )}
+            {sold.order.loyalty && sold.order.loyalty.earned > 0 && (
+              <p>
+                {loyalty('earned')}: <b>{formatMoney(sold.order.loyalty.earned)}</b>
               </p>
             )}
             <Button
