@@ -177,6 +177,7 @@ satılan məhsullar və ən gəlirli masalar. CSV ilə Excel-ə ixrac.
 - Canlı sifariş lövhəsi, səs siqnalı
 - Mətbəx ekranı: növbə, gecikənlər, cəmi hazırlanacaq məhsullar
 - Anbar: alış, itki, sayım, azalanlar üçün xəbərdarlıq
+- Gündəlik hesabat: hər gecə sahibin e-poçtuna satış, mənfəət, kassa fərqi, azalanlar və borclar
 - Təchizatçılar: azalanlardan alış sifarişi, mal qəbulu, qalan borc
 - Reseptlər: satışda inqrediyent azalır, maya dəyəri və marja
 - Bonus proqramı: daimi qonaqlar telefon nömrəsi ilə bonus yığır və istifadə edir
@@ -289,7 +290,8 @@ avtomatik yaradılan secret-lər, başlanğıcda indekslərin qurulması.
 2. Soruşulan dəyərlər:
    - `MONGODB_URI`: yuxarıdakı sətir;
    - `WEB_ORIGINS`: Vercel ünvanı hələ yoxdursa `https://example.com`, sonra dəyişəcəksiniz;
-   - `SENTRY_DSN`, `SMTP_URL`, `MAIL_FROM`: boş qala bilər.
+   - `SENTRY_DSN`, `SMTP_URL`, `MAIL_FROM`: boş qala bilər. E-poçt üçün 2525 portlu xidmət lazımdır,
+     məsələn Brevo: `smtp://<login>:<SMTP key>@smtp-relay.brevo.com:2525` (`@` → `%40`).
 3. **Apply.** Bitəndə `https://<servis>.onrender.com/readyz` `"status":"ready"` qaytarmalıdır.
 4. `qrpay-api` → **Environment**-dən `ENCRYPTION_KEY`-i etibarlı yerdə saxlayın: itsə, 2FA açarları
    oxunmur.
@@ -341,16 +343,16 @@ pnpm menu:descriptions --apply   # yazır; paneldə əl ilə dəyişdirilmiş t�
 
 ### 🧯 Tez-tez rast gəlinən xətalar
 
-| Loqda / ekranda                             | Səbəb                                                  | Həll                                                                                     |
-| ------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| `bad auth : authentication failed`          | `MONGODB_URI`-də istifadəçi və ya parol səhvdir        | Atlas-dakı real parolu yazın, `<db_password>` yer tutucusu qalmasın, simvolları kodlayın |
-| `Server selection timed out`                | Atlas Render-ə icazə vermir                            | Network Access → `0.0.0.0/0`                                                             |
-| `Invalid environment: ...`                  | Mühit dəyişəni boşdur və ya formatı səhvdir            | Loqdakı adı Render → Environment-də düzəldin                                             |
-| `ORIGIN_NOT_ALLOWED`, girişdə və QR-da xəta | `WEB_ORIGINS` sayt ünvanı ilə üst-üstə düşmür          | Ünvanı dəqiq yazın: `https://...vercel.app`, sonunda `/` olmadan                         |
-| `<servis>.onrender.com` 404 verir           | Ad tutulub, Render sonuna şəkilçi əlavə edib           | Ünvanı servis səhifəsinin yuxarısından götürün (`qrpay-api-xxxx`)                        |
-| Konsolda `WebSocket connection ... failed`  | Vercel WebSocket ötürmür                               | Problem deyil: Socket.IO polling-ə keçir, canlı yeniləmə işləyir                         |
-| Parol bərpası məktubu gəlmir                | Render-in pulsuz planı SMTP portlarını bağlayır        | Ödənişli plan və ya HTTP API ilə işləyən e-poçt xidməti. O vaxta qədər link loqa yazılır |
-| İlk sorğu ~1 dəqiqə çəkir                   | Pulsuz Render servisi 15 dəqiqə sorğu gəlməyəndə yatır | Real istifadə üçün Starter planı                                                         |
+| Loqda / ekranda                             | Səbəb                                                   | Həll                                                                                     |
+| ------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `bad auth : authentication failed`          | `MONGODB_URI`-də istifadəçi və ya parol səhvdir         | Atlas-dakı real parolu yazın, `<db_password>` yer tutucusu qalmasın, simvolları kodlayın |
+| `Server selection timed out`                | Atlas Render-ə icazə vermir                             | Network Access → `0.0.0.0/0`                                                             |
+| `Invalid environment: ...`                  | Mühit dəyişəni boşdur və ya formatı səhvdir             | Loqdakı adı Render → Environment-də düzəldin                                             |
+| `ORIGIN_NOT_ALLOWED`, girişdə və QR-da xəta | `WEB_ORIGINS` sayt ünvanı ilə üst-üstə düşmür           | Ünvanı dəqiq yazın: `https://...vercel.app`, sonunda `/` olmadan                         |
+| `<servis>.onrender.com` 404 verir           | Ad tutulub, Render sonuna şəkilçi əlavə edib            | Ünvanı servis səhifəsinin yuxarısından götürün (`qrpay-api-xxxx`)                        |
+| Konsolda `WebSocket connection ... failed`  | Vercel WebSocket ötürmür                                | Problem deyil: Socket.IO polling-ə keçir, canlı yeniləmə işləyir                         |
+| Parol bərpası məktubu gəlmir                | Render-in pulsuz planı 25, 465, 587 portlarını bağlayır | 2525 portlu SMTP xidməti (məsələn, Brevo) və ya ödənişli plan                            |
+| İlk sorğu ~1 dəqiqə çəkir                   | Pulsuz Render servisi 15 dəqiqə sorğu gəlməyəndə yatır  | Real istifadə üçün Starter planı                                                         |
 
 Docker ilə öz serverinizdə qurmaq və production-dan əvvəlki yoxlama siyahısı:
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#docker-ilə-öz-serverində-hər-iki-hissə-bir-serverdə).
@@ -387,6 +389,7 @@ Fayl strukturu, əmrlər, testlər və kod qaydaları: **[docs/DEVELOPMENT.md](d
 - [x] Daimi müştərilər üçün bonus proqramı
 - [x] İşçilərin iş saatları və əməkhaqqı
 - [x] Təchizatçılar və alış sifarişləri
+- [x] E-poçtla gündəlik hesabat
 - [ ] Fiskal kassa (e-kassa) inteqrasiyası
 - [ ] Epoint ilə real onlayn ödəniş, Apple Pay və Google Pay
 - [ ] E-poçt və SMS bildirişləri: yeni rezervasiya, təsdiq (HTTP API ilə)

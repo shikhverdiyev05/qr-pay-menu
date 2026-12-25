@@ -139,6 +139,18 @@ Layihənin təqdimatı və deploy bələdçisi [README](../README.md)-dədir. Bu
 - Ayın 1-dən başlayan dövr əvvəlki ayın eyni günləri ilə müqayisə olunur (`comparedRange`), çünki
   icarə və maaş ayın müəyyən günlərinə düşür.
 
+### Gündəlik hesabat
+
+- Ayarlar `Venue.dailyReport`-dadır, marşrutlar `/api/v1/admin/finance/daily-report` (`finance:manage`).
+- `sendDueReports` bitmiş günü (məkanın dünənini) göndərir. Server başlayanda və hər 5 dəqiqədən bir
+  işləyir. Nə vaxt işlədiyi vacib deyil: `DailyReport` yazısı (`venueId` + `day` unikaldır) hesabatın
+  bir dəfə getməsini təmin edir. Uğursuz cəhd 10 dəqiqədən sonra təkrarlanır, ən çoxu 5 dəfə.
+- Render-in pulsuz serveri trafiksiz yatır, ona görə Vercel cron (`apps/web/vercel.json`) gecə yarısı və
+  ehtiyat üçün səhər 08:00-da (Bakı) `/api/wake`-i çağırır, o da API-ni oyadır. Pulsuz Vercel cron-u
+  göstərilən saatın istənilən dəqiqəsində işlədə bilər.
+- Mətnlər `daily-report-text.ts`-dədir: paneldəki baxış məktubla eyni məzmunu göstərir.
+- Anbar və borc günün sonuna yox, göndərilmə anına aiddir.
+
 ### Bonus proqramı
 
 - Marşrutlar `/api/v1/admin/loyalty` altındadır. `loyalty:use` (hamı): qonağı tam nömrə ilə tapmaq,
@@ -381,7 +393,7 @@ pnpm qr                 # masaların QR kodları: qr-codes/demo-coffee/index.htm
 - **MongoDB və Redis** parol və TLS ilə qorunmalıdır. Compose faylı yalnız lokal iş üçündür.
 - **`ENCRYPTION_KEY`** itərsə, 2FA və ödəniş açarları bərpa olunmur: ehtiyat nüsxəsini saxlayın.
 - **İndekslər** API image-i hər başlanğıcda `dist/db-indexes.js` ilə yaradır. Docker-siz deploy-da `pnpm db:indexes` əl ilə işlədilməlidir.
-- **E-poçt** istənilən SMTP ilə işləyir (`SMTP_URL`, `MAIL_FROM`). Render-in pulsuz planı SMTP portlarını bağlayır: orada parol bərpası linkləri yalnız loqa yazılır.
+- **E-poçt** istənilən SMTP ilə işləyir (`SMTP_URL`, `MAIL_FROM`). Render-in pulsuz planı 25, 465 və 587 portlarını bağlayır: orada 2525 portunu dəstəkləyən xidmət (məsələn, Brevo) lazımdır. Boş qalsa, parol bərpası və gündəlik hesabat göndərilmir. İstehsalda şifrələnməyən (STARTTLS-siz) bağlantı rədd edilir.
 - **Hüquqi mətnlər** ([apps/web/lib/legal](../apps/web/lib/legal)): hüquqşünas yoxlamalı,
   `[MÖTƏRİZƏDƏKİ]` yerlər doldurulmalı və şablon xəbərdarlığı (`legal.draft`) silinməlidir.
 

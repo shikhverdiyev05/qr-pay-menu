@@ -91,3 +91,7 @@ export function parseMoney(text: string): number | null {
 /** 1250 -> "12,50", for form fields. */
 export const moneyInput = (amount: number): string =>
   `${Math.floor(amount / 100)},${String(amount % 100).padStart(2, '0')}`;
+
+/** formatMoney takes no negative amounts; this puts a minus sign in front of them. */
+export const signedMoney = (amount: number): string =>
+  `${amount < 0 ? '−' : ''}${formatMoney(Math.abs(amount))}`;

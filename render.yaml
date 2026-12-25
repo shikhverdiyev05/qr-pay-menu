@@ -45,8 +45,9 @@ services:
       # The test bank is refused in production. Online payments stay hidden until Epoint is added.
       - key: PAYMENT_PROVIDER
         value: none
-      # smtps://<user>:<app password>@smtp.gmail.com:465. Free web services cannot reach SMTP
-      # ports: leave it empty there (links go to the log) or use a paid instance.
+      # Free web services cannot reach ports 25, 465 and 587, so use a service with port 2525:
+      # smtp://<login>:<SMTP key>@smtp-relay.brevo.com:2525 (write @ in the login as %40).
+      # Empty: no password reset mails and no daily reports.
       - key: SMTP_URL
         sync: false
       # e.g. QR Pay Menu <name@gmail.com>

@@ -600,3 +600,21 @@ export interface PurchaseOrderView {
   createdAt: string;
   closedAt: string | null;
 }
+
+export interface DailyReportSettingsView {
+  isActive: boolean;
+  recipients: string[];
+  locale: Locale;
+  /** False until the server has an e-mail service. */
+  isReady: boolean;
+  lastSentAt: string | null;
+}
+
+/** Already in the language of the reader, as it stands in the e-mail. */
+export interface DailyReportView {
+  /** YYYY-MM-DD at the venue. */
+  day: string;
+  title: string;
+  note: string | null;
+  sections: { title: string; rows: { label: string; value: string; strong: boolean }[] }[];
+}
