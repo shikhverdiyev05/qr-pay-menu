@@ -52,7 +52,10 @@
     "CASH_TOO_SMALL": "The cash received is less than the total.",
     "DISCOUNT_TOO_LARGE": "The discount must be less than the order.",
     "DISCOUNT_NOT_ALLOWED": "Only an accepted, unpaid order can be discounted.",
-    "INVALID_SPLIT": "The cash part must be less than the total."
+    "INVALID_SPLIT": "The cash part must be less than the total.",
+    "INGREDIENT_EXISTS": "An ingredient with this name already exists.",
+    "INGREDIENT_IN_USE": "The ingredient is used in recipes. Take it out of them first.",
+    "UNIT_FIXED": "The unit cannot be changed."
   },
   "customer": {
     "scanTitle": "Scan the QR code",
@@ -239,7 +242,9 @@
       "platform": "Platform",
       "reservations": "Bookings",
       "waiting": "{count} waiting for an answer",
-      "pos": "Register"
+      "pos": "Register",
+      "stock": "Stock",
+      "low": "{count} running low"
     },
     "venues": {
       "title": "Venues",
@@ -464,7 +469,12 @@
         "shift_cash_out": "Cash taken from the drawer",
         "pos_sale": "Sale at the register",
         "order_discounted": "Discount given",
-        "order_discount_removed": "Discount removed"
+        "order_discount_removed": "Discount removed",
+        "stock_purchase": "Stock delivery",
+        "stock_waste": "Stock loss",
+        "stock_count": "Stock count",
+        "ingredient_deleted": "Ingredient deleted",
+        "recipe_saved": "Recipe changed"
       }
     },
     "groupPlatform": "Platform",
@@ -633,6 +643,87 @@
       "totals": "Left to make",
       "ready": "Ready to serve",
       "takeBack": "Take back"
+    },
+    "stock": {
+      "title": "Stock",
+      "tabs": {
+        "ingredients": "On hand",
+        "recipes": "Recipes",
+        "movements": "History"
+      },
+      "unit": {
+        "g": "g",
+        "ml": "ml",
+        "pcs": "pcs",
+        "kg": "kg",
+        "l": "l"
+      },
+      "measure": "Measured in",
+      "measureOf": {
+        "g": "Weight (kg, g)",
+        "ml": "Volume (l, ml)",
+        "pcs": "Pieces"
+      },
+      "value": "Stock value",
+      "lowOnly": "Running low ({count})",
+      "add": "Add ingredient",
+      "edit": "Edit",
+      "delete": "Delete ingredient",
+      "confirmDelete": "Delete",
+      "deleteText": "“{name}” will be removed from stock. Its history stays.",
+      "empty": "No ingredients yet",
+      "emptyText": "Add ingredients such as coffee, milk and cups, then write the recipes.",
+      "noPrice": "No price: enter a delivery",
+      "out": "Out of stock",
+      "low": "Low",
+      "name": "Name",
+      "namePlaceholder": "For example, milk",
+      "lowStockAt": "Warn at ({unit})",
+      "lowStockHint": "A warning appears at this amount. May be left empty.",
+      "change": {
+        "purchase": "Delivery",
+        "count": "Count",
+        "waste": "Loss"
+      },
+      "amount": {
+        "purchase": "Amount received ({unit})",
+        "count": "Amount on the shelf ({unit})",
+        "waste": "Amount lost ({unit})"
+      },
+      "now": "Now",
+      "paid": "Total paid (₼)",
+      "difference": "Difference",
+      "reason": "Reason",
+      "note": "Note (optional)",
+      "ingredient": "Ingredient",
+      "all": "All",
+      "noMovements": "No changes yet",
+      "left": "left",
+      "movement": {
+        "purchase": "Delivery",
+        "count": "Count",
+        "waste": "Loss",
+        "sale": "Sale"
+      },
+      "recipesNeedIngredients": "Add ingredients under On hand first, then write recipes.",
+      "search": "Search items",
+      "missingOnly": "Without recipe ({count})",
+      "nothingFound": "Nothing found",
+      "cost": "Cost",
+      "margin": "Margin {percent}%",
+      "marginTitle": "Margin",
+      "noRecipe": "No recipe",
+      "price": "Price",
+      "recipeHint": "Enter how much one portion uses.",
+      "ingredients": "Ingredients",
+      "options": "Options",
+      "optionsHint": "Enter what the option adds. If it replaces an ingredient, enter that one as negative, such as milk −200.",
+      "withOption": "With this option: price {price}, cost {cost}, margin {percent}%",
+      "addLine": "Add line",
+      "removeLine": "Remove line",
+      "choose": "Choose",
+      "quantity": "Amount",
+      "noPriceHint": "It has no price and is left out of the cost."
     }
   },
   "system": {

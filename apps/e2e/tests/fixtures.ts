@@ -8,6 +8,7 @@ import {
 } from '@playwright/test';
 import { Secret, TOTP } from 'otpauth';
 import { PASSWORD } from '../settings';
+import { clearLimits } from './clear-limits';
 
 /** A demo table's QR addresses, written by scripts/start-api.mjs. */
 const demoTable = (name: string): { token: string; path: string } => {
@@ -75,6 +76,7 @@ export const test = base.extend<{ problems: string[]; openPhone: () => Promise<P
   },
 });
 export { expect };
+test.beforeEach(() => clearLimits());
 
 const PERIOD_MS = 30_000;
 /** Each account's authenticator, kept between tests: scripts/start-api.mjs clears it per run. */

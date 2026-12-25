@@ -52,7 +52,10 @@
     "CASH_TOO_SMALL": "Müştəridən alınan məbləğ yekundan azdır.",
     "DISCOUNT_TOO_LARGE": "Endirim sifarişin məbləğindən az olmalıdır.",
     "DISCOUNT_NOT_ALLOWED": "Endirim yalnız təsdiqlənmiş və ödənilməmiş sifarişə edilə bilər.",
-    "INVALID_SPLIT": "Nağd hissə yekundan az olmalıdır."
+    "INVALID_SPLIT": "Nağd hissə yekundan az olmalıdır.",
+    "INGREDIENT_EXISTS": "Bu adda inqrediyent artıq var.",
+    "INGREDIENT_IN_USE": "İnqrediyent reseptlərdə istifadə olunur. Əvvəlcə onu reseptlərdən çıxarın.",
+    "UNIT_FIXED": "Ölçü vahidini dəyişmək olmur."
   },
   "customer": {
     "scanTitle": "QR kodu skan edin",
@@ -239,7 +242,9 @@
       "platform": "Platforma",
       "reservations": "Rezervasiyalar",
       "waiting": "{count} cavab gözləyir",
-      "pos": "Kassa"
+      "pos": "Kassa",
+      "stock": "Anbar",
+      "low": "{count} inqrediyent azalıb"
     },
     "venues": {
       "title": "Məkanlar",
@@ -464,7 +469,12 @@
         "shift_cash_out": "Kassadan pul götürüldü",
         "pos_sale": "Kassada satış",
         "order_discounted": "Endirim edildi",
-        "order_discount_removed": "Endirim silindi"
+        "order_discount_removed": "Endirim silindi",
+        "stock_purchase": "Anbara alış",
+        "stock_waste": "Anbarda itki",
+        "stock_count": "Anbar sayımı",
+        "ingredient_deleted": "İnqrediyent silindi",
+        "recipe_saved": "Resept dəyişdi"
       }
     },
     "groupPlatform": "Platforma",
@@ -633,6 +643,87 @@
       "totals": "Cəmi hazırlanacaq",
       "ready": "Hazır, aparılmalıdır",
       "takeBack": "Geri qaytar"
+    },
+    "stock": {
+      "title": "Anbar",
+      "tabs": {
+        "ingredients": "Ehtiyat",
+        "recipes": "Reseptlər",
+        "movements": "Hərəkətlər"
+      },
+      "unit": {
+        "g": "q",
+        "ml": "ml",
+        "pcs": "ədəd",
+        "kg": "kq",
+        "l": "l"
+      },
+      "measure": "Ölçü vahidi",
+      "measureOf": {
+        "g": "Çəki (kq, q)",
+        "ml": "Həcm (l, ml)",
+        "pcs": "Ədəd"
+      },
+      "value": "Anbarın dəyəri",
+      "lowOnly": "Azalanlar ({count})",
+      "add": "İnqrediyent əlavə et",
+      "edit": "Dəyişdir",
+      "delete": "İnqrediyenti sil",
+      "confirmDelete": "Sil",
+      "deleteText": "“{name}” anbardan silinəcək. Hərəkət tarixçəsi qalır.",
+      "empty": "Hələ inqrediyent yoxdur",
+      "emptyText": "Qəhvə, süd, stəkan kimi inqrediyentləri əlavə edin, sonra reseptləri yazın.",
+      "noPrice": "Qiymət yoxdur: alış yazın",
+      "out": "Bitib",
+      "low": "Azalıb",
+      "name": "Ad",
+      "namePlaceholder": "Məsələn, süd",
+      "lowStockAt": "Xəbərdarlıq həddi ({unit})",
+      "lowStockHint": "Bu miqdara düşəndə xəbərdarlıq görünəcək. Boş qala bilər.",
+      "change": {
+        "purchase": "Alış",
+        "count": "Sayım",
+        "waste": "İtki"
+      },
+      "amount": {
+        "purchase": "Alınan miqdar ({unit})",
+        "count": "Faktiki qalıq ({unit})",
+        "waste": "İtirilən miqdar ({unit})"
+      },
+      "now": "Hazırda",
+      "paid": "Cəmi ödənildi (₼)",
+      "difference": "Fərq",
+      "reason": "Səbəb",
+      "note": "Qeyd (istəyə bağlı)",
+      "ingredient": "İnqrediyent",
+      "all": "Hamısı",
+      "noMovements": "Hələ hərəkət yoxdur",
+      "left": "qalıq",
+      "movement": {
+        "purchase": "Alış",
+        "count": "Sayım",
+        "waste": "İtki",
+        "sale": "Satış"
+      },
+      "recipesNeedIngredients": "Resept yazmaq üçün əvvəlcə Ehtiyat bölməsində inqrediyent əlavə edin.",
+      "search": "Məhsul axtar",
+      "missingOnly": "Reseptsiz ({count})",
+      "nothingFound": "Heç nə tapılmadı",
+      "cost": "Maya dəyəri",
+      "margin": "Marja {percent}%",
+      "marginTitle": "Marja",
+      "noRecipe": "Resept yoxdur",
+      "price": "Qiymət",
+      "recipeHint": "Bir porsiyaya nə qədər getdiyini yazın.",
+      "ingredients": "Tərkib",
+      "options": "Seçimlər",
+      "optionsHint": "Seçimin əlavə etdiyi miqdarı yazın. Seçim bir inqrediyenti əvəz edirsə, onu mənfi yazın, məsələn, süd −200.",
+      "withOption": "Bu seçimlə: qiymət {price}, maya dəyəri {cost}, marja {percent}%",
+      "addLine": "Sətir əlavə et",
+      "removeLine": "Sətri sil",
+      "choose": "Seçin",
+      "quantity": "Miqdar",
+      "noPriceHint": "Qiyməti yoxdur, maya dəyərinə daxil deyil."
     }
   },
   "system": {

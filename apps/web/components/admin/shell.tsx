@@ -14,6 +14,7 @@ import {
   History,
   Lock,
   LogOut,
+  Package,
   QrCode,
   Settings,
   Store,
@@ -54,6 +55,7 @@ const VENUE_NAV: NavItem[] = [
   },
   { href: '/admin/reports', key: 'reports', permission: 'report:read', icon: BarChart3 },
   { href: '/admin/menu', key: 'menu', permission: 'menu:manage', icon: UtensilsCrossed },
+  { href: '/admin/stock', key: 'stock', permission: 'stock:manage', icon: Package },
   { href: '/admin/tables', key: 'tables', permission: 'table:manage', icon: QrCode },
   { href: '/admin/payments', key: 'payments', permission: 'payment:read', icon: CreditCard },
   { href: '/admin/staff', key: 'staff', permission: 'user:manage', icon: Users },
@@ -129,8 +131,16 @@ function Frame({ user, children }: { user: SessionUser; children: ReactNode }) {
     enabled: canBook,
     refetchInterval: 60_000,
   });
+  // Ingredients that ran out or soon will.
+  const lowStock = useQuery({
+    queryKey: ['stock', 'low-count'],
+    queryFn: () => authed<{ count: number }>('GET', '/admin/stock/low-count'),
+    enabled: hasVenue && hasPermission(user.role, 'stock:manage'),
+    refetchInterval: 120_000,
+  });
   const badges: Record<string, number> = {
     reservations: pendingBookings.data?.count ?? 0,
+    stock: lowStock.data?.count ?? 0,
   };
 
   const allowed = (items: NavItem[]) =>
@@ -186,7 +196,9 @@ function Frame({ user, children }: { user: SessionUser; children: ReactNode }) {
                     {t(`nav.${key}`)}
                     {(badges[key] ?? 0) > 0 && (
                       <span
-                        aria-label={t('nav.waiting', { count: badges[key] ?? 0 })}
+                        aria-label={t(key === 'stock' ? 'nav.low' : 'nav.waiting', {
+                          count: badges[key] ?? 0,
+                        })}
                         className={`ml-auto grid min-w-6 place-items-center rounded-full px-1.5 text-xs font-bold ${
                           active ? 'bg-on-accent text-accent' : 'bg-brand text-white'
                         }`}

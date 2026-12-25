@@ -5,17 +5,23 @@ import {
   assertOrderTransition,
   assertPaymentTransition,
   assignableRoles,
+  averageCost,
   calculateTotals,
   discountAmount,
   canSettleOffline,
   canStartPayment,
   canTransitionOrder,
   createUserSchema,
+  displayQuantity,
   formatMoney,
   hasPermission,
   lineTotal,
   moneyInput,
+  needsCost,
   parseMoney,
+  parseQuantity,
+  quantityInput,
+  recipeNeeds,
 } from '../src';
 
 describe('order state machine', () => {
@@ -173,5 +179,42 @@ describe('schemas', () => {
     const input = { name: 'A', email: ' A@Example.com ', password: 'x'.repeat(12), role: 'staff' };
     expect(createUserSchema.parse(input).email).toBe('a@example.com');
     expect(createUserSchema.safeParse({ ...input, venueId: 'x' }).success).toBe(false);
+  });
+});
+
+describe('stock', () => {
+  it('adds options to a recipe and lets one replace an ingredient', () => {
+    const base = [
+      { ingredientId: 'coffee', quantity: 18 },
+      { ingredientId: 'milk', quantity: 200 },
+    ];
+    const oat = [
+      { ingredientId: 'milk', quantity: -250 },
+      { ingredientId: 'oat', quantity: 200 },
+    ];
+    const needs = recipeNeeds([base, oat]);
+    expect([...needs]).toEqual([
+      ['coffee', 18],
+      ['oat', 200],
+    ]);
+    expect(needsCost(needs, (id) => (id === 'coffee' ? 3000 : 625), 2)).toBe(358);
+  });
+
+  it('weighs the average price by what is left, and starts over from nothing', () => {
+    const delivery = { quantity: 1000, cost: 5000 };
+    expect(averageCost({ quantity: 1000, costPer1000: 3000 }, delivery)).toBe(4000);
+    expect(averageCost({ quantity: -300, costPer1000: 3000 }, delivery)).toBe(5000);
+  });
+
+  it('reads and shows amounts', () => {
+    expect(parseQuantity('1,25', 1000)).toBe(1250);
+    expect(parseQuantity('0.005', 1000)).toBe(5);
+    expect(parseQuantity('-200', 1)).toBe(-200);
+    expect(parseQuantity('1,5', 1)).toBeNull();
+    expect(parseQuantity('1,2345', 1000)).toBeNull();
+    expect(displayQuantity(1250, 'g')).toEqual({ text: '1,25', unit: 'kg' });
+    expect(displayQuantity(-300, 'ml')).toEqual({ text: '−300', unit: 'ml' });
+    expect(displayQuantity(1500, 'pcs')).toEqual({ text: '1500', unit: 'pcs' });
+    expect(quantityInput(1250, 1000)).toBe('1,25');
   });
 });

@@ -8,3 +8,4 @@ export * from './table';
 export * from './user';
 export * from './venue';
 export * from './reservation';
+export * from './stock';

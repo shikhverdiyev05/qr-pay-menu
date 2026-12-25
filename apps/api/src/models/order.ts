@@ -24,6 +24,8 @@ const itemSnapshot = new Schema({
   quantity: { type: Number, required: true, min: 1, max: 99, validate: Number.isInteger },
   note: { type: String, trim: true, maxlength: 200 },
   lineTotal: money,
+  /** Ingredients of the whole line, in qəpik. Unset without a recipe. Never shown to guests. */
+  cost: { ...money, required: false },
 });
 
 function fromGuest(this: unknown): boolean {
@@ -86,6 +88,8 @@ const orderSchema = new Schema(
       ],
       required: true,
     },
+    /** When the kitchen started and the ingredients left the stock. */
+    stockTakenAt: Date,
     customerNote: { type: String, trim: true, maxlength: 500 },
     /** Set when the order is rejected or cancelled. */
     rejectionReason: { type: String, trim: true, maxlength: 300 },

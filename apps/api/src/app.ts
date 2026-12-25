@@ -25,6 +25,7 @@ import { posRouter } from './modules/pos/routes';
 import { publicRouter } from './modules/public/routes';
 import { reportsRouter } from './modules/reports/routes';
 import { reservationsRouter } from './modules/reservations/routes';
+import { stockRouter } from './modules/stock/routes';
 import { tablesRouter } from './modules/tables/routes';
 import { usersRouter } from './modules/users/routes';
 import { docsPage } from './openapi/docs';
@@ -52,6 +53,7 @@ export const MOUNTS: { path: string; guards: RequestHandler[]; router: Router }[
   { path: `${ADMIN}/audit`, guards: tenant, router: auditRouter },
   { path: `${ADMIN}/orders`, guards: tenant, router: ordersRouter },
   { path: `${ADMIN}/pos`, guards: tenant, router: posRouter },
+  { path: `${ADMIN}/stock`, guards: tenant, router: stockRouter },
   { path: `${ADMIN}/reservations`, guards: tenant, router: reservationsRouter },
   { path: `${ADMIN}/users`, guards: tenant, router: usersRouter },
 ];
