@@ -227,6 +227,7 @@
     "older": "Older",
     "nav": {
       "orders": "Orders",
+      "kitchen": "Kitchen",
       "menu": "Menu",
       "tables": "Tables and QR",
       "payments": "Payments",
@@ -619,6 +620,19 @@
       "splitCash": "Cash part (₼)",
       "splitCard": "To charge on the card",
       "splitDone": "Payment taken"
+    },
+    "kitchen": {
+      "new": "New",
+      "late": "Late",
+      "lateAfter": "Late after",
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Exit full screen",
+      "waiting": "{count, plural, one {# order is} other {# orders are}} waiting to be confirmed",
+      "empty": "Nothing to prepare",
+      "emptyText": "Confirmed orders will appear here.",
+      "totals": "Left to make",
+      "ready": "Ready to serve",
+      "takeBack": "Take back"
     }
   },
   "system": {

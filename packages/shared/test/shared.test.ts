@@ -29,6 +29,7 @@ describe('order state machine', () => {
     'preparing>ready',
     'preparing>cancelled',
     'ready>served',
+    'ready>preparing',
     'ready>cancelled',
     'served>cancelled',
   ]);

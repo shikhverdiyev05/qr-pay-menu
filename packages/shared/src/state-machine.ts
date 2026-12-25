@@ -5,7 +5,8 @@ const ORDER_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
   pending: ['confirmed', 'rejected', 'cancelled'],
   confirmed: ['preparing', 'cancelled'],
   preparing: ['ready', 'cancelled'],
-  ready: ['served', 'cancelled'],
+  // Back to preparing when the kitchen marked it ready by mistake.
+  ready: ['served', 'preparing', 'cancelled'],
   served: ['completed', 'cancelled'],
   rejected: [],
   completed: [],

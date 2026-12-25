@@ -175,6 +175,7 @@ satılan məhsullar və ən gəlirli masalar. CSV ilə Excel-ə ixrac.
 **🧑‍💼 İdarəetmə paneli**
 
 - Canlı sifariş lövhəsi, səs siqnalı
+- Mətbəx ekranı: növbə, gecikənlər, cəmi hazırlanacaq məhsullar
 - Nağd və POS ödənişinin qeydi
 - Kassa: masa və ya özünlə satış, qalıq, çek çapı
 - Endirim (faiz və ya məbləğ) və nağd + kart ilə bölünmüş ödəniş
@@ -374,6 +375,7 @@ Fayl strukturu, əmrlər, testlər və kod qaydaları: **[docs/DEVELOPMENT.md](d
 - [x] Onlayn masa rezervasiyası və paneldə idarəetmə
 - [x] Yeni QR ünvanı `/masa/<nömrə>/<kod>`, köhnə linklər də işləyir
 - [x] Kassa: piştaxtada satış, çek, növbə hesabatı, endirim, bölünmüş ödəniş
+- [x] Mətbəx ekranı
 - [ ] Fiskal kassa (e-kassa) inteqrasiyası
 - [ ] Epoint ilə real onlayn ödəniş, Apple Pay və Google Pay
 - [ ] E-poçt və SMS bildirişləri: yeni rezervasiya, təsdiq (HTTP API ilə)

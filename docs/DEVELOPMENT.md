@@ -90,6 +90,16 @@ Layihənin təqdimatı və deploy bələdçisi [README](../README.md)-dədir. Bu
   ayrıca qaytarılır, hesabatda hər üsul öz məbləği ilə sayılır (`order.split`).
 - Çap olunan çek **fiskal sənəd deyil**: vergi üçün e-kassa inteqrasiyası ayrıca iş tələb edir.
 
+### Mətbəx ekranı
+
+- Ünvan: `/admin/kitchen`, icazə: `order:update_status`. Sifariş lövhəsi ilə eyni sorğudan və eyni
+  canlı kanaldan istifadə edir (`use-board.ts`), ayrıca API marşrutu yoxdur.
+- Növbədə `confirmed` və `preparing` sifarişlər durur, ən köhnəsi birincidir. Vaxt sifariş təsdiqlənən
+  andan sayılır.
+- Hazırlanan sətirlərin işarəsi və gecikmə həddi cihazda (`localStorage`) saxlanılır: iki planşet
+  bir-birinin işarələrini görmür.
+- Səhvən "Hazırdır" basılıbsa, sifariş `preparing` statusuna qaytarılır.
+
 ### Sifarişin həyat dövrü
 
 ```text
@@ -100,6 +110,7 @@ Layihənin təqdimatı və deploy bələdçisi [README](../README.md)-dədir. Bu
                      │                              ▼
                      │                          confirmed ─► preparing ─► ready ─► served ─► completed
                      │                              (istənilən mərhələdə: cancelled)
+                                                    (ready ─► preparing: mətbəx geri qaytarır)
 ```
 
 - Keçidlər [state-machine.ts](../packages/shared/src/state-machine.ts)-də yazılıb. Qadağan olunmuş keçid

@@ -6,6 +6,7 @@ import {
   BarChart3,
   Calculator,
   CalendarDays,
+  ChefHat,
   ClipboardList,
   Coffee,
   CreditCard,
@@ -43,6 +44,7 @@ const PLATFORM_NAV: NavItem[] = [
 ];
 const VENUE_NAV: NavItem[] = [
   { href: '/admin', key: 'orders', permission: 'order:read', icon: ClipboardList },
+  { href: '/admin/kitchen', key: 'kitchen', permission: 'order:update_status', icon: ChefHat },
   { href: '/admin/pos', key: 'pos', permission: 'pos:use', icon: Calculator },
   {
     href: '/admin/reservations',
