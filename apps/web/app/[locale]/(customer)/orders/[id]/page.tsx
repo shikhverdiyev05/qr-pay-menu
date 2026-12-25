@@ -138,10 +138,15 @@ function Timeline({ order, stopped }: { order: OrderView; stopped: boolean }) {
     : order.paymentType === 'online'
       ? ONLINE_STEPS
       : STEPS;
+  // The kitchen can take "ready" back, so a later step in the history may not count any more.
+  const reached = steps.indexOf(order.status);
   return (
     <ol className="grid gap-4">
-      {steps.map((step) => {
-        const at = order.history.find((h) => h.status === step)?.at;
+      {steps.map((step, i) => {
+        const at =
+          reached === -1 || i <= reached
+            ? order.history.findLast((h) => h.status === step)?.at
+            : undefined;
         const bad = step === 'rejected' || step === 'cancelled';
         const current = step === order.status;
         return (

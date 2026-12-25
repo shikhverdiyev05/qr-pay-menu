@@ -227,6 +227,7 @@
     "older": "Köhnə",
     "nav": {
       "orders": "Sifarişlər",
+      "kitchen": "Mətbəx",
       "menu": "Menyu",
       "tables": "Masalar və QR",
       "payments": "Ödənişlər",
@@ -619,6 +620,19 @@
       "splitCash": "Nağd hissə (₼)",
       "splitCard": "Kartdan çəkiləcək",
       "splitDone": "Ödəniş alındı"
+    },
+    "kitchen": {
+      "new": "Yeni",
+      "late": "Gecikir",
+      "lateAfter": "Gecikmə həddi",
+      "fullscreen": "Tam ekran",
+      "exitFullscreen": "Tam ekrandan çıx",
+      "waiting": "{count} sifariş təsdiq gözləyir",
+      "empty": "Hazırlanacaq sifariş yoxdur",
+      "emptyText": "Təsdiqlənən sifarişlər burada görünəcək.",
+      "totals": "Cəmi hazırlanacaq",
+      "ready": "Hazır, aparılmalıdır",
+      "takeBack": "Geri qaytar"
     }
   },
   "system": {

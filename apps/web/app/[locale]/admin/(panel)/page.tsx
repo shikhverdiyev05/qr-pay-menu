@@ -1,19 +1,12 @@
 'use client';
 
-import type { OrderStatus, OrderView } from '@qrpay/shared';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, BellOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
 import { OrderCard } from '@/components/admin/order-card';
 import { Gate, useUser } from '@/components/admin/shell';
+import { BOARD_STATUSES, useBoard, useNow } from '@/components/admin/use-board';
 import { useChime } from '@/components/admin/use-chime';
 import { Button, Notice, Skeleton, useErrorText } from '@/components/ui';
-import { authed } from '@/lib/api';
-import { useOrderEvents } from '@/lib/use-order-events';
-
-const COLUMNS = ['pending', 'confirmed', 'preparing', 'ready', 'served'] as const;
-const onBoard = (status: OrderStatus) => (COLUMNS as readonly OrderStatus[]).includes(status);
 
 export default function OrdersPage() {
   return (
@@ -28,30 +21,10 @@ function Board() {
   const t = useTranslations('admin');
   const status = useTranslations('status');
   const errorText = useErrorText();
-  const client = useQueryClient();
   const chime = useChime();
   const now = useNow();
-
-  const reload = () => void client.invalidateQueries({ queryKey: ['board'] });
-  const apply = (order: OrderView) =>
-    client.setQueryData<OrderView[]>(['board'], (list) => {
-      if (!list) return list;
-      if (!onBoard(order.status)) return list.filter((o) => o.id !== order.id);
-      return list.some((o) => o.id === order.id)
-        ? list.map((o) => (o.id === order.id ? order : o))
-        : [...list, order];
-    });
-  const connected = useOrderEvents('/admin', true, {
-    onConnect: reload,
-    onOrder: (order, isNew) => {
-      apply(order);
-      if (isNew) chime.play();
-    },
-  });
-  const board = useQuery({
-    queryKey: ['board'],
-    queryFn: () => authed<OrderView[]>('GET', '/admin/orders'),
-    refetchInterval: connected ? false : 10_000,
+  const { board, connected, apply, reload } = useBoard((_order, isNew) => {
+    if (isNew) chime.play();
   });
   return (
     <div className="flex flex-1 flex-col">
@@ -74,7 +47,7 @@ function Board() {
       )}
       {board.data && (
         <main className="grid flex-1 auto-cols-[minmax(15rem,1fr)] grid-flow-col content-start gap-4 overflow-x-auto p-4 xl:grid-flow-row xl:grid-cols-5 xl:overflow-visible">
-          {COLUMNS.map((column) => {
+          {BOARD_STATUSES.map((column) => {
             const orders = board.data.filter((o) => o.status === column);
             return (
               <section key={column} aria-label={status(column)}>
@@ -101,13 +74,4 @@ function Board() {
       )}
     </div>
   );
-}
-
-function useNow(): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 30_000);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
 }
