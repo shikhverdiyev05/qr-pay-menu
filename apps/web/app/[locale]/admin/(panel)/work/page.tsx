@@ -4,11 +4,11 @@ import { hasPermission } from '@qrpay/shared';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Gate, PageBody, useUser } from '@/components/admin/shell';
+import { Tabs } from '@/components/admin/tabs';
 import { RangePicker, monthStart, useRange } from '@/components/admin/stats';
 import { MyTime } from '@/components/admin/work/my-time';
 import { Payroll } from '@/components/admin/work/payroll';
 import { Team } from '@/components/admin/work/team';
-import { Button } from '@/components/ui';
 
 type Tab = 'mine' | 'team' | 'payroll';
 
@@ -29,7 +29,7 @@ function Work() {
     ...(hasPermission(role, 'work:manage') ? (['team'] as const) : []),
     ...(hasPermission(role, 'finance:manage') ? (['payroll'] as const) : []),
   ];
-  const [tab, setTab] = useState(tabs[0]);
+  const [tab, setTab] = useState(tabs[0] ?? 'mine');
   const range = useRange(monthStart());
   const { from, to } = range;
   return (
@@ -37,18 +37,12 @@ function Work() {
       title={t('title')}
       actions={
         tabs.length > 1 && (
-          <div role="group" aria-label={t('title')} className="flex flex-wrap gap-2">
-            {tabs.map((key) => (
-              <Button
-                key={key}
-                variant={tab === key ? 'primary' : 'secondary'}
-                aria-pressed={tab === key}
-                onClick={() => setTab(key)}
-              >
-                {t(`tabs.${key}`)}
-              </Button>
-            ))}
-          </div>
+          <Tabs
+            label={t('title')}
+            options={tabs.map((key) => ({ key, label: t(`tabs.${key}`) }))}
+            value={tab}
+            onChange={setTab}
+          />
         )
       }
     >

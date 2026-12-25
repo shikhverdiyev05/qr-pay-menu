@@ -263,7 +263,8 @@
       "low": "{count} inqrediyent azalıb",
       "finance": "Mənfəət",
       "loyalty": "Bonuslar",
-      "work": "İş saatları"
+      "work": "İş saatları",
+      "purchasing": "Alış"
     },
     "venues": {
       "title": "Məkanlar",
@@ -517,8 +518,6 @@
         "daily_report_updated": "Gündəlik hesabat dəyişdirildi"
       }
     },
-    "groupPlatform": "Platforma",
-    "groupVenue": "Məkan",
     "platformName": "Platforma",
     "platform": {
       "title": "Platforma statistikası",
@@ -689,9 +688,7 @@
       "tabs": {
         "ingredients": "Ehtiyat",
         "recipes": "Reseptlər",
-        "movements": "Hərəkətlər",
-        "purchases": "Alış sifarişləri",
-        "suppliers": "Təchizatçılar"
+        "movements": "Hərəkətlər"
       },
       "unit": {
         "g": "q",
@@ -945,6 +942,11 @@
       "payHint": "Pulu kassadan verirsinizsə, Kassa → Növbə bölməsində də pul götürməni qeyd edin."
     },
     "purchasing": {
+      "title": "Alış və təchizatçılar",
+      "tabs": {
+        "purchases": "Alış sifarişləri",
+        "suppliers": "Təchizatçılar"
+      },
       "noSuppliers": "Hələ təchizatçı yoxdur",
       "noSuppliersText": "Əvvəlcə mal aldığınız yeri əlavə edin, sonra ona sifariş yazın.",
       "toSuppliers": "Təchizatçı əlavə et",
@@ -1006,7 +1008,21 @@
       "adjustPlaceholder": "Məsələn, əvvəldən qalan borc",
       "payHint": "Pulu kassadan verirsinizsə, Kassa → Növbə bölməsində də pul götürməni qeyd edin.",
       "debtHint": "Bu ödənişləri Xərclərə yazmayın: inqrediyentlər mənfəətdə satıldıqca maya dəyəri ilə hesablanır."
-    }
+    },
+    "area": {
+      "daily": "Gündəlik iş",
+      "manage": "İdarəetmə"
+    },
+    "section": {
+      "platform": "Platforma",
+      "results": "Nəticələr",
+      "supply": "Təchizat",
+      "guests": "Menyu və qonaqlar",
+      "venue": "Məkan"
+    },
+    "areas": "Panelin hissəsi",
+    "narrow": "Menyunu yığ",
+    "widen": "Menyunu aç"
   },
   "system": {
     "notFoundTitle": "Səhifə tapılmadı",

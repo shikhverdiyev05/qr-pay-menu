@@ -1,4 +1,4 @@
-import { expect, signIn, test } from './fixtures';
+import { expect, openPage, signIn, test } from './fixtures';
 
 /** A day of this month that is over, or yesterday's month on the first. */
 const yesterday = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Baku' }).format(
@@ -11,7 +11,7 @@ test('hours are recorded, corrected and turned into wages', async ({ page, brows
     const context = await browser.newContext({ locale: 'az-AZ', timezoneId: 'Asia/Baku' });
     const worker = await context.newPage();
     await signIn(worker, 'staff@demo.test');
-    await worker.getByRole('link', { name: 'İş saatları' }).click();
+    await openPage(worker, 'İş saatları');
     await worker.getByRole('button', { name: 'İşə başla' }).click();
     await expect(worker.getByRole('button', { name: 'İşi bitir' })).toBeVisible();
     // The worker sees neither the team nor the wages.
@@ -20,7 +20,7 @@ test('hours are recorded, corrected and turned into wages', async ({ page, brows
   });
 
   await signIn(page, 'owner@demo.test');
-  await page.getByRole('link', { name: 'İş saatları' }).click();
+  await openPage(page, 'İş saatları');
   const sheet = page.locator('dialog');
 
   await test.step('the owner sees who is there and writes a forgotten day', async () => {
@@ -60,7 +60,7 @@ test('hours are recorded, corrected and turned into wages', async ({ page, brows
   });
 
   await test.step('the profit takes the wages off', async () => {
-    await page.getByRole('link', { name: 'Mənfəət', exact: true }).click();
+    await openPage(page, 'Mənfəət');
     await page.getByLabel('Başlanğıc').fill(monthStart);
     await expect(
       page

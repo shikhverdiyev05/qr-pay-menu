@@ -102,7 +102,7 @@ Layihənin təqdimatı və deploy bələdçisi [README](../README.md)-dədir. Bu
 
 ### Anbar və reseptlər
 
-- Marşrutlar `/api/v1/admin/stock` altındadır, icazə: `stock:manage` (menecer, sahib).
+- Marşrutlar `/api/v1/admin/stock` altındadır, icazə: `stock:manage` (yalnız sahib).
 - Miqdarlar tam ədəddir: qram, millilitr və ya ədəd. Qiymət 1000 vahid üçün qəpiklə saxlanılır
   (`costPer1000`) və hər alışda orta çəkili üsulla yenilənir.
 - Hər dəyişiklik `StockMovement` yazır (`purchase`, `waste`, `count`, `sale`), miqdarla eyni
@@ -116,7 +116,7 @@ Layihənin təqdimatı və deploy bələdçisi [README](../README.md)-dədir. Bu
 
 ### Təchizatçılar və alış sifarişləri
 
-- Marşrutlar `/api/v1/admin/purchasing` altındadır, icazə: `stock:manage` (menecer, sahib).
+- Marşrutlar `/api/v1/admin/purchasing` altındadır, icazə: `stock:manage` (yalnız sahib).
 - Sifariş `ordered` vəziyyətində yazılır, sonra bir dəfə `received` və ya `cancelled` olur. Yalnız
   gözlənilən sifariş dəyişdirilə bilər.
 - Qəbul bir tranzaksiyadır: anbar, orta qiymət (`applyStockChange`, əl ilə alışla eyni yol) və borc

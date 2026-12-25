@@ -28,8 +28,8 @@ function Board() {
   });
   return (
     <div className="flex flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-3 px-4 pt-4">
-        <h1 className="text-xl font-bold">{t('nav.orders')}</h1>
+      <div className="flex flex-wrap items-center gap-3 px-4 pt-4 lg:px-8 lg:pt-8">
+        <h1 className="text-2xl font-bold tracking-tight lg:text-3xl">{t('nav.orders')}</h1>
         <p role="status" className="mr-auto text-sm text-muted">
           {connected ? t('live') : t('reconnecting')}
         </p>
@@ -46,16 +46,24 @@ function Board() {
         />
       )}
       {board.data && (
-        <main className="grid flex-1 auto-cols-[minmax(15rem,1fr)] grid-flow-col content-start gap-4 overflow-x-auto p-4 xl:grid-flow-row xl:grid-cols-5 xl:overflow-visible">
+        <main className="grid flex-1 auto-cols-[minmax(15rem,1fr)] lg:auto-cols-[minmax(13rem,1fr)] grid-flow-col gap-3 overflow-x-auto p-4 lg:px-8 lg:pb-8">
           {BOARD_STATUSES.map((column) => {
             const orders = board.data.filter((o) => o.status === column);
             return (
-              <section key={column} aria-label={status(column)}>
-                <h2 className="mb-3 flex items-baseline justify-between font-semibold">
+              <section
+                key={column}
+                aria-label={status(column)}
+                className="rounded-2xl border border-line bg-header/50 p-2"
+              >
+                <h2 className="mb-2 flex items-center px-1 justify-between font-semibold">
                   {status(column)}
-                  <span className="text-muted tabular-nums">{orders.length}</span>
+                  <span
+                    className={`grid min-w-7 place-items-center rounded-full px-2 py-0.5 text-sm tabular-nums ${orders.length > 0 ? 'bg-accent text-on-accent' : 'bg-header text-muted'}`}
+                  >
+                    {orders.length}
+                  </span>
                 </h2>
-                <ul className="grid gap-3">
+                <ul className="grid grid-cols-[minmax(0,1fr)] gap-2">
                   {orders.map((order) => (
                     <OrderCard
                       key={order.id}

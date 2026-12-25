@@ -106,10 +106,7 @@ export function Ingredients() {
                 )}
               </div>
               <div className="flex w-full flex-wrap gap-2 lg:w-auto">
-                <Button onClick={() => setOpen({ type: 'purchase', ingredient: i })}>
-                  {t('change.purchase')}
-                </Button>
-                {(['count', 'waste'] as const).map((type) => (
+                {(['purchase', 'count', 'waste'] as const).map((type) => (
                   <Button
                     key={type}
                     variant="secondary"

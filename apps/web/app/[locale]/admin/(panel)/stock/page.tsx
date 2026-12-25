@@ -5,12 +5,10 @@ import { useState } from 'react';
 import { Gate, PageBody } from '@/components/admin/shell';
 import { Ingredients } from '@/components/admin/stock/ingredients';
 import { Movements } from '@/components/admin/stock/movements';
-import { Purchases } from '@/components/admin/stock/purchases';
 import { Recipes } from '@/components/admin/stock/recipes';
-import { Suppliers } from '@/components/admin/stock/suppliers';
-import { Button } from '@/components/ui';
+import { Tabs } from '@/components/admin/tabs';
 
-const TABS = ['ingredients', 'recipes', 'purchases', 'suppliers', 'movements'] as const;
+const TABS = ['ingredients', 'recipes', 'movements'] as const;
 
 export default function StockPage() {
   return (
@@ -27,24 +25,16 @@ function Stock() {
     <PageBody
       title={t('title')}
       actions={
-        <div role="group" aria-label={t('title')} className="flex flex-wrap gap-2">
-          {TABS.map((key) => (
-            <Button
-              key={key}
-              variant={tab === key ? 'primary' : 'secondary'}
-              aria-pressed={tab === key}
-              onClick={() => setTab(key)}
-            >
-              {t(`tabs.${key}`)}
-            </Button>
-          ))}
-        </div>
+        <Tabs
+          label={t('title')}
+          options={TABS.map((key) => ({ key, label: t(`tabs.${key}`) }))}
+          value={tab}
+          onChange={setTab}
+        />
       }
     >
       {tab === 'ingredients' && <Ingredients />}
       {tab === 'recipes' && <Recipes />}
-      {tab === 'purchases' && <Purchases onAddSupplier={() => setTab('suppliers')} />}
-      {tab === 'suppliers' && <Suppliers />}
       {tab === 'movements' && <Movements />}
     </PageBody>
   );

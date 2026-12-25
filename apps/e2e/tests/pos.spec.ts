@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, signIn, test } from './fixtures';
+import { expect, openPage, signIn, test } from './fixtures';
 
 /** The register shows a table with its zone, which the test need not know. */
 const tableLabel = async (page: Page, name: string): Promise<string> =>
@@ -9,7 +9,7 @@ test('the cashier opens a shift, sells, prints a receipt and counts the drawer',
   page,
 }) => {
   await signIn(page, 'owner@demo.test');
-  await page.getByRole('link', { name: 'Kassa', exact: true }).click();
+  await openPage(page, 'Kassa');
   await page.getByLabel('Kassadakı nağd pul (₼)').fill('50');
   await page.getByRole('button', { name: 'Növbəni aç' }).click();
   const ticket = page.getByRole('region', { name: 'Satış' });
@@ -64,7 +64,7 @@ test('the cashier opens a shift, sells, prints a receipt and counts the drawer',
   });
 
   await test.step('the unpaid order gets a discount and is paid in two ways', async () => {
-    await page.getByRole('link', { name: 'Sifarişlər', exact: true }).click();
+    await openPage(page, 'Sifarişlər');
     const card = page
       .getByRole('listitem')
       .filter({ has: page.getByRole('heading', { name: 'Masa 4' }) });

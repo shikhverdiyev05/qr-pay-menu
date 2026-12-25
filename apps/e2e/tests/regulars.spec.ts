@@ -1,4 +1,4 @@
-import { expect, signIn, test } from './fixtures';
+import { expect, openPage, signIn, test } from './fixtures';
 
 test('a regular guest earns bonus, spends it and is deleted on request', async ({ page }) => {
   await signIn(page, 'manager@demo.test');
@@ -7,7 +7,7 @@ test('a regular guest earns bonus, spends it and is deleted on request', async (
   const guests = page.getByRole('region', { name: 'Daimi qonaqlar' });
 
   await test.step('the manager turns the programme on', async () => {
-    await page.getByRole('link', { name: 'Bonuslar', exact: true }).click();
+    await openPage(page, 'Bonuslar');
     const rules = page.getByRole('form', { name: 'Qaydalar' });
     await rules.getByLabel('Bonus proqramı aktivdir').check();
     await rules.getByLabel('Ödənişdən yığılan bonus, %').fill('10');
@@ -16,7 +16,7 @@ test('a regular guest earns bonus, spends it and is deleted on request', async (
   });
 
   await test.step('a new guest is signed up at the register and earns', async () => {
-    await page.getByRole('link', { name: 'Kassa', exact: true }).click();
+    await openPage(page, 'Kassa');
     await page.getByLabel('Kassadakı nağd pul (₼)').fill('0');
     await page.getByRole('button', { name: 'Növbəni aç' }).click();
     await page.getByRole('button', { name: /^Darçınlı bulka/ }).click();
@@ -60,7 +60,7 @@ test('a regular guest earns bonus, spends it and is deleted on request', async (
     await ticket.getByLabel('Harada').selectOption(await table.getAttribute('value'));
     await ticket.getByRole('button', { name: /^Mətbəxə göndər/ }).click();
     await sheet.getByRole('button', { name: 'Yeni satış' }).click();
-    await page.getByRole('link', { name: 'Sifarişlər', exact: true }).click();
+    await openPage(page, 'Sifarişlər');
     const card = page
       .getByRole('listitem')
       .filter({ has: page.getByRole('heading', { name: 'Masa 9' }) });
@@ -85,7 +85,7 @@ test('a regular guest earns bonus, spends it and is deleted on request', async (
   });
 
   await test.step('the manager gives a gift, then deletes the guest', async () => {
-    await page.getByRole('link', { name: 'Bonuslar', exact: true }).click();
+    await openPage(page, 'Bonuslar');
     await page.getByRole('searchbox').fill('050123');
     await guests.getByRole('button', { name: /^Aysel/ }).click();
     await sheet.getByRole('button', { name: 'Bonusu dəyiş' }).click();
@@ -101,7 +101,7 @@ test('a regular guest earns bonus, spends it and is deleted on request', async (
   });
 
   await test.step('the shift is closed for the next cashier', async () => {
-    await page.getByRole('link', { name: 'Kassa', exact: true }).click();
+    await openPage(page, 'Kassa');
     await page.getByRole('button', { name: 'Növbə', exact: true }).click();
     await page.getByRole('button', { name: 'Növbəni bağla' }).click();
     await sheet.getByLabel('Kassadakı nağd pul (₼)').fill('0');

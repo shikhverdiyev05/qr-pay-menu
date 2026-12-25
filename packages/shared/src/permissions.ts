@@ -23,7 +23,7 @@ export const PERMISSIONS = [
   'reservation:manage',
   /** Work the cash register: open and close a shift, sell at the counter, print receipts. */
   'pos:use',
-  /** Ingredients, deliveries, counts and recipes. */
+  /** Ingredients, deliveries, counts, recipes, suppliers and debts. For the owner. */
   'stock:manage',
   /** Expenses, salaries among them, and the profit. */
   'finance:manage',
@@ -55,7 +55,6 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     'report:read',
     'reservation:manage',
     'pos:use',
-    'stock:manage',
     'loyalty:use',
     'loyalty:manage',
     'work:use',

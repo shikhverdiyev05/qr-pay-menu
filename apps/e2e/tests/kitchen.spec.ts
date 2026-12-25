@@ -1,4 +1,4 @@
-import { expect, signIn, tableUrl, test } from './fixtures';
+import { expect, openPage, signIn, tableUrl, test } from './fixtures';
 
 test('the kitchen makes an order, takes back a wrong tap and sends it out', async ({
   page: kitchen,
@@ -12,7 +12,7 @@ test('the kitchen makes an order, takes back a wrong tap and sends it out', asyn
 
   await test.step('an order is not in the queue until the staff accept it', async () => {
     await signIn(kitchen, 'staff@demo.test');
-    await kitchen.getByRole('link', { name: 'Mətbəx', exact: true }).click();
+    await openPage(kitchen, 'Mətbəx');
     await expect(kitchen.getByText('Canlı', { exact: true })).toBeVisible();
 
     await phone.goto(tableUrl('Masa 6'));
@@ -35,7 +35,7 @@ test('the kitchen makes an order, takes back a wrong tap and sends it out', asyn
       .getByRole('button', { name: 'Təsdiqlə' })
       .click();
     await expect(phone.getByRole('heading', { name: 'Təsdiqləndi' })).toBeVisible();
-    await kitchen.getByRole('link', { name: 'Mətbəx', exact: true }).click();
+    await openPage(kitchen, 'Mətbəx');
   });
 
   await test.step('made lines are crossed off and survive a reload', async () => {

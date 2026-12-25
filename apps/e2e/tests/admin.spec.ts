@@ -1,11 +1,10 @@
-import { expect, signIn, tableToken, test } from './fixtures';
+import { expect, openPage, signIn, tableToken, test } from './fixtures';
 
 test('the owner manages the menu and tables, and the guest sees it', async ({
   page: owner,
   openPhone,
 }) => {
   const phone = await openPhone();
-  const nav = owner.getByRole('navigation', { name: 'Bölmələr' });
   const dialog = owner.locator('dialog');
 
   await test.step('every account sets up 2FA first', async () => {
@@ -14,7 +13,7 @@ test('the owner manages the menu and tables, and the guest sees it', async ({
   });
 
   await test.step('a new item with an option appears on the phone', async () => {
-    await nav.getByText('Menyu', { exact: true }).click();
+    await openPage(owner, 'Menyu');
     await owner.getByRole('button', { name: 'Kateqoriya əlavə et' }).click();
     await dialog.getByLabel('Ad (AZ)').fill('E2E şirniyyat');
     await dialog.getByRole('button', { name: 'Yadda saxla' }).click();
@@ -35,7 +34,7 @@ test('the owner manages the menu and tables, and the guest sees it', async ({
   });
 
   await test.step('a new QR code makes the printed one stop working', async () => {
-    await nav.getByText('Masalar və QR', { exact: true }).click();
+    await openPage(owner, 'Masalar və QR');
     await owner
       .locator('main ul > li')
       // Exact, because "Masa 1" is also the start of "Masa 10".
@@ -61,6 +60,33 @@ test('staff see only the pages of their own work', async ({ page }) => {
   ]);
   await page.goto('/admin/reports');
   await expect(page.getByText('Bu bölməyə icazəniz yoxdur')).toBeVisible();
+});
+
+test('the menu has two halves and narrows to its icons', async ({ page }) => {
+  await signIn(page, 'owner@demo.test');
+  const nav = page.getByRole('navigation', { name: 'Bölmələr' });
+  const pos = nav.getByRole('link', { name: 'Kassa' });
+  await expect(pos).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Mənfəət' })).toHaveCount(0);
+  await nav.getByRole('button', { name: 'İdarəetmə' }).click();
+  await expect(nav.getByRole('link', { name: 'Mənfəət' })).toBeVisible();
+  await expect(nav.getByText('Təchizat', { exact: true })).toBeVisible();
+  await nav.getByRole('button', { name: 'Gündəlik iş' }).click();
+
+  await page.getByRole('button', { name: 'Menyunu yığ' }).click();
+  await expect(page.getByRole('button', { name: 'Menyunu aç' })).toBeVisible();
+  expect((await page.locator('aside').boundingBox())?.width).toBeLessThan(80);
+  // The bubble with the name, beside the icon.
+  const bubble = page.locator('aside > div[aria-hidden]');
+  await pos.hover();
+  await expect(bubble).toHaveText('Kassa');
+  await page.getByRole('heading', { level: 1 }).hover();
+  await expect(bubble).toHaveCount(0);
+  // The choice is remembered, and the links still have names.
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Menyunu aç' })).toBeVisible();
+  await pos.click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kassa');
 });
 
 test('system pages answer in every language', async ({ page }) => {

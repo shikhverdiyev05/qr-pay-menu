@@ -4,8 +4,8 @@ import { formatMoney, type ReportView } from '@qrpay/shared';
 import { ArrowDownRight, ArrowUpRight, Minus, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
-import { Button } from '../ui';
 import { cardClass } from './shell';
+import { Tabs } from './tabs';
 
 /** Calendar date in Baku, `daysAgo` days back, as YYYY-MM-DD. */
 export const dateInBaku = (daysAgo = 0) =>
@@ -48,24 +48,17 @@ export function RangePicker({
     : PRESETS.map((days) => ({ key: String(days), from: dateInBaku(days - 1), to: today }));
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div role="group" aria-label={t('period')} className="flex flex-wrap gap-2">
-        {presets.map(({ key, from, to }) => {
-          const selected = range.from === from && range.to === to;
-          return (
-            <Button
-              key={key}
-              variant={selected ? 'primary' : 'secondary'}
-              aria-pressed={selected}
-              onClick={() => {
-                range.setFrom(from);
-                range.setTo(to);
-              }}
-            >
-              {t(`preset.${key}`)}
-            </Button>
-          );
-        })}
-      </div>
+      <Tabs
+        label={t('period')}
+        options={presets.map(({ key }) => ({ key, label: t(`preset.${key}`) }))}
+        value={presets.find((p) => p.from === range.from && p.to === range.to)?.key ?? null}
+        onChange={(key) => {
+          const preset = presets.find((p) => p.key === key);
+          if (!preset) return;
+          range.setFrom(preset.from);
+          range.setTo(preset.to);
+        }}
+      />
       <input
         type="date"
         aria-label={t('from')}
