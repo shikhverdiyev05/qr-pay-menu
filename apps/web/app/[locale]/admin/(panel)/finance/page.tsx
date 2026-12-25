@@ -4,6 +4,7 @@ import { pickText, type ProfitTotals, type ProfitView } from '@qrpay/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { AlertTriangle } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { DailyReport } from '@/components/admin/finance/daily-report';
 import { Expenses } from '@/components/admin/finance/expenses';
 import { Gate, PageBody, cardClass } from '@/components/admin/shell';
 import { BarList, Panel, RangePicker, monthStart, useRange } from '@/components/admin/stats';
@@ -83,6 +84,7 @@ function Finance() {
       )}
       {from && to && <Expenses from={from} to={to} />}
       <p className="text-sm text-muted">{t('note')}</p>
+      <DailyReport />
     </PageBody>
   );
 }

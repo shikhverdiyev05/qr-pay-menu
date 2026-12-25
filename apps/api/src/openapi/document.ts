@@ -9,6 +9,8 @@ import {
   customerLookupSchema,
   customerQuerySchema,
   customerSchema,
+  dailyReportPreviewSchema,
+  dailyReportSettingsSchema,
   expenseQuerySchema,
   expenseSchema,
   forgotPasswordSchema,
@@ -410,6 +412,16 @@ function financeOperations(): Operation[] {
       body: expenseSchema,
     }),
     op('delete', `${path}/expenses/:id`, 'Finance', 'staff', 'Delete an expense', use),
+    op('get', `${path}/daily-report`, 'Finance', 'staff', 'Settings of the e-mailed report', use),
+    op('put', `${path}/daily-report`, 'Finance', 'staff', 'Change who gets the report', {
+      ...use,
+      body: dailyReportSettingsSchema,
+    }),
+    op('get', `${path}/daily-report/preview`, 'Finance', 'staff', 'Report of today so far', {
+      ...use,
+      query: dailyReportPreviewSchema,
+    }),
+    op('post', `${path}/daily-report/test`, 'Finance', 'staff', 'E-mail it now', use),
   ];
 }
 

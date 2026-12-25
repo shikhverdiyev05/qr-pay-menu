@@ -1,4 +1,4 @@
-import { CURRENCIES, PAYMENT_TYPES } from '@qrpay/shared';
+import { CURRENCIES, LOCALES, PAYMENT_TYPES } from '@qrpay/shared';
 import { Schema, model, type HydratedDocument, type InferSchemaType } from 'mongoose';
 
 const time = { type: String, required: true, match: /^([01]\d|2[0-3]):[0-5]\d$/ } as const;
@@ -62,6 +62,19 @@ const venueSchema = new Schema(
           isActive: { type: Boolean, required: true },
           earnPercent: { type: Number, required: true, min: 1, max: 50 },
           maxSharePercent: { type: Number, required: true, min: 1, max: 99 },
+        },
+        { _id: false },
+      ),
+    },
+    /** The e-mail after every day. Its figures are for the owner only. */
+    dailyReport: {
+      type: new Schema(
+        {
+          isActive: { type: Boolean, required: true },
+          recipients: { type: [{ type: String, required: true }], required: true },
+          locale: { type: String, enum: LOCALES, required: true },
+          /** The first day to report, YYYY-MM-DD: the one it was turned on. */
+          since: { type: String, required: true },
         },
         { _id: false },
       ),

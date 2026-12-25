@@ -2,5 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "pnpm install --frozen-lockfile --filter @qrpay/web...",
-  "buildCommand": "pnpm build"
+  "buildCommand": "pnpm build",
+  "crons": [
+    { "path": "/api/wake", "schedule": "5 20 * * *" },
+    { "path": "/api/wake", "schedule": "0 4 * * *" }
+  ]
 }

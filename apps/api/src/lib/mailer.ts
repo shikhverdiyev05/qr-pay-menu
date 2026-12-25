@@ -5,6 +5,17 @@ import { logger } from './logger';
 export interface Mailer {
   /** Returns at once: the mail goes out in the background, so the reply does not reveal anything. */
   sendPasswordReset(to: string, link: string): Promise<void>;
+  /** Whether an e-mail service is configured. */
+  isReady(): boolean;
+  /** Waits for the mail server, and fails when it does not take the mail. */
+  sendReport(mail: ReportMail): Promise<void>;
+}
+
+export interface ReportMail {
+  to: string[];
+  subject: string;
+  text: string;
+  html: string;
 }
 
 interface Mail {
@@ -17,7 +28,14 @@ interface Mail {
 let transport: Transporter | undefined;
 const smtp = (): Transporter | undefined => {
   if (!env.SMTP_URL) return undefined;
-  transport ??= createTransport(env.SMTP_URL);
+  transport ??= createTransport({
+    url: env.SMTP_URL,
+    // On a port that starts in plain text, the password waits until the connection is encrypted.
+    requireTLS: isProduction,
+    connectionTimeout: 15_000,
+    greetingTimeout: 15_000,
+    socketTimeout: 30_000,
+  });
   return transport;
 };
 
@@ -55,5 +73,11 @@ export const mailer: Mailer = {
       `password reset link: ${link}`,
     );
     return Promise.resolve();
+  },
+  isReady: () => Boolean(env.SMTP_URL),
+  async sendReport(mail) {
+    const transporter = smtp();
+    if (!transporter) throw new Error('No e-mail provider is configured');
+    await transporter.sendMail({ from: env.MAIL_FROM, ...mail });
   },
 };

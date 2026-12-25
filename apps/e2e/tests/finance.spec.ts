@@ -42,6 +42,35 @@ test('the owner enters expenses and sees what is left of the sales', async ({ pa
   });
 });
 
+test('the owner sets up the daily report and sees what it says', async ({ page, request }) => {
+  await signIn(page, 'owner@demo.test');
+  await page.getByRole('link', { name: 'Mənfəət', exact: true }).click();
+  const report = page.getByRole('region', { name: 'Gündəlik hesabat' });
+  // The test server has no e-mail service.
+  await expect(report.getByText('E-poçt xidməti hələ qoşulmayıb')).toBeVisible();
+  await expect(report.getByLabel('E-poçt ünvanı')).toHaveValue('owner@demo.test');
+  await report.getByLabel('Hər gün göndər').check();
+  await report.getByLabel('E-poçt ünvanı').fill('owner@demo.test, partner@demo.test');
+  await report.getByRole('button', { name: 'Yadda saxla' }).click();
+  await expect(report.getByRole('button', { name: 'Yadda saxla' })).toBeDisabled();
+  await page.reload();
+  await expect(report.getByLabel('Hər gün göndər')).toBeChecked();
+  await expect(report.getByLabel('E-poçt ünvanı')).toHaveValue(
+    'owner@demo.test, partner@demo.test',
+  );
+
+  await report.getByRole('button', { name: 'Bugünkü hesabata bax' }).click();
+  const sheet = page.locator('dialog');
+  await expect(
+    sheet.getByRole('heading', { name: /^Gündəlik hesabat: Demo Coffee/ }),
+  ).toBeVisible();
+  await expect(sheet.getByText('Ödənilmiş sifariş')).toBeVisible();
+
+  // What the nightly job calls to wake the API.
+  const wake = await request.get('/api/wake');
+  expect(await wake.json()).toEqual({ awake: true });
+});
+
 test('a manager does not see salaries and the profit', async ({ page }) => {
   await signIn(page, 'manager@demo.test');
   await expect(page.getByRole('link', { name: 'Statistika' })).toBeVisible();

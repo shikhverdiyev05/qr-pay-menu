@@ -68,7 +68,9 @@
     "SUPPLIER_IN_USE": "The supplier has an open order or an unsettled balance.",
     "PURCHASE_CLOSED": "This order was already received or cancelled.",
     "PURCHASE_CHANGED": "The order was changed in the meantime. Close it and open it again.",
-    "INGREDIENT_ORDERED": "This ingredient is in an open purchase order. Close the order first."
+    "INGREDIENT_ORDERED": "This ingredient is in an open purchase order. Close the order first.",
+    "MAIL_NOT_READY": "The e-mail service or the report is not set up yet.",
+    "MAIL_FAILED": "The mail server did not take the e-mail. Check the settings and try again."
   },
   "customer": {
     "scanTitle": "Scan the QR code",
@@ -511,7 +513,8 @@
         "supplier_paid": "Supplier paid",
         "supplier_debt_adjusted": "Supplier debt corrected",
         "purchase_received": "Goods received",
-        "purchase_cancelled": "Purchase order cancelled"
+        "purchase_cancelled": "Purchase order cancelled",
+        "daily_report_updated": "Daily report changed"
       }
     },
     "groupPlatform": "Platform",
@@ -808,7 +811,20 @@
       "commentPlaceholder": "For example, December rent",
       "note": "Sales are shown after refunds and with the service fee. “Most profitable items” leaves out the service fee and discounts.",
       "payroll": "Wages",
-      "salaryHint": "People with pay set under Work hours → Wages are counted in the profit on their own. Enter only the pay of others here."
+      "salaryHint": "People with pay set under Work hours → Wages are counted in the profit on their own. Enter only the pay of others here.",
+      "daily": {
+        "title": "Daily report",
+        "about": "After each day, around midnight, you get an e-mail with sales, profit, cash differences, ingredients running low and debts to suppliers.",
+        "notReady": "No e-mail service is connected yet. You can save the settings now; e-mails start once it is connected.",
+        "active": "Send every day",
+        "recipients": "E-mail address",
+        "several": "Up to {max} addresses, separated by commas. The e-mail shows the profit, so check the address.",
+        "language": "Language of the e-mail",
+        "preview": "See today’s report",
+        "test": "Send a test e-mail",
+        "testSent": "Sent. If it does not arrive, check the spam folder too.",
+        "lastSent": "Last report: {date}"
+      }
     },
     "loyalty": {
       "title": "Bonus programme",

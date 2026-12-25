@@ -68,7 +68,9 @@
     "SUPPLIER_IN_USE": "Təchizatçının açıq sifarişi və ya hesabda qalığı var.",
     "PURCHASE_CLOSED": "Bu sifariş artıq qəbul olunub və ya ləğv edilib.",
     "PURCHASE_CHANGED": "Sifariş bu arada dəyişib. Bağlayıb yenidən açın.",
-    "INGREDIENT_ORDERED": "Bu inqrediyent açıq alış sifarişindədir. Əvvəlcə sifarişi bağlayın."
+    "INGREDIENT_ORDERED": "Bu inqrediyent açıq alış sifarişindədir. Əvvəlcə sifarişi bağlayın.",
+    "MAIL_NOT_READY": "E-poçt xidməti və ya hesabat hələ qurulmayıb.",
+    "MAIL_FAILED": "E-poçt serveri məktubu qəbul etmədi. Ayarları yoxlayıb yenidən cəhd edin."
   },
   "customer": {
     "scanTitle": "QR kodu skan edin",
@@ -511,7 +513,8 @@
         "supplier_paid": "Təchizatçıya ödəniş",
         "supplier_debt_adjusted": "Təchizatçı borcu düzəldildi",
         "purchase_received": "Mal qəbul edildi",
-        "purchase_cancelled": "Alış sifarişi ləğv edildi"
+        "purchase_cancelled": "Alış sifarişi ləğv edildi",
+        "daily_report_updated": "Gündəlik hesabat dəyişdirildi"
       }
     },
     "groupPlatform": "Platforma",
@@ -808,7 +811,20 @@
       "commentPlaceholder": "Məsələn, dekabr icarəsi",
       "note": "Satış qaytarılan məbləğlər çıxılmaqla və xidmət haqqı ilə göstərilir. “Ən çox qazandıranlar” xidmət haqqını və endirimi nəzərə almır.",
       "payroll": "Əməkhaqqı",
-      "salaryHint": "İş saatları → Əməkhaqqı bölməsində maaşı yazılan işçi mənfəətdə özü hesablanır. Bura yalnız orada olmayanların maaşını yazın."
+      "salaryHint": "İş saatları → Əməkhaqqı bölməsində maaşı yazılan işçi mənfəətdə özü hesablanır. Bura yalnız orada olmayanların maaşını yazın.",
+      "daily": {
+        "title": "Gündəlik hesabat",
+        "about": "Gün bitəndən sonra, gecə yarısı satış, mənfəət, kassa fərqi, azalan inqrediyentlər və təchizatçı borcu e-poçtunuza gəlir.",
+        "notReady": "E-poçt xidməti hələ qoşulmayıb. Ayarları indi saxlaya bilərsiniz, məktublar xidmət qoşulandan sonra gələcək.",
+        "active": "Hər gün göndər",
+        "recipients": "E-poçt ünvanı",
+        "several": "Ən çoxu {max} ünvan, vergüllə ayırın. Məktubda mənfəət də var, ünvanı yoxlayın.",
+        "language": "Məktubun dili",
+        "preview": "Bugünkü hesabata bax",
+        "test": "Sınaq məktubu göndər",
+        "testSent": "Göndərildi. Gəlməsə, spam qovluğuna da baxın.",
+        "lastSent": "Son hesabat: {date}"
+      }
     },
     "loyalty": {
       "title": "Bonus proqramı",

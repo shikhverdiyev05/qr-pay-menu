@@ -560,3 +560,17 @@ export const purchaseQuerySchema = z.strictObject({
   /** Waiting for the goods, or the closed ones. */
   open: z.enum(['true', 'false']).default('true'),
 });
+
+export const MAX_REPORT_RECIPIENTS = 3;
+/** The report of every finished day, by e-mail. */
+export const dailyReportSettingsSchema = z.strictObject({
+  isActive: z.boolean(),
+  recipients: z
+    .array(emailSchema)
+    .min(1)
+    .max(MAX_REPORT_RECIPIENTS)
+    .refine((list) => new Set(list).size === list.length, { message: 'An address is repeated' }),
+  locale: z.enum(LOCALES),
+});
+export type DailyReportSettings = z.infer<typeof dailyReportSettingsSchema>;
+export const dailyReportPreviewSchema = z.strictObject({ locale: z.enum(LOCALES) });
