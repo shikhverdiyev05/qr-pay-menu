@@ -100,6 +100,20 @@ Layihənin təqdimatı və deploy bələdçisi [README](../README.md)-dədir. Bu
   bir-birinin işarələrini görmür.
 - Səhvən "Hazırdır" basılıbsa, sifariş `preparing` statusuna qaytarılır.
 
+### Anbar və reseptlər
+
+- Marşrutlar `/api/v1/admin/stock` altındadır, icazə: `stock:manage` (menecer, sahib).
+- Miqdarlar tam ədəddir: qram, millilitr və ya ədəd. Qiymət 1000 vahid üçün qəpiklə saxlanılır
+  (`costPer1000`) və hər alışda orta çəkili üsulla yenilənir.
+- Hər dəyişiklik `StockMovement` yazır (`purchase`, `waste`, `count`, `sale`), miqdarla eyni
+  tranzaksiyada. Bu yazılar dəyişmir.
+- Resept menyudan ayrı saxlanılır: qonaq onu görmür, menyu redaktəsi ona toxunmur. Seçimin resepti
+  əsas reseptin üstünə gəlir, mənfi miqdar isə inqrediyenti əvəz edir.
+- İnqrediyentlər sifariş `preparing` olanda bir dəfə çıxılır (`stockTakenAt`). Ondan əvvəl ləğv
+  edilən sifariş heç nə işlətmir, sonra ləğv edilən isə artıq işlədib və anbara qayıtmır.
+- Qalıq sıfırdan aşağı düşə bilər: satış dayanmır, fərqi sayım düzəldir.
+- Sifarişin hər sətrində maya dəyəri qalır (`items.cost`), API cavablarına düşmür.
+
 ### Sifarişin həyat dövrü
 
 ```text
@@ -273,7 +287,9 @@ pnpm qr                 # masaların QR kodları: qr-codes/demo-coffee/index.htm
 
 ## Testlər
 
-- **Unit və inteqrasiya** (`pnpm test`): `qrpay_test` bazası və Redis-in 15 nömrəli bazası.
+- **Unit və inteqrasiya** (`pnpm test`): `qrpay_test` bazası və Redis-in 15 nömrəli bazası. Hissələri
+  paralel işlətmək üçün `TEST_MONGODB_URI` (`qrpay_test_1` …) və `TEST_REDIS_URL` (11–13) verib
+  `vitest run --shard=1/3` işlədin.
 - **E2E** (`pnpm e2e`): production build-i 3100/4100 portlarında, `qrpay_e2e` bazası və Redis-in
   14 nömrəli bazası ilə. Dev serverə, demo məlumata və `.env`-ə toxunmur. Ssenarilər: QR-dan
   sifarişə və ödənişə qədər tam müştəri axını, sifarişin rədd edilməsi, admin 2FA, menyu redaktəsi,

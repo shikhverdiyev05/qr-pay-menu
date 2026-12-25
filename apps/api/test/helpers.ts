@@ -19,7 +19,9 @@ export async function startDb() {
 
 export async function resetDb() {
   // Both stores are wiped, so refuse anything that is not clearly the test database.
-  if (mongoose.connection.name !== 'qrpay_test' || redis.options.db !== 15) {
+  // Numbered copies let parts of the suite run side by side (vitest --shard).
+  const isTestDb = /^qrpay_test(_\d)?$/.test(mongoose.connection.name);
+  if (!isTestDb || ![11, 12, 13, 15].includes(redis.options.db ?? 0)) {
     throw new Error('Refusing to wipe a database that is not the test database');
   }
   await Promise.all(Object.values(mongoose.models).map((m) => m.collection.deleteMany({})));

@@ -19,7 +19,8 @@ export default function AuditPage() {
 }
 
 const show = (key: string, value: unknown): string => {
-  if (['amount', 'price'].includes(key) && typeof value === 'number') return formatMoney(value);
+  if (['amount', 'price', 'cost'].includes(key) && typeof value === 'number')
+    return formatMoney(value);
   return typeof value === 'string' ? value : JSON.stringify(value);
 };
 

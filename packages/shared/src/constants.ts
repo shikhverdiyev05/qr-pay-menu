@@ -54,6 +54,14 @@ export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 export const CASH_MOVEMENT_TYPES = ['in', 'out'] as const;
 export type CashMovementType = (typeof CASH_MOVEMENT_TYPES)[number];
 
+/** Grams, millilitres or pieces: the smallest amount a recipe names. */
+export const STOCK_UNITS = ['g', 'ml', 'pcs'] as const;
+export type StockUnit = (typeof STOCK_UNITS)[number];
+
+/** `sale` is written by the system when the kitchen starts an order, the others by people. */
+export const STOCK_MOVEMENT_TYPES = ['purchase', 'waste', 'count', 'sale'] as const;
+export type StockMovementType = (typeof STOCK_MOVEMENT_TYPES)[number];
+
 /**
  * A guest's booking starts as pending. The venue confirms or declines it, and on the day marks
  * whether the guest came. Either side can cancel.

@@ -9,6 +9,7 @@ import {
   PAYMENT_TYPES,
   RESERVATION_STATUSES,
   ROLES,
+  STOCK_UNITS,
 } from './constants';
 
 export const objectIdSchema = z.string().regex(/^[0-9a-f]{24}$/, 'Invalid id');
@@ -352,3 +353,64 @@ export const posOrderSchema = z.strictObject({
   discount: discountSchema.nullable().optional(),
 });
 export type PosOrderInput = z.infer<typeof posOrderSchema>;
+
+/** In grams, millilitres or pieces: at most ten tonnes. */
+const stockQuantity = z.int().min(0).max(10_000_000);
+export const ingredientSchema = z.strictObject({
+  name: z.string().trim().min(1).max(100),
+  unit: z.enum(STOCK_UNITS),
+  /** Warn at this amount or less. Null: only when it runs out. */
+  lowStockAt: stockQuantity.nullable(),
+});
+export type IngredientInput = z.infer<typeof ingredientSchema>;
+
+const stockNote = z.string().trim().max(200).optional();
+export const stockChangeSchema = z.discriminatedUnion('type', [
+  z.strictObject({
+    type: z.literal('purchase'),
+    quantity: stockQuantity.min(1),
+    /** Qəpik paid for the whole delivery. */
+    cost: cash,
+    note: stockNote,
+  }),
+  z.strictObject({
+    type: z.literal('waste'),
+    quantity: stockQuantity.min(1),
+    note: z.string().trim().min(3).max(200),
+  }),
+  /** What is really on the shelf. */
+  z.strictObject({ type: z.literal('count'), quantity: stockQuantity, note: stockNote }),
+]);
+export type StockChangeInput = z.infer<typeof stockChangeSchema>;
+
+export const stockMovementQuerySchema = z.strictObject({
+  page,
+  ingredientId: objectIdSchema.optional(),
+});
+
+const recipeLines = (quantity: z.ZodType<number>) =>
+  z
+    .array(z.strictObject({ ingredientId: objectIdSchema, quantity }))
+    .max(30)
+    .refine((lines) => new Set(lines.map((l) => l.ingredientId)).size === lines.length, {
+      message: 'An ingredient is listed twice',
+    });
+/** One portion of a menu item, and what each option adds to it or takes away. */
+export const recipeSchema = z.strictObject({
+  lines: recipeLines(z.int().min(1).max(100_000)),
+  options: z
+    .array(
+      z.strictObject({
+        optionId: objectIdSchema,
+        lines: recipeLines(
+          z
+            .int()
+            .min(-100_000)
+            .max(100_000)
+            .refine((v) => v !== 0),
+        ),
+      }),
+    )
+    .max(300),
+});
+export type RecipeInput = z.infer<typeof recipeSchema>;

@@ -26,6 +26,7 @@ import { forVenue } from '../../models/tenant-repository';
 import { emitOrder } from '../../realtime/bus';
 import { toText } from '../public/menu';
 import { touchOpenShift } from '../pos/shifts';
+import { takeIngredients } from '../stock/service';
 import { acceptedPaymentTypes } from './payment-types';
 import { isVenueOpen, type TableSessionContext } from '../public/table-session';
 
@@ -193,17 +194,22 @@ export async function changeOrderStatus(
   { status, reason }: UpdateOrderStatusInput,
   byUserId: Types.ObjectId,
 ) {
-  const order = await forVenue(Order, venueId).findOne({ _id: orderId });
-  if (!order) throw notFound('Order not found');
-  const from = order.status;
-  assertOrderTransition(from, status, order.paymentStatus);
-  order.status = status;
-  order.statusHistory.push({ status, at: new Date(), byUserId });
-  if (reason && (status === 'rejected' || status === 'cancelled')) order.rejectionReason = reason;
-  // Fails with 409 if someone changed the order in the meantime.
-  await order.save();
-  announceOrder(order);
-  return { order, from };
+  // The order and the stock it uses change together or not at all.
+  const changed = await mongoose.connection.transaction(async (session) => {
+    const order = await forVenue(Order, venueId).findOne({ _id: orderId }).session(session);
+    if (!order) throw notFound('Order not found');
+    const from = order.status;
+    assertOrderTransition(from, status, order.paymentStatus);
+    order.status = status;
+    order.statusHistory.push({ status, at: new Date(), byUserId });
+    if (reason && (status === 'rejected' || status === 'cancelled')) order.rejectionReason = reason;
+    if (status === 'preparing') await takeIngredients(order, byUserId, session);
+    // Fails with 409 if someone changed the order in the meantime.
+    await order.save({ session });
+    return { order, from };
+  });
+  announceOrder(changed.order);
+  return changed;
 }
 
 export type Tender = NonNullable<PosOrderInput['payment']>;

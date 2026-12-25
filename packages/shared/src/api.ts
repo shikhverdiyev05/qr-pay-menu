@@ -9,7 +9,10 @@ import type {
   PaymentType,
   ReservationStatus,
   Role,
+  StockMovementType,
+  StockUnit,
 } from './constants';
+import type { RecipeLine } from './stock';
 
 export type ApiResponse<T> =
   | { success: true; data: T; error: null }
@@ -382,5 +385,49 @@ export interface ReceiptView {
     cashReceived: number | null;
     receivedBy: string | null;
     at: string;
+  }[];
+}
+
+export interface IngredientView {
+  id: string;
+  name: string;
+  unit: StockUnit;
+  /** In `unit`. Below zero when more was sold than was entered. */
+  quantity: number;
+  lowStockAt: number | null;
+  /** Average price in qəpik of a kilogram, a litre or 1000 pieces. */
+  costPer1000: number;
+  isLow: boolean;
+}
+
+export interface StockMovementView {
+  id: string;
+  ingredient: string;
+  unit: StockUnit;
+  type: StockMovementType;
+  /** Positive when stock went up. */
+  quantity: number;
+  balance: number;
+  cost: number;
+  orderNumber: string | null;
+  note: string | null;
+  by: string | null;
+  at: string;
+}
+
+/** A menu item with its recipe. Without one, the lists of lines are empty. */
+export interface RecipeView {
+  menuItemId: string;
+  name: LocalizedText;
+  category: LocalizedText;
+  price: number;
+  lines: RecipeLine[];
+  options: {
+    optionId: string;
+    group: LocalizedText;
+    name: LocalizedText;
+    /** Added to the item price. */
+    price: number;
+    lines: RecipeLine[];
   }[];
 }

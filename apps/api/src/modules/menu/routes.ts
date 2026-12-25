@@ -13,7 +13,7 @@ import { conflict, notFound } from '../../lib/errors';
 import { deleteImage, imageBody, saveImage } from '../../lib/images';
 import { ok } from '../../lib/respond';
 import { authorize, tenantId } from '../../middleware/auth';
-import { Category, MenuItem, type CategoryDoc, type MenuItemDoc } from '../../models';
+import { Category, MenuItem, Recipe, type CategoryDoc, type MenuItemDoc } from '../../models';
 import { forVenue } from '../../models/tenant-repository';
 import { toMenuItemView, toText } from '../public/menu';
 
@@ -186,6 +186,7 @@ menuRouter.put('/items/:id/image', imageBody, async (req, res) => {
 menuRouter.delete('/items/:id', async (req, res) => {
   const item = await findItem(req);
   await items(req).deleteOne({ _id: item._id });
+  await forVenue(Recipe, tenantId(req)).deleteOne({ menuItemId: item._id });
   await deleteImage(item.imageUrl);
   await audit(req, {
     action: 'item.deleted',

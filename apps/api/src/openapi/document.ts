@@ -6,6 +6,7 @@ import {
   createUserSchema,
   createVenueSchema,
   forgotPasswordSchema,
+  ingredientSchema,
   loginSchema,
   menuItemSchema,
   reservationQuerySchema,
@@ -16,6 +17,7 @@ import {
   pageQuerySchema,
   paymentQuerySchema,
   posOrderSchema,
+  recipeSchema,
   refundSchema,
   reorderSchema,
   reportQuerySchema,
@@ -23,6 +25,8 @@ import {
   settlePaymentSchema,
   startPaymentSchema,
   startTableSessionSchema,
+  stockChangeSchema,
+  stockMovementQuerySchema,
   testCheckoutSchema,
   tableSchema,
   twoFactorEnableSchema,
@@ -173,6 +177,7 @@ export const OPERATIONS: Operation[] = [
     body: orderDiscountSchema,
   }),
   ...posOperations(),
+  ...stockOperations(),
 
   op('get', `${ADMIN}/orders`, 'Orders', 'staff', 'Open orders of the panel', {
     permission: 'order:read',
@@ -278,6 +283,39 @@ function posOperations(): Operation[] {
       status: 201,
     }),
     op('get', `${path}/orders/:id/receipt`, 'Register', 'staff', 'Receipt of an order', use),
+  ];
+}
+
+function stockOperations(): Operation[] {
+  const path = `${ADMIN}/stock`;
+  const use = { permission: 'stock:manage' } as const;
+  return [
+    op('get', `${path}/ingredients`, 'Stock', 'staff', 'Ingredients with amounts and prices', use),
+    op('post', `${path}/ingredients`, 'Stock', 'staff', 'Add an ingredient', {
+      ...use,
+      body: ingredientSchema,
+      status: 201,
+    }),
+    op('put', `${path}/ingredients/:id`, 'Stock', 'staff', 'Rename it or change the warning', {
+      ...use,
+      body: ingredientSchema,
+    }),
+    op('delete', `${path}/ingredients/:id`, 'Stock', 'staff', 'Delete an unused ingredient', use),
+    op('post', `${path}/ingredients/:id/movements`, 'Stock', 'staff', 'Delivery, loss or count', {
+      ...use,
+      body: stockChangeSchema,
+      status: 201,
+    }),
+    op('get', `${path}/low-count`, 'Stock', 'staff', 'How many ingredients run low', use),
+    op('get', `${path}/movements`, 'Stock', 'staff', 'Every change, newest first', {
+      ...use,
+      query: stockMovementQuerySchema,
+    }),
+    op('get', `${path}/recipes`, 'Stock', 'staff', 'Menu items with their recipes', use),
+    op('put', `${path}/recipes/:id`, 'Stock', 'staff', 'Replace the recipe of a menu item', {
+      ...use,
+      body: recipeSchema,
+    }),
   ];
 }
 
