@@ -9,3 +9,4 @@ export * from './user';
 export * from './venue';
 export * from './reservation';
 export * from './stock';
+export * from './expense';

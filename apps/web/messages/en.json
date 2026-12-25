@@ -244,7 +244,8 @@
       "waiting": "{count} waiting for an answer",
       "pos": "Register",
       "stock": "Stock",
-      "low": "{count} running low"
+      "low": "{count} running low",
+      "finance": "Profit"
     },
     "venues": {
       "title": "Venues",
@@ -347,7 +348,9 @@
         "1": "Today",
         "7": "7 days",
         "30": "30 days",
-        "90": "90 days"
+        "90": "90 days",
+        "thisMonth": "This month",
+        "lastMonth": "Last month"
       },
       "from": "From",
       "to": "To",
@@ -474,7 +477,10 @@
         "stock_waste": "Stock loss",
         "stock_count": "Stock count",
         "ingredient_deleted": "Ingredient deleted",
-        "recipe_saved": "Recipe changed"
+        "recipe_saved": "Recipe changed",
+        "expense_created": "Expense added",
+        "expense_updated": "Expense changed",
+        "expense_deleted": "Expense deleted"
       }
     },
     "groupPlatform": "Platform",
@@ -724,6 +730,50 @@
       "choose": "Choose",
       "quantity": "Amount",
       "noPriceHint": "It has no price and is left out of the cost."
+    },
+    "finance": {
+      "title": "Profit",
+      "line": "Line",
+      "now": "Chosen period",
+      "revenue": "Sales",
+      "ingredients": "Ingredients",
+      "stockLoss": "Stock losses and count differences",
+      "expenses": "Expenses",
+      "profit": "Profit",
+      "loss": "Loss",
+      "ofRevenue": "{percent}% of sales",
+      "withoutCost": "{count} of the {all} portions sold have no cost, so the real profit is lower. Write their recipes.",
+      "toRecipes": "Recipes",
+      "byCategory": "Expenses by type",
+      "topItems": "Most profitable items",
+      "noItems": "No sales with a recipe in this period",
+      "noExpenses": "No expenses in this period",
+      "pieces": "{count} pcs",
+      "category": {
+        "rent": "Rent",
+        "salary": "Salaries",
+        "utilities": "Utilities",
+        "tax": "Taxes and fees",
+        "bank": "Bank fees",
+        "marketing": "Advertising",
+        "repair": "Repairs",
+        "equipment": "Equipment",
+        "household": "Household goods",
+        "other": "Other"
+      },
+      "add": "Add expense",
+      "edit": "Edit expense",
+      "delete": "Delete expense",
+      "repeat": "Repeat",
+      "deleteText": "“{name}” will be deleted.",
+      "type": "Type",
+      "choose": "Choose",
+      "ingredientsHint": "Do not enter ingredient deliveries here: they belong to Stock and count through the recipes.",
+      "amount": "Amount (₼)",
+      "date": "Date",
+      "comment": "Note (optional)",
+      "commentPlaceholder": "For example, December rent",
+      "note": "Sales are shown after refunds and with the service fee. “Most profitable items” leaves out the service fee and discounts."
     }
   },
   "system": {

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
   ALLERGENS,
   CASH_MOVEMENT_TYPES,
+  EXPENSE_CATEGORIES,
   LOCALES,
   OFFLINE_PAYMENT_TYPES,
   ORDER_STATUSES,
@@ -265,13 +266,15 @@ const day = z.iso.date();
 /** Only the platform suspends and reactivates a venue. */
 export const venueStatusSchema = z.strictObject({ status: z.enum(['active', 'suspended']) });
 
-export const reportQuerySchema = z
-  .strictObject({ from: day, to: day })
-  .refine((q) => q.from <= q.to, { path: ['to'], message: 'The end is before the start' })
-  .refine((q) => Date.parse(q.to) - Date.parse(q.from) <= 366 * 86_400_000, {
-    path: ['to'],
-    message: 'Choose at most one year',
-  });
+/** At most one year. */
+const withRange = <T extends z.ZodType<{ from: string; to: string }>>(schema: T) =>
+  schema
+    .refine((q) => q.from <= q.to, { path: ['to'], message: 'The end is before the start' })
+    .refine((q) => Date.parse(q.to) - Date.parse(q.from) <= 366 * 86_400_000, {
+      path: ['to'],
+      message: 'Choose at most one year',
+    });
+export const reportQuerySchema = withRange(z.strictObject({ from: day, to: day }));
 
 const phoneSchema = z
   .string()
@@ -414,3 +417,13 @@ export const recipeSchema = z.strictObject({
     .max(300),
 });
 export type RecipeInput = z.infer<typeof recipeSchema>;
+
+export const expenseSchema = z.strictObject({
+  /** The venue's local date. */
+  date: day,
+  category: z.enum(EXPENSE_CATEGORIES),
+  amount: cash.min(1),
+  note: z.string().trim().max(200).nullable(),
+});
+export type ExpenseInput = z.infer<typeof expenseSchema>;
+export const expenseQuerySchema = withRange(z.strictObject({ from: day, to: day, page }));
