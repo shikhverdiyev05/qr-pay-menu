@@ -28,6 +28,10 @@ function localParts(timezone: string, at: Date) {
 export const localDate = (timezone: string, at = new Date()): string =>
   localParts(timezone, at).date;
 
+/** Local date of the venue as YYYY-MM-DD. */
+export const localDay = (timezone: string, at = new Date()): string =>
+  localDate(timezone, at).replace(/^(..)(..)(..)$/, '20$1-$2-$3');
+
 /** "HH:MM" strings compare correctly as text. The closing minute itself is already closed. */
 export function isWithinHours({ timezone, workingHours }: Hours, at = new Date()): boolean {
   const { day, time } = localParts(timezone, at);

@@ -62,6 +62,10 @@ export type StockUnit = (typeof STOCK_UNITS)[number];
 export const STOCK_MOVEMENT_TYPES = ['purchase', 'waste', 'count', 'sale'] as const;
 export type StockMovementType = (typeof STOCK_MOVEMENT_TYPES)[number];
 
+/** `none` ends the pay of someone who left or is not paid through the panel. */
+export const PAY_TYPES = ['hourly', 'monthly', 'none'] as const;
+export type PayType = (typeof PAY_TYPES)[number];
+
 /** `refund` undoes an earning or gives spent bonus back. `adjust` is written by a manager. */
 export const BONUS_ENTRY_TYPES = ['earn', 'spend', 'refund', 'adjust'] as const;
 export type BonusEntryType = (typeof BONUS_ENTRY_TYPES)[number];

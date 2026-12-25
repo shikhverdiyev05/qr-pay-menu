@@ -49,9 +49,7 @@ test('the owner manages the menu and tables, and the guest sees it', async ({
   });
 });
 
-test('staff see only the order panel, the kitchen, the register and the bookings', async ({
-  page,
-}) => {
+test('staff see only the pages of their own work', async ({ page }) => {
   await signIn(page, 'staff@demo.test');
   await expect(page.getByText('Canlı', { exact: true })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Bölmələr' }).getByRole('link')).toHaveText([
@@ -59,6 +57,7 @@ test('staff see only the order panel, the kitchen, the register and the bookings
     'Mətbəx',
     'Kassa',
     /^Rezervasiyalar/,
+    'İş saatları',
   ]);
   await page.goto('/admin/reports');
   await expect(page.getByText('Bu bölməyə icazəniz yoxdur')).toBeVisible();

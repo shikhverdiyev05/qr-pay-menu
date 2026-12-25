@@ -31,6 +31,10 @@ export const PERMISSIONS = [
   'loyalty:use',
   /** See every guest, correct a balance, change the rules. */
   'loyalty:manage',
+  /** Write down when they come and leave, and see their own hours. */
+  'work:use',
+  /** See and correct the hours of others. Wages need finance:manage. */
+  'work:manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -54,6 +58,8 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     'stock:manage',
     'loyalty:use',
     'loyalty:manage',
+    'work:use',
+    'work:manage',
   ]),
   staff: new Set<Permission>([
     'venue:read',
@@ -63,6 +69,7 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     'reservation:manage',
     'pos:use',
     'loyalty:use',
+    'work:use',
   ]),
 };
 

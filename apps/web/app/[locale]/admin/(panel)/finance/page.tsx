@@ -87,7 +87,7 @@ function Finance() {
   );
 }
 
-const COSTS = ['ingredients', 'stockLoss', 'expenses'] as const;
+const COSTS = ['ingredients', 'stockLoss', 'expenses', 'payroll'] as const;
 
 /** Revenue down to profit, next to the period before. */
 function Statement({ data }: { data: ProfitView }) {

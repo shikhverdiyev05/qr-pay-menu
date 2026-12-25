@@ -1,6 +1,6 @@
 import { assignableRoles, createUserSchema, objectIdSchema, type UserView } from '@qrpay/shared';
 import { Router, type Request } from 'express';
-import type { UpdateQuery } from 'mongoose';
+import { Types, type UpdateQuery } from 'mongoose';
 import { audit } from '../../lib/audit';
 import { forbidden, notFound } from '../../lib/errors';
 import { hashPassword } from '../../lib/password';
@@ -8,7 +8,9 @@ import { ok } from '../../lib/respond';
 import { authorize, currentUser, tenantId } from '../../middleware/auth';
 import { forVenue } from '../../models/tenant-repository';
 import { User, type UserData, type UserDoc } from '../../models/user';
+import { Venue } from '../../models/venue';
 import { revokeAllSessions } from '../auth/session';
+import { endEmployment } from '../work/service';
 
 const toView = (user: UserDoc): UserView => ({
   id: user._id.toString(),
@@ -61,7 +63,10 @@ async function changeUser(req: Request, update: UpdateQuery<UserData>, action: s
 
 /** Deactivates instead of deleting, so orders and audit entries keep their author. */
 usersRouter.delete('/:id', async (req, res) => {
-  ok(res, await changeUser(req, { $set: { isActive: false } }, 'user.deactivated'));
+  const user = await changeUser(req, { $set: { isActive: false } }, 'user.deactivated');
+  const venue = await Venue.findById(tenantId(req));
+  if (venue) await endEmployment(venue, new Types.ObjectId(user.id), currentUser(req)._id);
+  ok(res, user);
 });
 
 usersRouter.post('/:id/activate', async (req, res) => {

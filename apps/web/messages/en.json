@@ -59,7 +59,11 @@
     "BONUS_TOO_LARGE": "The guest does not have this much bonus for the order. Lower the bonus.",
     "CUSTOMER_EXISTS": "There is already a guest with this phone number.",
     "LOYALTY_OFF": "The bonus programme is turned off.",
-    "CUSTOMER_FIXED": "The guest of this order cannot be changed any more."
+    "CUSTOMER_FIXED": "The guest of this order cannot be changed any more.",
+    "WORK_ALREADY_STARTED": "You are already at work.",
+    "WORK_NOT_STARTED": "There is no open work time. A manager corrects a forgotten one.",
+    "WORK_OVERLAP": "This person already has work hours at that time.",
+    "WORK_IN_FUTURE": "This time has not come yet."
   },
   "customer": {
     "scanTitle": "Scan the QR code",
@@ -251,7 +255,8 @@
       "stock": "Stock",
       "low": "{count} running low",
       "finance": "Profit",
-      "loyalty": "Bonuses"
+      "loyalty": "Bonuses",
+      "work": "Work hours"
     },
     "venues": {
       "title": "Venues",
@@ -490,7 +495,13 @@
         "loyalty_updated": "Bonus rules changed",
         "customer_deleted": "Guest deleted",
         "customer_bonus_adjusted": "Bonus changed by hand",
-        "order_bonus_used": "Bonus used on an order"
+        "order_bonus_used": "Bonus used on an order",
+        "work_entry_added": "Work hours added",
+        "work_entry_changed": "Work hours corrected",
+        "work_entry_deleted": "Work hours deleted",
+        "work_rate_changed": "Pay changed",
+        "work_payout_added": "Wage payment recorded",
+        "work_payout_deleted": "Wage payment deleted"
       }
     },
     "groupPlatform": "Platform",
@@ -783,7 +794,9 @@
       "date": "Date",
       "comment": "Note (optional)",
       "commentPlaceholder": "For example, December rent",
-      "note": "Sales are shown after refunds and with the service fee. “Most profitable items” leaves out the service fee and discounts."
+      "note": "Sales are shown after refunds and with the service fee. “Most profitable items” leaves out the service fee and discounts.",
+      "payroll": "Wages",
+      "salaryHint": "People with pay set under Work hours → Wages are counted in the profit on their own. Enter only the pay of others here."
     },
     "loyalty": {
       "title": "Bonus programme",
@@ -835,6 +848,73 @@
       "edit": "Change name and number",
       "delete": "Delete guest",
       "deleteText": "The name, phone number, bonus balance and history will be deleted for good. Orders stay in the reports."
+    },
+    "work": {
+      "title": "Work hours",
+      "tabs": {
+        "mine": "My time",
+        "team": "Team",
+        "payroll": "Wages"
+      },
+      "minutes": "{count} min",
+      "hours": "{count} h",
+      "duration": "{hours} h {minutes} min",
+      "atWork": "At work",
+      "notAtWork": "You are not at work",
+      "since": "Since {time} · {duration}",
+      "startHint": "Press the button when you arrive, and remember to finish when you leave.",
+      "start": "Start work",
+      "stop": "Finish work",
+      "thisMonth": "This month",
+      "noEntries": "No work hours in this period",
+      "forgotten": "Leaving not recorded",
+      "forgottenMine": "A day without a leaving time is not counted. Ask a manager to correct it.",
+      "forgottenTeam": "{count, plural, one {# shift has} other {# shifts have}} no leaving time. They are not counted until the time is corrected.",
+      "editedBy": "corrected by {name}",
+      "noWorkers": "No staff yet. Add them on the Staff page.",
+      "days": "{count, plural, one {# shift} other {# shifts}}",
+      "here": "At work since {time}",
+      "entries": "Work entries",
+      "add": "Add hours",
+      "edit": "Correct hours",
+      "delete": "Delete entry",
+      "deleteText": "{name}: this entry will be deleted.",
+      "worker": "Person",
+      "choose": "Choose",
+      "date": "Date",
+      "came": "Came",
+      "left": "Left",
+      "nextDay": "The leaving time is on the next day.",
+      "comment": "Note (optional)",
+      "earned": "Earned",
+      "paid": "Paid",
+      "owedAll": "Owed as of today",
+      "owed": "Owed",
+      "overpaid": "Overpaid",
+      "perHour": "{amount} an hour",
+      "perMonth": "{amount} a month",
+      "noRate": "No pay set",
+      "gone": "left",
+      "setRate": "Set pay",
+      "pay": "Record payment",
+      "payouts": "Wage and advance payments",
+      "noPayouts": "No payments in this period",
+      "deletePayout": "Delete payment",
+      "payrollHint": "A monthly salary is split by days and counted up to today. The profit takes off the wages earned, so do not enter the payments as expenses as well.",
+      "payType": "Kind of pay",
+      "payTypes": {
+        "hourly": "Hourly",
+        "monthly": "Monthly",
+        "none": "None"
+      },
+      "hourAmount": "For one hour (₼)",
+      "monthAmount": "For one month (₼)",
+      "rateFrom": "From which date",
+      "rateHint": "Earlier days keep the old pay. Any pay set for later days is replaced by this one.",
+      "balanceNow": "Owed as of today",
+      "amount": "Amount (₼)",
+      "payPlaceholder": "For example, an advance",
+      "payHint": "If the money comes out of the drawer, also record it as cash out under Register → Shift."
     }
   },
   "system": {

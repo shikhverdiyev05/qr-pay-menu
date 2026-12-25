@@ -59,7 +59,11 @@
     "BONUS_TOO_LARGE": "Qonağın bu sifariş üçün bu qədər bonusu yoxdur. Bonusu azaldın.",
     "CUSTOMER_EXISTS": "Bu telefon nömrəsi ilə qonaq artıq var.",
     "LOYALTY_OFF": "Bonus proqramı söndürülüb.",
-    "CUSTOMER_FIXED": "Bu sifarişin qonağını artıq dəyişmək olmur."
+    "CUSTOMER_FIXED": "Bu sifarişin qonağını artıq dəyişmək olmur.",
+    "WORK_ALREADY_STARTED": "Siz artıq işdəsiniz.",
+    "WORK_NOT_STARTED": "Açıq iş vaxtı yoxdur. Unudulmuş çıxışı menecer düzəldir.",
+    "WORK_OVERLAP": "Bu vaxtda həmin işçinin başqa iş qeydi var.",
+    "WORK_IN_FUTURE": "Bu vaxt hələ gəlməyib."
   },
   "customer": {
     "scanTitle": "QR kodu skan edin",
@@ -251,7 +255,8 @@
       "stock": "Anbar",
       "low": "{count} inqrediyent azalıb",
       "finance": "Mənfəət",
-      "loyalty": "Bonuslar"
+      "loyalty": "Bonuslar",
+      "work": "İş saatları"
     },
     "venues": {
       "title": "Məkanlar",
@@ -490,7 +495,13 @@
         "loyalty_updated": "Bonus qaydaları dəyişdi",
         "customer_deleted": "Qonaq silindi",
         "customer_bonus_adjusted": "Bonus əl ilə dəyişdirildi",
-        "order_bonus_used": "Sifarişdə bonus istifadə edildi"
+        "order_bonus_used": "Sifarişdə bonus istifadə edildi",
+        "work_entry_added": "İş vaxtı yazıldı",
+        "work_entry_changed": "İş vaxtı düzəldildi",
+        "work_entry_deleted": "İş vaxtı silindi",
+        "work_rate_changed": "Maaş dəyişdi",
+        "work_payout_added": "Maaş ödənişi yazıldı",
+        "work_payout_deleted": "Maaş ödənişi silindi"
       }
     },
     "groupPlatform": "Platforma",
@@ -783,7 +794,9 @@
       "date": "Tarix",
       "comment": "Qeyd (istəyə bağlı)",
       "commentPlaceholder": "Məsələn, dekabr icarəsi",
-      "note": "Satış qaytarılan məbləğlər çıxılmaqla və xidmət haqqı ilə göstərilir. “Ən çox qazandıranlar” xidmət haqqını və endirimi nəzərə almır."
+      "note": "Satış qaytarılan məbləğlər çıxılmaqla və xidmət haqqı ilə göstərilir. “Ən çox qazandıranlar” xidmət haqqını və endirimi nəzərə almır.",
+      "payroll": "Əməkhaqqı",
+      "salaryHint": "İş saatları → Əməkhaqqı bölməsində maaşı yazılan işçi mənfəətdə özü hesablanır. Bura yalnız orada olmayanların maaşını yazın."
     },
     "loyalty": {
       "title": "Bonus proqramı",
@@ -835,6 +848,73 @@
       "edit": "Ad və nömrəni dəyiş",
       "delete": "Qonağı sil",
       "deleteText": "Ad, telefon nömrəsi, bonus qalığı və tarixçə birdəfəlik silinəcək. Sifarişlər hesabatda qalır."
+    },
+    "work": {
+      "title": "İş saatları",
+      "tabs": {
+        "mine": "Mənim vaxtım",
+        "team": "Komanda",
+        "payroll": "Əməkhaqqı"
+      },
+      "minutes": "{count} dəq",
+      "hours": "{count} saat",
+      "duration": "{hours} saat {minutes} dəq",
+      "atWork": "İşdə",
+      "notAtWork": "İşdə deyilsiniz",
+      "since": "Başlanğıc: {time} · {duration}",
+      "startHint": "İşə gələndə düyməni basın, gedəndə də bitirməyi unutmayın.",
+      "start": "İşə başla",
+      "stop": "İşi bitir",
+      "thisMonth": "Bu ay",
+      "noEntries": "Bu müddətdə iş qeydi yoxdur",
+      "forgotten": "Çıxış qeyd olunmayıb",
+      "forgottenMine": "Çıxışı qeyd olunmayan gün hesablanmır. Menecerə deyin, düzəltsin.",
+      "forgottenTeam": "{count} iş gününün çıxışı qeyd olunmayıb. Vaxtı düzəldənə qədər o günlər hesablanmır.",
+      "editedBy": "düzəldən: {name}",
+      "noWorkers": "Hələ işçi yoxdur. Onları İşçilər bölməsində əlavə edin.",
+      "days": "{count} növbə",
+      "here": "İşdədir: {time}",
+      "entries": "İş qeydləri",
+      "add": "Vaxt əlavə et",
+      "edit": "Vaxtı düzəlt",
+      "delete": "Qeydi sil",
+      "deleteText": "{name}: bu qeyd silinəcək.",
+      "worker": "İşçi",
+      "choose": "Seçin",
+      "date": "Tarix",
+      "came": "Gəldi",
+      "left": "Getdi",
+      "nextDay": "Çıxış növbəti günə aiddir.",
+      "comment": "Qeyd (istəyə bağlı)",
+      "earned": "Hesablanıb",
+      "paid": "Ödənilib",
+      "owedAll": "Bu günə qalan borc",
+      "owed": "Qalan borc",
+      "overpaid": "Artıq ödənilib",
+      "perHour": "Saatı {amount}",
+      "perMonth": "Ayı {amount}",
+      "noRate": "Maaş yazılmayıb",
+      "gone": "işdən çıxıb",
+      "setRate": "Maaşı təyin et",
+      "pay": "Ödəniş yaz",
+      "payouts": "Maaş və avans ödənişləri",
+      "noPayouts": "Bu müddətdə ödəniş yazılmayıb",
+      "deletePayout": "Ödənişi sil",
+      "payrollHint": "Aylıq maaş günlərə bölünür və bu günə qədər hesablanır. Mənfəətdən hesablanan maaş çıxılır, ona görə ödənişi Xərclərə ayrıca yazmayın.",
+      "payType": "Maaş növü",
+      "payTypes": {
+        "hourly": "Saatlıq",
+        "monthly": "Aylıq",
+        "none": "Yoxdur"
+      },
+      "hourAmount": "Bir saat üçün (₼)",
+      "monthAmount": "Bir ay üçün (₼)",
+      "rateFrom": "Hansı tarixdən",
+      "rateHint": "Həmin gündən əvvəlki günlər köhnə maaşla qalır. Həmin gündən sonra yazılmış maaşlar bununla əvəz olunur.",
+      "balanceNow": "Bu günə qalan borc",
+      "amount": "Məbləğ (₼)",
+      "payPlaceholder": "Məsələn, avans",
+      "payHint": "Pulu kassadan verirsinizsə, Kassa → Növbə bölməsində də pul götürməni qeyd edin."
     }
   },
   "system": {

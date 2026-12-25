@@ -32,6 +32,7 @@ import { tablesRouter } from './modules/tables/routes';
 import { usersRouter } from './modules/users/routes';
 import { docsPage } from './openapi/docs';
 import { openApiDocument } from './openapi/document';
+import { workRouter } from './modules/work/routes';
 import { venueRouter } from './modules/venues/routes';
 
 const staff = [requireAuth];
@@ -59,6 +60,7 @@ export const MOUNTS: { path: string; guards: RequestHandler[]; router: Router }[
   { path: `${ADMIN}/pos`, guards: tenant, router: posRouter },
   { path: `${ADMIN}/stock`, guards: tenant, router: stockRouter },
   { path: `${ADMIN}/reservations`, guards: tenant, router: reservationsRouter },
+  { path: `${ADMIN}/work`, guards: tenant, router: workRouter },
   { path: `${ADMIN}/users`, guards: tenant, router: usersRouter },
 ];
 

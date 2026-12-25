@@ -46,7 +46,20 @@ function watch(page: Page, problems: string[]): Page {
 const seenCookieNotice = (target: Page | BrowserContext) =>
   target.addInitScript(() => localStorage.setItem('qp_cookie_notice', '1'));
 
-export const test = base.extend<{ problems: string[]; openPhone: () => Promise<Page> }>({
+export const test = base.extend<{
+  freshLimits: void;
+  problems: string[];
+  openPhone: () => Promise<Page>;
+}>({
+  /** A fixture, not a beforeEach: a hook in a shared file runs only for the first test file. */
+  freshLimits: [
+    // eslint-disable-next-line no-empty-pattern
+    async ({}, use) => {
+      await clearLimits();
+      await use();
+    },
+    { auto: true },
+  ],
   // Playwright reads the fixtures a function needs from its first parameter.
   // eslint-disable-next-line no-empty-pattern
   problems: async ({}, use) => {
@@ -76,7 +89,6 @@ export const test = base.extend<{ problems: string[]; openPhone: () => Promise<P
   },
 });
 export { expect };
-test.beforeEach(() => clearLimits());
 
 const PERIOD_MS = 30_000;
 /** Each account's authenticator, kept between tests: scripts/start-api.mjs clears it per run. */

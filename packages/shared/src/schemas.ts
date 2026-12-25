@@ -8,6 +8,7 @@ import {
   ORDER_STATUSES,
   PAYMENT_METHODS,
   PAYMENT_TYPES,
+  PAY_TYPES,
   RESERVATION_STATUSES,
   ROLES,
   STOCK_UNITS,
@@ -472,3 +473,34 @@ export const loyaltySettingsSchema = z.strictObject({
   maxSharePercent: z.int().min(1).max(99),
 });
 export type LoyaltySettings = z.infer<typeof loyaltySettingsSchema>;
+
+const shortNote = z.string().trim().max(200).nullable();
+/** Local times of the venue. An end before the start is on the next day. */
+export const workTimesSchema = z.strictObject({
+  date: day,
+  start: clock,
+  end: clock,
+  note: shortNote,
+});
+export type WorkTimesInput = Omit<z.infer<typeof workTimesSchema>, 'note'>;
+export const workEntrySchema = workTimesSchema.extend({ userId: objectIdSchema });
+export const workEntryQuerySchema = withRange(
+  z.strictObject({ from: day, to: day, page, userId: objectIdSchema.optional() }),
+);
+export const payRateSchema = z
+  .strictObject({
+    type: z.enum(PAY_TYPES),
+    amount: cash,
+    /** The first day of this rate. It replaces every rate from that day on. */
+    from: day,
+  })
+  .refine((r) => r.type === 'none' || r.amount > 0, { path: ['amount'], message: 'Required' });
+export type PayRateInput = z.infer<typeof payRateSchema>;
+export const payoutSchema = z.strictObject({
+  userId: objectIdSchema,
+  date: day,
+  amount: cash.min(1),
+  note: shortNote,
+});
+export type PayoutInput = z.infer<typeof payoutSchema>;
+export const payoutQuerySchema = withRange(z.strictObject({ from: day, to: day, page }));
