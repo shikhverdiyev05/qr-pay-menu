@@ -28,6 +28,7 @@ import { Field } from '../auth-form';
 import { Pager } from '../pager';
 import { MoneyField, useMoney } from '../pos/money-field';
 import { cardClass } from '../shell';
+import { Tabs } from '../tabs';
 import { Buttons } from './ingredients';
 import { useIngredients, useQuantityText, useSuppliers } from './shared';
 
@@ -81,19 +82,15 @@ export function Purchases({ onAddSupplier }: { onAddSupplier: () => void }) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        {[true, false].map((value) => (
-          <Button
-            key={String(value)}
-            variant={isOpen === value ? 'primary' : 'secondary'}
-            aria-pressed={isOpen === value}
-            onClick={() => {
-              setIsOpen(value);
-              setPage(1);
-            }}
-          >
-            {t(value ? 'open' : 'closed')}
-          </Button>
-        ))}
+        <Tabs
+          label={t('tabs.purchases')}
+          options={(['open', 'closed'] as const).map((key) => ({ key, label: t(key) }))}
+          value={isOpen ? 'open' : 'closed'}
+          onChange={(key) => {
+            setIsOpen(key === 'open');
+            setPage(1);
+          }}
+        />
         <Button className="ml-auto" onClick={() => setOpen({ type: 'edit', order: null })}>
           <Plus size={18} aria-hidden /> {t('newOrder')}
         </Button>

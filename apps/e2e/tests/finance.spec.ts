@@ -1,8 +1,8 @@
-import { expect, signIn, test } from './fixtures';
+import { expect, openPage, signIn, test } from './fixtures';
 
 test('the owner enters expenses and sees what is left of the sales', async ({ page }) => {
   await signIn(page, 'owner@demo.test');
-  await page.getByRole('link', { name: 'Mənfəət', exact: true }).click();
+  await openPage(page, 'Mənfəət');
   const sheet = page.locator('dialog');
   const expenses = page.getByRole('region', { name: 'Xərclər', exact: true });
   const total = page
@@ -44,7 +44,7 @@ test('the owner enters expenses and sees what is left of the sales', async ({ pa
 
 test('the owner sets up the daily report and sees what it says', async ({ page, request }) => {
   await signIn(page, 'owner@demo.test');
-  await page.getByRole('link', { name: 'Mənfəət', exact: true }).click();
+  await openPage(page, 'Mənfəət');
   const report = page.getByRole('region', { name: 'Gündəlik hesabat' });
   // The test server has no e-mail service.
   await expect(report.getByText('E-poçt xidməti hələ qoşulmayıb')).toBeVisible();
@@ -73,8 +73,11 @@ test('the owner sets up the daily report and sees what it says', async ({ page, 
 
 test('a manager does not see salaries and the profit', async ({ page }) => {
   await signIn(page, 'manager@demo.test');
-  await expect(page.getByRole('link', { name: 'Statistika' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Mənfəət' })).toHaveCount(0);
+  await openPage(page, 'Statistika');
+  // Neither the profit nor the stock.
+  for (const name of ['Mənfəət', 'Anbar', 'Alış']) {
+    await expect(page.getByRole('link', { name })).toHaveCount(0);
+  }
   await page.goto('/admin/finance');
   await expect(page.getByText('Bu bölməyə icazəniz yoxdur')).toBeVisible();
 });

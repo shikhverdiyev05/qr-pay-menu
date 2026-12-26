@@ -8,7 +8,7 @@ const ADMIN = '/api/v1/admin';
 const STOCK = `${ADMIN}/stock`;
 let cafe: Cafe;
 let staff: Client;
-let manager: Client;
+let owner: Client;
 let foreign: Client;
 let phone: Agent;
 
@@ -16,15 +16,15 @@ type Verb = 'post' | 'put' | 'patch' | 'delete';
 const send = (verb: Verb, c: Client, path: string, body: object = {}) =>
   c.agent[verb](path).set('x-csrf-token', c.csrf).send(body);
 const add = async (name: string, unit = 'g', lowStockAt: number | null = null) =>
-  (await send('post', manager, `${STOCK}/ingredients`, { name, unit, lowStockAt }).expect(201)).body
+  (await send('post', owner, `${STOCK}/ingredients`, { name, unit, lowStockAt }).expect(201)).body
     .data as IngredientView;
-const move = (id: string, body: object, c = manager) =>
+const move = (id: string, body: object, c = owner) =>
   send('post', c, `${STOCK}/ingredients/${id}/movements`, body);
-const list = async (c = manager) =>
+const list = async (c = owner) =>
   (await c.agent.get(`${STOCK}/ingredients`)).body.data as IngredientView[];
 const amount = async (id: string) => (await list()).find((i) => i.id === id)?.quantity;
 const setStatus = (id: string, status: string, reason?: string) =>
-  send('patch', manager, `${ADMIN}/orders/${id}/status`, { status, ...(reason ? { reason } : {}) });
+  send('patch', owner, `${ADMIN}/orders/${id}/status`, { status, ...(reason ? { reason } : {}) });
 
 beforeAll(startDb);
 beforeEach(async () => {
@@ -32,7 +32,7 @@ beforeEach(async () => {
   cafe = await createCafe('cafe-a');
   const other = await createCafe('cafe-b');
   staff = await signIn((await createUser('staff', cafe.venueId)).email);
-  manager = await signIn((await createUser('manager', cafe.venueId)).email);
+  owner = await signIn((await createUser('owner', cafe.venueId)).email);
   foreign = await signIn((await createUser('owner', other.venueId)).email);
   phone = await sitDown(cafe.table.qrToken);
 });
@@ -50,7 +50,7 @@ describe('stock', () => {
     const counted = await move(coffee.id, { type: 'count', quantity: 450 });
     expect(counted.body.data).toMatchObject({ quantity: 450, costPer1000: 3500, isLow: true });
 
-    const page = (await manager.agent.get(`${STOCK}/movements?ingredientId=${coffee.id}`)).body
+    const page = (await owner.agent.get(`${STOCK}/movements?ingredientId=${coffee.id}`)).body
       .data as Page<StockMovementView>;
     expect(page.rows.map((r) => [r.type, r.quantity, r.balance, r.cost])).toEqual([
       ['count', -3350, 450, 11_725],
@@ -58,18 +58,18 @@ describe('stock', () => {
       ['purchase', 3000, 4000, 11_000],
       ['purchase', 1000, 1000, 3000],
     ]);
-    expect((await manager.agent.get(`${STOCK}/low-count`)).body.data).toEqual({ count: 1 });
+    expect((await owner.agent.get(`${STOCK}/low-count`)).body.data).toEqual({ count: 1 });
   });
 
   it('refuses bad input, a taken name, a new unit, staff and other venues', async () => {
     const milk = await add('Süd', 'ml');
-    const again = await send('post', manager, `${STOCK}/ingredients`, {
+    const again = await send('post', owner, `${STOCK}/ingredients`, {
       name: 'süd',
       unit: 'ml',
       lowStockAt: null,
     });
     expect(again.body.error.code).toBe('INGREDIENT_EXISTS');
-    const unit = await send('put', manager, `${STOCK}/ingredients/${milk.id}`, {
+    const unit = await send('put', owner, `${STOCK}/ingredients/${milk.id}`, {
       name: 'Süd',
       unit: 'g',
       lowStockAt: null,
@@ -114,7 +114,7 @@ describe('recipes', () => {
       ],
       options: [{ optionId: cafe.large, lines: [{ ingredientId: milk.id, quantity: 100 }] }],
     };
-    await send('put', manager, `${STOCK}/recipes/${id}`, recipe).expect(200);
+    await send('put', owner, `${STOCK}/recipes/${id}`, recipe).expect(200);
     return { coffee, milk, id, recipe };
   }
   const order = async (optionId: string, quantity = 1) =>
@@ -148,7 +148,7 @@ describe('recipes', () => {
     const saved = await Order.findOne({ _id: id, venueId: cafe.venueId });
     // 2 x (18 g at 30,00 a kilo + 300 ml at 2,50 a litre) = 2 x 1,29.
     expect(saved?.items.map((i) => i.cost ?? null)).toEqual([258, null]);
-    const { rows } = (await manager.agent.get(`${STOCK}/movements`)).body
+    const { rows } = (await owner.agent.get(`${STOCK}/movements`)).body
       .data as Page<StockMovementView>;
     expect(rows.filter((r) => r.type === 'sale')).toMatchObject([
       { ingredient: 'Süd', quantity: -600, balance: 400, cost: 150 },
@@ -181,7 +181,7 @@ describe('recipes', () => {
 
   it('lists recipes, checks their parts and protects an ingredient in use', async () => {
     const { coffee, id, recipe } = await latte();
-    const recipes = (await manager.agent.get(`${STOCK}/recipes`)).body.data as RecipeView[];
+    const recipes = (await owner.agent.get(`${STOCK}/recipes`)).body.data as RecipeView[];
     expect(recipes.find((r) => r.menuItemId === id)).toMatchObject({
       price: 600,
       lines: recipe.lines,
@@ -190,20 +190,20 @@ describe('recipes', () => {
         { optionId: cafe.large, price: 200, lines: recipe.options[0]!.lines },
       ],
     });
-    const save = (body: object) => send('put', manager, `${STOCK}/recipes/${id}`, body);
+    const save = (body: object) => send('put', owner, `${STOCK}/recipes/${id}`, body);
     const line = { ingredientId: coffee.id, quantity: 5 };
     await save({ lines: [line, line], options: [] }).expect(400);
     await save({ lines: [{ ...line, quantity: -5 }], options: [] }).expect(400);
     await save({ lines: [{ ...line, ingredientId: 'f'.repeat(24) }], options: [] }).expect(404);
     await save({ lines: [], options: [{ optionId: 'f'.repeat(24), lines: [line] }] }).expect(400);
 
-    const remove = () => send('delete', manager, `${STOCK}/ingredients/${coffee.id}`);
+    const remove = () => send('delete', owner, `${STOCK}/ingredients/${coffee.id}`);
     expect((await remove()).body.error.code).toBe('INGREDIENT_IN_USE');
     await save({ lines: [], options: [] }).expect(200);
     await remove().expect(200);
     // Its name is free again and its history stays.
     await add('Qəhvə');
-    const history = (await manager.agent.get(`${STOCK}/movements`)).body
+    const history = (await owner.agent.get(`${STOCK}/movements`)).body
       .data as Page<StockMovementView>;
     expect(history.rows.some((r) => r.ingredient === 'Qəhvə')).toBe(true);
   });

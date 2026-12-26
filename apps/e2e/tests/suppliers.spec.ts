@@ -1,11 +1,8 @@
-import { expect, signIn, test } from './fixtures';
+import { expect, openPage, signIn, test } from './fixtures';
 
 test('goods are ordered, received and paid for', async ({ page }) => {
   await signIn(page, 'owner@demo.test');
-  await page
-    .getByRole('navigation', { name: 'Bölmələr' })
-    .getByRole('link', { name: /^Anbar/ })
-    .click();
+  await openPage(page, /^Anbar/);
   const sheet = page.locator('dialog');
   const tab = (name: string) => page.getByRole('button', { name, exact: true }).click();
   const row = (name: string) =>
@@ -20,7 +17,7 @@ test('goods are ordered, received and paid for', async ({ page }) => {
   });
 
   await test.step('an order is written from what runs low', async () => {
-    await tab('Alış sifarişləri');
+    await openPage(page, 'Alış');
     await page.getByRole('button', { name: 'Təchizatçı əlavə et' }).click();
     await page.getByRole('button', { name: 'Təchizatçı əlavə et' }).click();
     await sheet.getByLabel('Ad').fill('Arıçı');
@@ -54,12 +51,13 @@ test('goods are ordered, received and paid for', async ({ page }) => {
     await expect(page.getByText('Gözlənilən sifariş yoxdur')).toBeVisible();
     await tab('Bağlanmış');
     await expect(row('Arıçı')).toContainText('sifariş: 4 kq');
-    await tab('Ehtiyat');
+    await openPage(page, /^Anbar/);
     await expect(row('Bal')).toContainText('3,5 kq');
     await expect(row('Bal')).toContainText('20,00 ₼ / kq');
   });
 
   await test.step('the rest is paid later', async () => {
+    await openPage(page, 'Alış');
     await tab('Təchizatçılar');
     await expect(row('Arıçı')).toContainText('50,00 ₼');
     await row('Arıçı').getByRole('button', { name: 'Ödəniş yaz' }).click();

@@ -8,6 +8,7 @@ import { MoneyField, useMoney } from '@/components/admin/pos/money-field';
 import { Sale } from '@/components/admin/pos/sale';
 import { ShiftHistory, ShiftPanel, ShiftReport } from '@/components/admin/pos/shift';
 import { Gate, PageBody, cardClass, useUser } from '@/components/admin/shell';
+import { Tabs } from '@/components/admin/tabs';
 import { Button, ErrorText, Skeleton } from '@/components/ui';
 import { authed } from '@/lib/api';
 
@@ -43,21 +44,15 @@ function Register() {
     <PageBody
       title={t('title')}
       actions={
-        <div role="group" aria-label={t('title')} className="flex flex-wrap gap-2">
-          {tabs.map((key) => (
-            <Button
-              key={key}
-              variant={tab === key ? 'primary' : 'secondary'}
-              aria-pressed={tab === key}
-              onClick={() => {
-                setTab(key);
-                setClosed(null);
-              }}
-            >
-              {t(`tabs.${key}`)}
-            </Button>
-          ))}
-        </div>
+        <Tabs
+          label={t('title')}
+          options={tabs.map((key) => ({ key, label: t(`tabs.${key}`) }))}
+          value={tab}
+          onChange={(key) => {
+            setTab(key);
+            setClosed(null);
+          }}
+        />
       }
     >
       <ErrorText error={shift.error} />

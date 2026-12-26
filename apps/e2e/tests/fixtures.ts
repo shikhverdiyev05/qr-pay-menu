@@ -138,3 +138,17 @@ async function setUpTwoFactor(page: Page, email: string): Promise<void> {
   saveTotp(email, secret, step);
   await page.getByRole('button', { name: 'Aktiv et' }).click();
 }
+
+/** Opens a page from the menu, looking into the other half of the panel when it is not there. */
+export async function openPage(page: Page, name: string | RegExp): Promise<void> {
+  const nav = page.getByRole('navigation', { name: 'Bölmələr' });
+  await nav.getByRole('link').first().waitFor();
+  const link = nav.getByRole('link', {
+    name,
+    ...(typeof name === 'string' ? { exact: true } : {}),
+  });
+  if ((await link.count()) === 0) {
+    await nav.getByRole('button', { pressed: false }).click();
+  }
+  await link.click();
+}

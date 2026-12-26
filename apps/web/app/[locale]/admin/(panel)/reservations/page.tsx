@@ -13,6 +13,7 @@ import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import { Field } from '@/components/admin/auth-form';
 import { Gate, PageBody, cardClass } from '@/components/admin/shell';
+import { Tabs } from '@/components/admin/tabs';
 import { addDays, bakuToday } from '@/components/site/hours';
 import { Button, ErrorText, Notice, Sheet, Skeleton } from '@/components/ui';
 import { authed } from '@/lib/api';
@@ -75,13 +76,6 @@ function Reservations() {
   const byDate = new Map<string, ReservationView[]>();
   for (const r of list.data ?? []) byDate.set(r.date, [...(byDate.get(r.date) ?? []), r]);
 
-  const chip = (active: boolean) =>
-    `min-h-10 shrink-0 rounded-xl border px-3 text-sm font-semibold transition-colors ${
-      active
-        ? 'border-accent bg-accent text-on-accent'
-        : 'border-line bg-surface text-ink hover:border-ink'
-    }`;
-
   return (
     <PageBody
       title={t('title')}
@@ -91,41 +85,22 @@ function Reservations() {
         </Button>
       }
     >
-      <div className="grid gap-3">
-        <div
-          role="group"
-          aria-label={t('range')}
-          className="no-scrollbar flex gap-2 overflow-x-auto"
-        >
-          {RANGES.map((r) => (
-            <button
-              key={r.key}
-              type="button"
-              aria-pressed={range === r.key}
-              onClick={() => setRange(r.key)}
-              className={chip(range === r.key)}
-            >
-              {t(`ranges.${r.key}`)}
-            </button>
-          ))}
-        </div>
-        <div
-          role="group"
-          aria-label={t('statusFilter')}
-          className="no-scrollbar flex gap-2 overflow-x-auto"
-        >
-          {(['all', ...RESERVATION_STATUSES] as const).map((s) => (
-            <button
-              key={s}
-              type="button"
-              aria-pressed={status === s}
-              onClick={() => setStatus(s)}
-              className={chip(status === s)}
-            >
-              {t(`status.${s}`)}
-            </button>
-          ))}
-        </div>
+      <div className="flex flex-wrap gap-3">
+        <Tabs
+          label={t('range')}
+          options={RANGES.map(({ key }) => ({ key, label: t(`ranges.${key}`) }))}
+          value={range}
+          onChange={setRange}
+        />
+        <Tabs
+          label={t('statusFilter')}
+          options={(['all', ...RESERVATION_STATUSES] as const).map((key) => ({
+            key,
+            label: t(`status.${key}`),
+          }))}
+          value={status}
+          onChange={setStatus}
+        />
       </div>
 
       <ErrorText error={list.error ?? change.error} />

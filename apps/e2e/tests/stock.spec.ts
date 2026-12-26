@@ -1,4 +1,4 @@
-import { expect, signIn, test } from './fixtures';
+import { expect, openPage, signIn, test } from './fixtures';
 
 test('a sale takes the ingredients of its recipe out of stock', async ({ page }) => {
   await signIn(page, 'owner@demo.test');
@@ -8,7 +8,7 @@ test('a sale takes the ingredients of its recipe out of stock', async ({ page })
     page.getByRole('listitem').filter({ has: page.getByRole('heading', { name, exact: true }) });
 
   await test.step('ingredients arrive with their price', async () => {
-    await nav.getByRole('link', { name: /^Anbar/ }).click();
+    await openPage(page, /^Anbar/);
     for (const [name, unit, low, amount, paid] of [
       ['Un', 'g', '1', '10', '20'],
       ['Darçın', 'g', '', '0,5', '15'],
@@ -51,7 +51,7 @@ test('a sale takes the ingredients of its recipe out of stock', async ({ page })
   });
 
   await test.step('the kitchen starts a sale and the stock goes down', async () => {
-    await nav.getByRole('link', { name: 'Kassa', exact: true }).click();
+    await openPage(page, 'Kassa');
     await page.getByLabel('Kassadakı nağd pul (₼)').fill('0');
     await page.getByRole('button', { name: 'Növbəni aç' }).click();
     await page.getByRole('searchbox').fill('darçınlı');
@@ -62,7 +62,7 @@ test('a sale takes the ingredients of its recipe out of stock', async ({ page })
     await expect(sheet.getByRole('heading', { name: 'Satış tamamlandı' })).toBeVisible();
     await sheet.getByRole('button', { name: 'Yeni satış' }).click();
 
-    await nav.getByRole('link', { name: 'Mətbəx', exact: true }).click();
+    await openPage(page, 'Mətbəx');
     await page
       .getByRole('main')
       .getByRole('listitem')
@@ -73,7 +73,7 @@ test('a sale takes the ingredients of its recipe out of stock', async ({ page })
       .click();
     await expect(page.getByRole('button', { name: 'Hazırdır' }).first()).toBeVisible();
 
-    await nav.getByRole('link', { name: /^Anbar/ }).click();
+    await openPage(page, /^Anbar/);
     await expect(row('Un')).toContainText('9,9 kq');
     await page.getByRole('button', { name: 'Hərəkətlər' }).click();
     await expect(page.getByRole('listitem').filter({ hasText: 'Satış' }).first()).toContainText(
@@ -91,7 +91,7 @@ test('a sale takes the ingredients of its recipe out of stock', async ({ page })
   });
 
   await test.step('the shift is closed for the next test', async () => {
-    await nav.getByRole('link', { name: 'Kassa', exact: true }).click();
+    await openPage(page, 'Kassa');
     await page.getByRole('button', { name: 'Növbə', exact: true }).click();
     await page.getByRole('button', { name: 'Növbəni bağla' }).click();
     await sheet.getByLabel('Kassadakı nağd pul (₼)').fill('0');

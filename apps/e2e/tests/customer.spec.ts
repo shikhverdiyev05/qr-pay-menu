@@ -1,4 +1,4 @@
-import { expect, signIn, tableToken, tableUrl, test } from './fixtures';
+import { expect, openPage, signIn, tableToken, tableUrl, test } from './fixtures';
 
 test('a guest orders from the table and the staff serve and settle it live', async ({
   page: staff,
@@ -53,6 +53,8 @@ test('a guest orders from the table and the staff serve and settle it live', asy
       ['Hazırdır', 'Hazırdır'],
       ['Təqdim olundu', 'Təqdim olundu'],
     ] as const) {
+      // Nothing sticks out of the card at the width of a small laptop.
+      expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
       await card.getByRole('button', { name: button }).click();
       await expect(phone.getByRole('heading', { name: status, exact: true })).toBeVisible();
     }
@@ -145,7 +147,7 @@ test('a guest books a table on the site and the staff confirm it', async ({
 
   await signIn(staff, 'staff@demo.test');
   await expect(staff.getByText('Canlı', { exact: true })).toBeVisible();
-  await staff.getByRole('link', { name: /^Rezervasiyalar/ }).click();
+  await openPage(staff, /^Rezervasiyalar/);
   const card = staff.getByRole('listitem').filter({ hasText: code });
   await expect(card).toContainText('Nigar Əliyeva');
   await expect(card).toContainText('4 nəfər');

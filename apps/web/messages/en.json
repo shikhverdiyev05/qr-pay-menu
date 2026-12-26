@@ -263,7 +263,8 @@
       "low": "{count} running low",
       "finance": "Profit",
       "loyalty": "Bonuses",
-      "work": "Work hours"
+      "work": "Work hours",
+      "purchasing": "Purchasing"
     },
     "venues": {
       "title": "Venues",
@@ -517,8 +518,6 @@
         "daily_report_updated": "Daily report changed"
       }
     },
-    "groupPlatform": "Platform",
-    "groupVenue": "Venue",
     "platformName": "Platform",
     "platform": {
       "title": "Platform statistics",
@@ -689,9 +688,7 @@
       "tabs": {
         "ingredients": "On hand",
         "recipes": "Recipes",
-        "movements": "History",
-        "purchases": "Purchase orders",
-        "suppliers": "Suppliers"
+        "movements": "History"
       },
       "unit": {
         "g": "g",
@@ -945,6 +942,11 @@
       "payHint": "If the money comes out of the drawer, also record it as cash out under Register → Shift."
     },
     "purchasing": {
+      "title": "Purchasing",
+      "tabs": {
+        "purchases": "Purchase orders",
+        "suppliers": "Suppliers"
+      },
       "noSuppliers": "No suppliers yet",
       "noSuppliersText": "Add the place you buy from first, then write an order to it.",
       "toSuppliers": "Add a supplier",
@@ -1006,7 +1008,21 @@
       "adjustPlaceholder": "For example, an older debt",
       "payHint": "If the money comes out of the drawer, also record it as cash out under Register → Shift.",
       "debtHint": "Do not enter these payments as expenses: the profit counts ingredients at cost as they are sold."
-    }
+    },
+    "area": {
+      "daily": "Daily work",
+      "manage": "Management"
+    },
+    "section": {
+      "platform": "Platform",
+      "results": "Results",
+      "supply": "Supply",
+      "guests": "Menu and guests",
+      "venue": "Venue"
+    },
+    "areas": "Part of the panel",
+    "narrow": "Narrow the menu",
+    "widen": "Widen the menu"
   },
   "system": {
     "notFoundTitle": "Page not found",

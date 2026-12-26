@@ -93,7 +93,7 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
 
   return (
     <li
-      className={`grid gap-3 rounded-2xl bg-surface p-4 ${isNew ? 'border-2 border-accent' : 'border border-line'}`}
+      className={`grid grid-cols-[minmax(0,1fr)] gap-3 rounded-2xl bg-surface p-3 ${isNew ? 'border-2 border-accent' : 'border border-line'}`}
     >
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="text-lg font-bold">{order.tableName ?? t('takeaway')}</h3>
@@ -139,7 +139,7 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
       <div className="grid gap-2">
         {canAdvance && (
           <Button
-            className="w-full whitespace-nowrap"
+            className="w-full"
             disabled={change.isPending}
             onClick={() => change.mutate({ status: next })}
           >
@@ -149,7 +149,7 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
         {canSettle && (
           <Button
             variant={canAdvance ? 'secondary' : 'primary'}
-            className="w-full whitespace-nowrap"
+            className="w-full"
             disabled={change.isPending}
             onClick={() => setSettling(true)}
           >
@@ -159,7 +159,7 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
         {canSettle && hasPermission(role, 'order:discount') && (
           <Button
             variant="secondary"
-            className="w-full whitespace-nowrap"
+            className="w-full"
             disabled={change.isPending}
             onClick={() => {
               change.reset();
@@ -181,7 +181,7 @@ export function OrderCard({ order, role, now, onChanged, onConflict }: Props) {
         {canStop && (
           <Button
             variant="danger"
-            className="w-full whitespace-nowrap"
+            className="w-full"
             disabled={change.isPending}
             onClick={() => setStopping(true)}
           >

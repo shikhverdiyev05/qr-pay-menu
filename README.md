@@ -200,12 +200,12 @@ satılan məhsullar və ən gəlirli masalar. CSV ilə Excel-ə ixrac.
 
 **Rollar**
 
-| Rol              | Nə edə bilər                                                                                                                                                 |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| İşçi             | Sifarişləri görür, statusunu dəyişir, nağd və POS ödənişini qeyd edir, kassada işləyir, rezervasiyaları idarə edir, iş saatını qeyd edir                     |
-| Menecer          | Üstəlik menyu, anbar, reseptlər və alışlar, bonus proqramı, işçilərin iş saatları, masalar və QR kodlar, sifariş ləğvi, endirim, statistika, növbə tarixçəsi |
-| Sahib            | Üstəlik xərclər və mənfəət, əməkhaqqı, işçilər, məkan və saytın ayarları, ödəniş, pulun qaytarılması, audit jurnalı                                          |
-| Platforma admini | Məkan yaradır, bütün məkanların statistikasına baxır                                                                                                         |
+| Rol              | Nə edə bilər                                                                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| İşçi             | Sifarişləri görür, statusunu dəyişir, nağd və POS ödənişini qeyd edir, kassada işləyir, rezervasiyaları idarə edir, iş saatını qeyd edir         |
+| Menecer          | Üstəlik menyu, bonus proqramı, işçilərin iş saatları, masalar və QR kodlar, sifariş ləğvi, endirim, statistika, növbə tarixçəsi                  |
+| Sahib            | Üstəlik anbar, reseptlər və alışlar, xərclər və mənfəət, əməkhaqqı, işçilər, məkan və saytın ayarları, ödəniş, pulun qaytarılması, audit jurnalı |
+| Platforma admini | Məkan yaradır, bütün məkanların statistikasına baxır                                                                                             |
 
 ## 🔒 Təhlükəsizlik
 
