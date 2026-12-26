@@ -1167,6 +1167,8 @@
       "code": "Code",
       "when": "When",
       "another": "Make another booking"
-    }
+    },
+    "pause": "Pause the pictures",
+    "play": "Play the pictures"
   }
 }

@@ -51,7 +51,12 @@ test('the owner sets up the daily report and sees what it says', async ({ page, 
   await expect(report.getByLabel('E-poçt ünvanı')).toHaveValue('owner@demo.test');
   await report.getByLabel('Hər gün göndər').check();
   await report.getByLabel('E-poçt ünvanı').fill('owner@demo.test, partner@demo.test');
+  // The button is also off while saving, so wait for the answer before leaving the page.
+  const saved = page.waitForResponse(
+    (r) => r.url().endsWith('/daily-report') && r.request().method() !== 'GET' && r.ok(),
+  );
   await report.getByRole('button', { name: 'Yadda saxla' }).click();
+  await saved;
   await expect(report.getByRole('button', { name: 'Yadda saxla' })).toBeDisabled();
   await page.reload();
   await expect(report.getByLabel('Hər gün göndər')).toBeChecked();

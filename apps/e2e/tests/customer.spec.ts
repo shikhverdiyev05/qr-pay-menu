@@ -156,3 +156,24 @@ test('a guest books a table on the site and the staff confirm it', async ({
   await expect(card).toContainText('Təsdiqlənib');
   await expect(card.getByRole('button', { name: 'Gəldi' })).toBeVisible();
 });
+
+test('a category tapped on the phone menu is chosen at once and read from its beginning', async ({
+  openPhone,
+}) => {
+  const phone = await openPhone();
+  await phone.goto(tableUrl('Masa 2'));
+  const strip = phone.getByRole('navigation', { name: 'Kateqoriyalar' });
+  await strip.getByRole('link', { name: 'Desertlər' }).click();
+  const chosen = strip.locator('[aria-current]');
+  await expect(chosen).toHaveText('Desertlər');
+  // The row brings the choice to the middle without stopping the page on its way.
+  await expect(chosen).toBeInViewport({ ratio: 1 });
+  await expect
+    .poll(async () => {
+      const bar = await strip.boundingBox();
+      const heading = await phone.getByRole('heading', { name: 'Desertlər' }).boundingBox();
+      return bar && heading ? Math.round(heading.y - bar.y - bar.height) : null;
+    })
+    .toBeLessThan(40);
+  await expect(chosen).toHaveText('Desertlər');
+});
