@@ -10,7 +10,6 @@ import {
 } from '@qrpay/shared';
 import { useQuery } from '@tanstack/react-query';
 import {
-  ChevronDown,
   Clock,
   Coffee,
   Croissant,
@@ -23,18 +22,23 @@ import {
   Wheat,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useMenu } from '@/components/customer/hooks';
 import { LanguageSwitch } from '@/components/language-switch';
+import { Reveal } from '@/components/reveal';
+import { ScrollRow } from '@/components/scroll-row';
 import { ThemeSwitch } from '@/components/theme-switch';
 import { Button, Skeleton } from '@/components/ui';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { LEGAL_SLUGS } from '@/lib/legal/slugs';
-import { groupHours, isAlwaysOpen, isOpenNow } from './hours';
+import { motionAllowed, useActiveSection, useOnScroll } from '@/lib/motion';
+import { Hero } from './hero';
+import { groupHours } from './hours';
 import { ReservationForm } from './reservation-form';
 
 const SECTIONS = ['menu', 'about', 'reserve', 'visit'] as const;
+const IDS = ['top', ...SECTIONS] as const;
 const shell = 'mx-auto w-full max-w-6xl px-4 sm:px-6';
 
 const useVenueInfo = (slug: string) =>
@@ -44,6 +48,22 @@ const useVenueInfo = (slug: string) =>
     staleTime: 5 * 60_000,
   });
 
+/** One from each category in turn, so the choice shows everything the place makes. */
+function pickFavourites(menu: MenuView | undefined): MenuItemView[] {
+  const rows = (menu?.categories ?? []).map((c) => {
+    const items = [...c.items, ...c.subcategories.flatMap((s) => s.items)].filter(
+      (i) => i.imageUrl && i.inStock,
+    );
+    // A latte makes the best first picture of a coffee house.
+    const latte = items.findIndex((i) => /^latte$/i.test(i.name.en ?? ''));
+    return latte > 0 ? [...items.splice(latte, 1), ...items] : items;
+  });
+  const longest = Math.max(0, ...rows.map((r) => r.length));
+  return Array.from({ length: longest }, (_, n) => rows.flatMap((r) => r[n] ?? []))
+    .flat()
+    .slice(0, 10);
+}
+
 /** The venue's own public site: what it serves, its prices, where it is and when it is open. */
 export function CoffeeSite({ slug, fallbackName }: { slug: string; fallbackName: string }) {
   const venue = useVenueInfo(slug);
@@ -51,20 +71,22 @@ export function CoffeeSite({ slug, fallbackName }: { slug: string; fallbackName:
   const name = venue.data?.name ?? fallbackName;
   const items = menu.data ? menuItemsOf(menu.data) : [];
   const pictured = items.filter((i) => i.imageUrl && i.inStock);
-  const hero = pictured.find((i) => /^latte$/i.test(i.name.en ?? '')) ?? pictured.at(0) ?? null;
+  const favourites = pickFavourites(menu.data);
 
   return (
     <div className="min-h-dvh">
       <SiteHeader name={name} logoUrl={venue.data?.logoUrl ?? null} />
       <main>
-        <Hero name={name} imageUrl={hero?.imageUrl ?? null} venue={venue.data} />
+        <Hero name={name} items={favourites.slice(0, 4)} venue={venue.data} />
+        <Band items={items} />
         <Features />
-        <Popular items={pictured.slice(0, 4)} loading={menu.isPending} />
+        <Popular items={favourites} loading={menu.isPending} />
         <MenuSection menu={menu.data} error={menu.isError} retry={() => void menu.refetch()} />
         <About
           name={name}
           text={venue.data?.about ?? null}
-          imageUrl={pictured.at(5)?.imageUrl ?? hero?.imageUrl ?? null}
+          imageUrl={pictured.at(5)?.imageUrl ?? pictured.at(0)?.imageUrl ?? null}
+          detailUrl={favourites.at(-1)?.imageUrl ?? null}
           itemCount={items.length}
           categoryCount={menu.data?.categories.length ?? 0}
         />
@@ -93,23 +115,11 @@ function Logo({ name, logoUrl }: { name: string; logoUrl: string | null }) {
 
 function SiteHeader({ name, logoUrl }: { name: string; logoUrl: string | null }) {
   const t = useTranslations('site.nav');
-  const [active, setActive] = useState<string | null>(null);
-
-  // Underlines the section in view, like the reference site.
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const seen = entries.filter((e) => e.isIntersecting).at(0);
-        if (seen) setActive(seen.target.id);
-      },
-      { rootMargin: '-45% 0px -50% 0px' },
-    );
-    for (const id of ['top', ...SECTIONS]) {
-      const element = document.getElementById(id);
-      if (element) observer.observe(element);
-    }
-    return () => observer.disconnect();
-  }, []);
+  const reserve = useTranslations('site');
+  const [active, pick] = useActiveSection(IDS, 180);
+  // Clear over the first picture, a solid bar once the page moves.
+  const [isSolid, setSolid] = useState(false);
+  useOnScroll(() => setSolid(scrollY > 48));
 
   const links = (
     <>
@@ -118,12 +128,14 @@ function SiteHeader({ name, logoUrl }: { name: string; logoUrl: string | null })
           key={id}
           href={`#${id}`}
           aria-current={active === id ? 'true' : undefined}
-          className="relative inline-flex min-h-11 shrink-0 items-center px-1 text-[15px] font-medium text-ink transition-colors hover:text-brand aria-[current]:text-brand"
+          data-active={active === id}
+          onClick={() => pick(id)}
+          className={`relative inline-flex min-h-11 shrink-0 items-center px-1 text-[15px] font-medium transition-colors ${isSolid ? 'text-ink hover:text-brand aria-[current]:text-brand' : 'text-white hover:text-[#e2b88c]'}`}
         >
           {t(id === 'top' ? 'home' : id)}
           <span
             aria-hidden
-            className={`absolute inset-x-1 bottom-2 h-0.5 rounded-full bg-brand transition-opacity ${active === id ? 'opacity-100' : 'opacity-0'}`}
+            className={`absolute inset-x-1 bottom-2 h-0.5 rounded-full transition-transform duration-300 ${isSolid ? 'bg-brand' : 'bg-[#e2b88c]'} ${active === id ? '' : 'scale-x-0'}`}
           />
         </a>
       ))}
@@ -131,111 +143,35 @@ function SiteHeader({ name, logoUrl }: { name: string; logoUrl: string | null })
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-header/90 backdrop-blur">
+    <header
+      className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${isSolid ? 'border-line bg-header/90 shadow-sm shadow-ink/5 backdrop-blur' : 'on-dark border-transparent bg-origin-border bg-linear-to-b from-black/55 to-transparent text-white'}`}
+    >
       <div className={`${shell} flex h-16 items-center justify-between gap-4`}>
         <Logo name={name} logoUrl={logoUrl} />
         <nav aria-label={t('label')} className="hidden items-center gap-6 md:flex">
           {links}
         </nav>
         <div className="flex shrink-0 items-center gap-2">
+          <a
+            href="#reserve"
+            className={`hidden min-h-11 items-center rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90 lg:inline-flex ${isSolid ? '' : 'invisible opacity-0'}`}
+          >
+            {reserve('heroReserve')}
+          </a>
           <LanguageSwitch />
           <ThemeSwitch />
         </div>
       </div>
+      {/* On phones the links come with the solid bar, so the first screen is all picture. */}
       <nav
         aria-label={t('label')}
-        className="no-scrollbar flex gap-5 overflow-x-auto border-t border-line px-4 md:hidden"
+        className={`overflow-hidden transition-[height,visibility] duration-300 md:hidden ${isSolid ? 'h-11' : 'invisible h-0'}`}
       >
-        {links}
+        <ScrollRow active={active} className="gap-5 px-4">
+          {links}
+        </ScrollRow>
       </nav>
     </header>
-  );
-}
-
-function OpenBadge({ venue }: { venue: PublicVenueView | undefined }) {
-  const t = useTranslations('site');
-  // The time is the visitor's, so it is only known in the browser.
-  const [open, setOpen] = useState<boolean | null>(null);
-  useEffect(() => {
-    if (venue) setOpen(venue.status === 'active' && isOpenNow(venue.workingHours));
-  }, [venue]);
-  if (!venue || open === null) return null;
-  const label = open
-    ? isAlwaysOpen(venue.workingHours)
-      ? t('alwaysOpen')
-      : t('openNow')
-    : t('closedNow');
-  return (
-    <span className="inline-flex items-center gap-2 rounded-md bg-black/35 px-3 py-1 text-sm font-medium text-white ring-1 ring-white/20 backdrop-blur">
-      <span
-        aria-hidden
-        className={`size-2 rounded-full ${open ? 'bg-emerald-400' : 'bg-red-400'}`}
-      />
-      {label}
-    </span>
-  );
-}
-
-function Hero({
-  name,
-  imageUrl,
-  venue,
-}: {
-  name: string;
-  imageUrl: string | null;
-  venue: PublicVenueView | undefined;
-}) {
-  const t = useTranslations('site');
-  return (
-    <section
-      id="top"
-      className="relative isolate flex min-h-[calc(100svh-7rem)] items-center overflow-hidden bg-[#2c1810] text-[#fffdf9] md:min-h-[calc(100svh-4rem)]"
-    >
-      {imageUrl && (
-        <img
-          src={imageUrl}
-          alt=""
-          className="hero-zoom absolute inset-0 -z-20 size-full object-cover"
-        />
-      )}
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(44,24,16,0.55),rgba(20,10,6,0.85))]"
-      />
-      <div className={`${shell} grid gap-6 py-20`}>
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-md border border-[#d4a373]/60 bg-black/25 px-3 py-1 text-xs font-bold tracking-[0.18em] text-[#d4a373] uppercase">
-            {t('heroEyebrow', { name })}
-          </span>
-          <OpenBadge venue={venue} />
-        </div>
-        <h1 className="max-w-3xl text-4xl leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-          {t('heroTitle')}
-        </h1>
-        <p className="max-w-xl text-lg text-[#f4ede4]/85">{t('heroText')}</p>
-        <div className="flex flex-wrap gap-3 pt-2">
-          <a
-            href="#menu"
-            className="inline-flex min-h-12 items-center rounded-xl bg-[#d4a373] px-6 font-semibold text-[#2c1810] transition hover:bg-[#e2b88c]"
-          >
-            {t('heroMenu')}
-          </a>
-          <a
-            href="#reserve"
-            className="inline-flex min-h-12 items-center rounded-xl border border-white/40 bg-black/25 px-6 font-semibold text-white backdrop-blur transition hover:bg-black/45"
-          >
-            {t('heroReserve')}
-          </a>
-        </div>
-      </div>
-      <a
-        href="#features"
-        className="absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-xs font-semibold tracking-[0.18em] text-white/70 uppercase sm:flex"
-      >
-        {t('scroll')}
-        <ChevronDown size={16} className="animate-bounce" aria-hidden />
-      </a>
-    </section>
   );
 }
 
@@ -255,15 +191,70 @@ function SectionHead({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
+    <Reveal className="flex flex-wrap items-end justify-between gap-4">
       <div className="grid max-w-2xl gap-3">
         <Eyebrow>{eyebrow}</Eyebrow>
         <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">{title}</h2>
         {text && <p className="text-lg text-muted">{text}</p>}
       </div>
       {action}
+    </Reveal>
+  );
+}
+
+/** What is on the menu, passing by as the page moves. It says nothing the menu does not. */
+function Band({ items }: { items: MenuItemView[] }) {
+  const locale = useLocale();
+  const row = useRef<HTMLDivElement>(null);
+  useOnScroll(() => {
+    const top = row.current?.parentElement?.getBoundingClientRect().top;
+    if (!row.current || top === undefined || !motionAllowed()) return;
+    row.current.style.transform = `translateX(${(top - innerHeight) * 0.45}px)`;
+  });
+  if (items.length === 0) return null;
+  return (
+    <div
+      aria-hidden
+      className="overflow-hidden border-b border-line bg-header py-5 text-2xl font-bold tracking-tight whitespace-nowrap text-ink/75 sm:text-3xl"
+    >
+      <div ref={row} className="flex w-max items-center gap-6 pl-4 will-change-transform">
+        {items.slice(0, 24).map((item) => (
+          <span key={item.id} className="flex items-center gap-6">
+            {pickText(item.name, locale)}
+            <Coffee size={22} className="text-brand" />
+          </span>
+        ))}
+      </div>
     </div>
   );
+}
+
+/** Counts up to a number the first time it is seen. */
+function CountUp({ to, suffix }: { to: number; suffix: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || !motionAllowed()) return;
+    let frame = 0;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      observer.disconnect();
+      const start = performance.now();
+      const tick = (now: number) => {
+        const part = Math.min(1, (now - start) / 1100);
+        element.textContent = `${Math.round(to * (1 - (1 - part) ** 3))}${suffix}`;
+        if (part < 1) frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [to, suffix]);
+  // One text node: the counter writes it, and React has nothing to change inside.
+  return <span ref={ref}>{`${to}${suffix}`}</span>;
 }
 
 function Features() {
@@ -275,18 +266,17 @@ function Features() {
   ];
   return (
     <section id="features" className={`${shell} -mt-px py-16 sm:py-20`}>
-      <ul className="grid gap-4 md:grid-cols-3">
-        {features.map(({ icon: Icon, title, text }) => (
-          <li
-            key={title}
-            className="grid content-start gap-3 rounded-3xl border border-line bg-surface p-6 shadow-sm shadow-ink/5"
-          >
-            <span className="grid size-12 place-items-center rounded-2xl bg-header text-brand">
-              <Icon size={24} aria-hidden />
-            </span>
-            <h3 className="text-lg font-bold">{title}</h3>
-            <p className="text-muted">{text}</p>
-          </li>
+      <ul className="grid gap-3 md:grid-cols-3 md:gap-4">
+        {features.map(({ icon: Icon, title, text }, i) => (
+          <Reveal as="li" key={title} delay={i * 110}>
+            <div className="group grid h-full grid-cols-[auto_minmax(0,1fr)] content-start gap-x-4 gap-y-1 rounded-3xl border border-line bg-surface p-4 md:grid-cols-1 md:gap-3 md:p-6 shadow-sm shadow-ink/5 transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-ink/10">
+              <span className="row-span-2 grid size-12 place-items-center rounded-2xl bg-header text-brand transition md:row-span-1 duration-300 group-hover:scale-110 group-hover:bg-brand group-hover:text-surface">
+                <Icon size={24} aria-hidden />
+              </span>
+              <h3 className="text-lg font-bold">{title}</h3>
+              <p className="text-sm text-muted md:text-base">{text}</p>
+            </div>
+          </Reveal>
         ))}
       </ul>
     </section>
@@ -298,7 +288,7 @@ function Popular({ items, loading }: { items: MenuItemView[]; loading: boolean }
   const locale = useLocale();
   if (!loading && items.length === 0) return null;
   return (
-    <section className={`${shell} grid gap-8 pb-16 sm:pb-20`}>
+    <section className={`${shell} grid grid-cols-[minmax(0,1fr)] gap-8 pb-16 sm:pb-20`}>
       <SectionHead
         eyebrow={t('popularEyebrow')}
         title={t('popularTitle')}
@@ -314,32 +304,43 @@ function Popular({ items, loading }: { items: MenuItemView[]; loading: boolean }
       {loading ? (
         <Skeleton />
       ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-          {items.map((item) => (
-            <li
+        <ScrollRow
+          role="list"
+          className="-mx-4 snap-x snap-mandatory scroll-px-4 gap-4 px-4 pt-1 pb-4 sm:mx-0 sm:scroll-px-0 sm:gap-5 sm:px-0"
+        >
+          {items.map((item, i) => (
+            <div
               key={item.id}
-              className="group overflow-hidden rounded-3xl border border-line bg-surface shadow-sm shadow-ink/5"
+              role="listitem"
+              className="w-[70%] shrink-0 snap-start sm:w-[17.5rem]"
             >
-              <div className="aspect-[4/3] overflow-hidden bg-header">
-                <img
-                  src={item.imageUrl ?? ''}
-                  alt=""
-                  loading="lazy"
-                  className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              </div>
-              <div className="grid gap-1 p-4">
-                <h3 className="font-bold sm:text-lg">{pickText(item.name, locale)}</h3>
-                {item.description && (
-                  <p className="line-clamp-2 text-sm text-muted">
-                    {pickText(item.description, locale)}
-                  </p>
-                )}
-                <p className="pt-1 font-bold text-brand tabular-nums">{formatMoney(item.price)}</p>
-              </div>
-            </li>
+              <Reveal delay={Math.min(i, 4) * 90} className="h-full">
+                <a
+                  href="#menu"
+                  className="group relative block h-full overflow-hidden rounded-3xl bg-[#2c1810] text-[#fffdf9] shadow-md shadow-ink/10"
+                >
+                  <img
+                    src={item.imageUrl ?? ''}
+                    alt=""
+                    loading="lazy"
+                    className="aspect-[4/5] w-full object-cover transition-transform duration-700 group-hover:scale-108"
+                  />
+                  <span className="absolute top-3 right-3 rounded-md bg-[#fffdf9] px-2.5 py-1 text-sm font-bold text-[#2c1810] tabular-nums shadow">
+                    {formatMoney(item.price)}
+                  </span>
+                  <span className="absolute inset-x-0 bottom-0 grid gap-1 bg-linear-to-t from-[#140a06] via-[#140a06]/80 to-transparent p-4 pt-16">
+                    <span className="text-xl font-bold">{pickText(item.name, locale)}</span>
+                    {item.description && (
+                      <span className="line-clamp-2 text-sm text-[#f4ede4]/85">
+                        {pickText(item.description, locale)}
+                      </span>
+                    )}
+                  </span>
+                </a>
+              </Reveal>
+            </div>
           ))}
-        </ul>
+        </ScrollRow>
       )}
     </section>
   );
@@ -359,10 +360,17 @@ function MenuSection({
   const [chosen, setChosen] = useState<string | null>(null);
   const categories = menu?.categories ?? [];
   const category = categories.find((c) => c.id === chosen) ?? categories.at(0);
+  const list = useRef<HTMLDivElement>(null);
+  /** From deep inside a long list, the new one is shown from its beginning. */
+  const choose = (id: string) => {
+    setChosen(id);
+    const top = list.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0) list.current?.scrollIntoView();
+  };
 
   return (
     <section id="menu" className="scroll-mt-28 border-y border-line bg-header/60 py-16 sm:py-20">
-      <div className={`${shell} grid gap-8`}>
+      <div className={`${shell} grid grid-cols-[minmax(0,1fr)] gap-8`}>
         <SectionHead eyebrow={t('menuEyebrow')} title={t('menuTitle')} text={t('menuText')} />
         {error ? (
           <div className="grid justify-items-start gap-3">
@@ -375,26 +383,36 @@ function MenuSection({
           <Skeleton />
         ) : (
           <>
-            <div
-              role="tablist"
-              aria-label={t('menuTitle')}
-              className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
-            >
-              {categories.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={c.id === category?.id}
-                  onClick={() => setChosen(c.id)}
-                  className="min-h-11 shrink-0 rounded-xl border border-line bg-surface px-4 font-semibold text-ink transition-colors hover:border-brand aria-selected:border-accent aria-selected:bg-accent aria-selected:text-on-accent"
-                >
-                  {pickText(c.name, locale)}
-                </button>
-              ))}
+            {/* Stays in reach while a long list is read. */}
+            <div className="sticky top-27 z-10 -mx-4 bg-[color-mix(in_srgb,var(--header)_60%,var(--bg))] py-2 md:top-16 sm:mx-0">
+              <ScrollRow
+                role="tablist"
+                aria-label={t('menuTitle')}
+                active={category?.id}
+                className="gap-2 px-4 sm:px-0"
+              >
+                {categories.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={c.id === category?.id}
+                    data-active={c.id === category?.id}
+                    onClick={() => choose(c.id)}
+                    className="min-h-11 shrink-0 rounded-xl border border-line bg-surface px-4 font-semibold text-ink transition-colors duration-300 hover:border-brand aria-selected:border-accent aria-selected:bg-accent aria-selected:text-on-accent"
+                  >
+                    {pickText(c.name, locale)}
+                  </button>
+                ))}
+              </ScrollRow>
             </div>
             {category && (
-              <div role="tabpanel" className="grid gap-10">
+              <div
+                key={category.id}
+                ref={list}
+                role="tabpanel"
+                className="panel-in grid scroll-mt-48 gap-10 md:scroll-mt-36"
+              >
                 {category.items.length > 0 && <PriceList items={category.items} />}
                 {category.subcategories.map((sub) => (
                   <div key={sub.id} className="grid gap-4">
@@ -423,11 +441,16 @@ function PriceList({ items }: { items: MenuItemView[] }) {
       {items.map((item) => (
         <li
           key={item.id}
-          className={`flex gap-4 rounded-2xl p-3 transition-colors hover:bg-surface ${item.inStock ? '' : 'opacity-60'}`}
+          className={`group flex gap-4 rounded-2xl p-3 transition-colors hover:bg-surface ${item.inStock ? '' : 'opacity-60'}`}
         >
-          <span className="size-16 shrink-0 overflow-hidden rounded-xl bg-surface ring-1 ring-line">
+          <span className="size-20 shrink-0 overflow-hidden rounded-xl bg-surface ring-1 ring-line">
             {item.imageUrl ? (
-              <img src={item.imageUrl} alt="" loading="lazy" className="size-full object-cover" />
+              <img
+                src={item.imageUrl}
+                alt=""
+                loading="lazy"
+                className="size-full object-cover transition-transform duration-500 group-hover:scale-110"
+              />
             ) : (
               <Coffee size={22} className="m-auto h-full text-line" aria-hidden />
             )}
@@ -444,7 +467,9 @@ function PriceList({ items }: { items: MenuItemView[] }) {
               </span>
             </span>
             {item.description && (
-              <span className="text-sm text-muted">{pickText(item.description, locale)}</span>
+              <span className="text-sm text-muted max-sm:line-clamp-2">
+                {pickText(item.description, locale)}
+              </span>
             )}
           </span>
         </li>
@@ -457,37 +482,41 @@ function About({
   name,
   text,
   imageUrl,
+  detailUrl,
   itemCount,
   categoryCount,
 }: {
   name: string;
   text: string | null;
   imageUrl: string | null;
+  detailUrl: string | null;
   itemCount: number;
   categoryCount: number;
 }) {
   const t = useTranslations('site');
   const stats = [
-    { value: itemCount ? `${itemCount}+` : '—', label: t('statItems') },
-    { value: categoryCount || '—', label: t('statCategories') },
-    { value: '100%', label: t('statFresh') },
+    { value: itemCount, suffix: '+', label: t('statItems') },
+    { value: categoryCount, suffix: '', label: t('statCategories') },
+    { value: 100, suffix: '%', label: t('statFresh') },
   ];
   return (
     <section
       id="about"
       className={`${shell} grid scroll-mt-28 items-center gap-10 py-16 sm:py-24 lg:grid-cols-2`}
     >
-      <div className="relative order-last lg:order-first">
+      <Reveal className="relative order-last pb-14 sm:pr-14 lg:order-first">
         <div className="aspect-[4/3] overflow-hidden rounded-3xl bg-header ring-1 ring-line">
           {imageUrl && (
             <img src={imageUrl} alt="" loading="lazy" className="size-full object-cover" />
           )}
         </div>
-        <div className="absolute -right-2 -bottom-6 hidden rounded-3xl border border-line bg-surface p-5 shadow-lg shadow-ink/10 sm:block">
-          <Coffee size={28} className="text-brand" aria-hidden />
-        </div>
-      </div>
-      <div className="grid gap-5">
+        {detailUrl && (
+          <div className="absolute right-3 bottom-0 aspect-square w-2/5 overflow-hidden rounded-3xl border-4 border-bg shadow-xl shadow-ink/20 sm:right-0">
+            <img src={detailUrl} alt="" loading="lazy" className="size-full object-cover" />
+          </div>
+        )}
+      </Reveal>
+      <Reveal delay={120} className="grid gap-5">
         <Eyebrow>{t('aboutEyebrow')}</Eyebrow>
         <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
           {t('aboutTitle')}
@@ -497,12 +526,14 @@ function About({
           {stats.map((s) => (
             <div key={s.label} className="rounded-2xl border border-line bg-surface p-4">
               <dt className="sr-only">{s.label}</dt>
-              <dd className="text-2xl font-bold text-brand tabular-nums">{s.value}</dd>
+              <dd className="text-2xl font-bold text-brand tabular-nums">
+                {s.value > 0 ? <CountUp to={s.value} suffix={s.suffix} /> : '—'}
+              </dd>
               <dd className="text-sm text-muted">{s.label}</dd>
             </div>
           ))}
         </dl>
-      </div>
+      </Reveal>
     </section>
   );
 }
@@ -513,7 +544,7 @@ function Reserve({ slug, venue }: { slug: string; venue: PublicVenueView | undef
     'inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 px-4 text-sm font-semibold transition hover:bg-white/10';
   return (
     <section id="reserve" className={`${shell} scroll-mt-28 pb-16 sm:pb-24`}>
-      <div className="relative isolate grid gap-10 overflow-hidden rounded-3xl bg-[#2c1810] px-5 py-10 text-[#fffdf9] sm:px-10 sm:py-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center">
+      <Reveal className="on-dark relative isolate grid gap-10 overflow-hidden rounded-3xl bg-[#2c1810] px-5 py-10 text-[#fffdf9] sm:px-10 sm:py-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center">
         <Coffee
           aria-hidden
           size={260}
@@ -546,7 +577,7 @@ function Reserve({ slug, venue }: { slug: string; venue: PublicVenueView | undef
           )}
         </div>
         {venue ? <ReservationForm slug={slug} venue={venue} /> : <Skeleton />}
-      </div>
+      </Reveal>
     </section>
   );
 }
@@ -585,7 +616,7 @@ function Visit({ venue }: { venue: PublicVenueView | undefined }) {
           <Skeleton />
         ) : (
           <div className="grid gap-4 md:grid-cols-3">
-            <div className={card}>
+            <Reveal delay={0} className={card}>
               <h3 className={title}>
                 <span className={icon}>
                   <MapPin size={20} aria-hidden />
@@ -607,8 +638,8 @@ function Visit({ venue }: { venue: PublicVenueView | undefined }) {
                   {t('directions')} →
                 </a>
               )}
-            </div>
-            <div className={card}>
+            </Reveal>
+            <Reveal delay={110} className={card}>
               <h3 className={title}>
                 <span className={icon}>
                   <Clock size={20} aria-hidden />
@@ -616,8 +647,8 @@ function Visit({ venue }: { venue: PublicVenueView | undefined }) {
                 {t('hours')}
               </h3>
               <HoursList hours={venue.workingHours} />
-            </div>
-            <div className={card}>
+            </Reveal>
+            <Reveal delay={220} className={card}>
               <h3 className={title}>
                 <span className={icon}>
                   <Phone size={20} aria-hidden />
@@ -625,7 +656,7 @@ function Visit({ venue }: { venue: PublicVenueView | undefined }) {
                 {t('contact')}
               </h3>
               <ContactLines venue={venue} />
-            </div>
+            </Reveal>
           </div>
         )}
         <div className="flex items-start gap-4 rounded-3xl border border-dashed border-brand/50 p-5">
@@ -655,7 +686,14 @@ function ContactLines({ venue }: { venue: PublicVenueView }) {
       href: `https://instagram.com/${venue.instagram}`,
     },
   ].filter((line) => !!line);
-  if (lines.length === 0) return <p className="text-muted">{venue.address ?? venue.name}</p>;
+  // The address has its own card, so without a phone or e-mail the form is the way to write.
+  if (lines.length === 0) {
+    return (
+      <a href="#reserve" className="font-semibold text-brand hover:underline">
+        {t('heroReserve')} →
+      </a>
+    );
+  }
   return (
     <dl className="grid gap-3">
       {lines.map((line) => (
@@ -678,8 +716,8 @@ function SiteFooter({ name, venue }: { name: string; venue: PublicVenueView | un
   const heading = 'text-sm font-bold tracking-[0.14em] uppercase';
   return (
     <footer className="border-t border-line bg-header">
-      <div className={`${shell} grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4`}>
-        <div className="grid content-start gap-4">
+      <div className={`${shell} grid grid-cols-2 gap-10 py-12 lg:grid-cols-4`}>
+        <div className="col-span-2 grid content-start gap-4 sm:col-span-1">
           <Logo name={name} logoUrl={venue?.logoUrl ?? null} />
           <p className="text-sm text-muted">{t('footerText')}</p>
           {venue?.instagram && (
@@ -702,7 +740,8 @@ function SiteFooter({ name, venue }: { name: string; venue: PublicVenueView | un
             </a>
           ))}
         </nav>
-        <div className="grid content-start gap-3 text-sm">
+        {/* On a phone the hours stand right above, in their own card. */}
+        <div className="hidden content-start gap-3 text-sm sm:grid">
           <p className={heading}>{t('hours')}</p>
           {venue && <HoursList hours={venue.workingHours} />}
         </div>

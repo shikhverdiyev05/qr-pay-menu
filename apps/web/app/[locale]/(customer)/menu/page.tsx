@@ -9,15 +9,18 @@ import {
 } from '@qrpay/shared';
 import { Coffee, Plus, ReceiptText, Search, ShoppingBag } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useMenu } from '@/components/customer/hooks';
 import { ItemSheet } from '@/components/customer/item-sheet';
 import { CustomerShell } from '@/components/customer/shell';
 import { LanguageSwitch } from '@/components/language-switch';
+import { Reveal } from '@/components/reveal';
+import { ScrollRow } from '@/components/scroll-row';
 import { ThemeSwitch } from '@/components/theme-switch';
 import { LegalLinks } from '@/components/legal-links';
 import { Button, Notice, Skeleton, useErrorText } from '@/components/ui';
 import { Link } from '@/i18n/navigation';
+import { useActiveSection } from '@/lib/motion';
 import { useCart } from '@/stores/cart';
 
 export default function MenuPage() {
@@ -49,7 +52,8 @@ function Menu({ session }: { session: TableSessionView }) {
 
   return (
     <>
-      <header className="sticky top-0 z-20 border-b border-line bg-header/95 backdrop-blur">
+      {/* Leaves with the page: on a phone the dishes need the room, and the categories stay. */}
+      <header className="border-b border-line bg-header">
         <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:gap-3">
           {session.venue.logoUrl ? (
             <img
@@ -104,7 +108,7 @@ function Menu({ session }: { session: TableSessionView }) {
       )}
       <main className="mx-auto grid max-w-6xl gap-10 px-4 pt-4 pb-10">
         {categories.map((category) => (
-          <section key={category.id} id={`c-${category.id}`} className="scroll-mt-36">
+          <section key={category.id} id={`c-${category.id}`} className="scroll-mt-20">
             <h2 className="mb-4 text-2xl font-bold">{pickText(category.name, locale)}</h2>
             {category.items.length > 0 && (
               <ItemGrid items={category.items} tag={null} onPick={setItem} />
@@ -125,10 +129,12 @@ function Menu({ session }: { session: TableSessionView }) {
         ))}
       </main>
       {count > 0 && (
-        <div className="sticky bottom-0 z-10 mx-auto max-w-2xl p-4">
+        <div className="notice-pop sticky bottom-0 z-10 mx-auto max-w-2xl p-4">
           <Link
+            // A new key plays the little jump again whenever something is added.
+            key={count}
             href="/cart"
-            className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-accent font-semibold text-on-accent shadow-lg"
+            className="bump flex min-h-14 items-center justify-center gap-2 rounded-xl bg-accent font-semibold text-on-accent shadow-lg shadow-ink/25"
           >
             <ShoppingBag size={20} /> {t('openCart', { count })}
           </Link>
@@ -154,13 +160,13 @@ function ItemGrid({
   const locale = useLocale();
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-      {items.map((i) => (
-        <li key={i.id}>
+      {items.map((i, index) => (
+        <Reveal as="li" key={i.id} delay={(index % 4) * 60}>
           <button
             type="button"
             onClick={() => onPick(i)}
             disabled={!i.inStock}
-            className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-line bg-surface text-left transition-shadow hover:shadow-md disabled:opacity-55"
+            className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-line bg-surface text-left transition duration-200 hover:shadow-lg hover:shadow-ink/10 active:scale-[0.98] disabled:opacity-55"
           >
             <span className="relative block aspect-[4/3] w-full overflow-hidden bg-header">
               {i.imageUrl ? (
@@ -168,7 +174,7 @@ function ItemGrid({
                   src={i.imageUrl}
                   alt=""
                   loading="lazy"
-                  className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               ) : (
                 <Coffee size={32} className="absolute inset-0 m-auto text-line" aria-hidden />
@@ -204,7 +210,7 @@ function ItemGrid({
               </span>
             </span>
           </button>
-        </li>
+        </Reveal>
       ))}
     </ul>
   );
@@ -214,51 +220,37 @@ function ItemGrid({
 function Chips({ categories }: { categories: MenuView['categories'] }) {
   const t = useTranslations('customer');
   const locale = useLocale();
-  const [active, setActive] = useState(categories[0]?.id);
-  const ids = categories.map((c) => c.id).join();
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.find((e) => e.isIntersecting);
-        if (visible) setActive(visible.target.id.slice(2));
-      },
-      { rootMargin: '-140px 0px -60% 0px' },
-    );
-    for (const id of ids.split(',')) {
-      const section = document.getElementById(`c-${id}`);
-      if (section) observer.observe(section);
-    }
-    return () => observer.disconnect();
-  }, [ids]);
-
-  useEffect(() => {
-    document
-      .getElementById(`chip-${active ?? ''}`)
-      ?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  }, [active]);
-
+  const [active, pick] = useActiveSection(
+    categories.map((c) => `c-${c.id}`),
+    120,
+  );
   return (
     <nav
       aria-label={t('categories')}
-      className="sticky top-[73px] z-10 border-b border-line bg-bg/95 backdrop-blur"
+      className="sticky top-0 z-10 mt-3 border-b border-line bg-bg/95 backdrop-blur"
     >
-      <div className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none]">
-        {categories.map((c) => (
-          <a
-            key={c.id}
-            id={`chip-${c.id}`}
-            href={`#c-${c.id}`}
-            aria-current={c.id === active ? 'true' : undefined}
-            className={`grid min-h-10 shrink-0 place-items-center rounded-xl border px-4 text-sm font-medium transition-colors ${
-              c.id === active
-                ? 'border-accent bg-accent text-on-accent'
-                : 'border-line bg-surface text-ink hover:border-ink'
-            }`}
-          >
-            {pickText(c.name, locale)}
-          </a>
-        ))}
+      <div className="mx-auto max-w-6xl">
+        <ScrollRow active={active} className="gap-2 px-4 py-3">
+          {categories.map((c) => {
+            const isActive = active === `c-${c.id}`;
+            return (
+              <a
+                key={c.id}
+                href={`#c-${c.id}`}
+                aria-current={isActive ? 'true' : undefined}
+                data-active={isActive}
+                onClick={() => pick(`c-${c.id}`)}
+                className={`grid min-h-11 shrink-0 place-items-center rounded-xl border px-4 text-sm font-semibold transition-colors duration-300 ${
+                  isActive
+                    ? 'border-accent bg-accent text-on-accent'
+                    : 'border-line bg-surface text-ink hover:border-ink'
+                }`}
+              >
+                {pickText(c.name, locale)}
+              </a>
+            );
+          })}
+        </ScrollRow>
       </div>
     </nav>
   );
